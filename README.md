@@ -15,6 +15,7 @@ Klik Go is a delivery platform for the Philippines, built for barangays and prov
 | `docs/OPEN_QUESTIONS.md` | Blocked decisions, doc conflicts, proposals, and the owner checklist for GitHub/Vercel settings |
 | `docs/BRAND.md` | KGo logo files, colours, typography and contrast rules |
 | `docs/ERD.md` | Entity relationship diagram + RLS policy list, generated from the database |
+| [`docs/diagrams/use-case/`](docs/diagrams/use-case/use-case-diagram.svg) | Use case diagram for live demos (SVG, PNG, PlantUML) |
 | `docs/CLAUDE_PROMPTS.md` | Prompts for coding agents: a master kickoff prompt and a per-phase continuation template |
 | `docs/PROGRESS.md` | Phase checklist, updated in every PR |
 | `CLAUDE.md` | Standing instructions for AI coding agents |

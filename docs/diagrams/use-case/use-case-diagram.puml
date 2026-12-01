@@ -1,0 +1,194 @@
+@startuml KlikGo Delivery Service — Use Case Diagram
+' Editable source for the live-demo use case diagram.
+' Render: java -jar plantuml.jar -tsvg use-case-diagram.puml
+' The presentation PNG/SVG in this folder is laid out by generate_usecase_diagram.py
+' so it stays legible on a 16:9 slide; this file is the canonical UML listing.
+
+skinparam backgroundColor #F1F5F9
+skinparam shadowing false
+skinparam defaultFontName Inter
+skinparam defaultFontSize 13
+skinparam linetype ortho
+skinparam roundCorner 8
+
+skinparam actor {
+  BackgroundColor #0B1F33
+  BorderColor #0B1F33
+  FontColor #0B1F33
+  FontStyle bold
+}
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1971C2
+  FontColor #0B1F33
+  BorderThickness 1.6
+}
+skinparam rectangle {
+  BorderColor #0B1F33
+  BackgroundColor #FFFFFF
+  FontColor #0B1F33
+  FontStyle bold
+}
+skinparam package {
+  BackgroundColor #F7F9FB
+  BorderColor #0B1F33
+  FontColor #0B1F33
+  FontStyle bold
+}
+skinparam arrow {
+  Color #0B1F33
+}
+skinparam note {
+  BackgroundColor #FFD43B
+  BorderColor #0B1F33
+  FontColor #0B1F33
+}
+
+title <color:#0B1F33><b>KlikGo Delivery Service</b></color>\nUse case diagram  ·  Live demo  ·  Pilot zones: Makati · San Fernando · San Marcelino
+
+left to right direction
+
+actor "Customer" as Customer
+actor "Rider" as Rider
+actor "Merchant\n(owner or staff)" as Merchant
+actor "Coordinator\n(one zone)" as Coordinator
+actor "Admin\n(every zone)" as Admin
+Admin --|> Coordinator : inherits\nzone duties
+
+actor "PayMongo" as PayMongo <<external system>>
+actor "Semaphore SMS" as Semaphore <<external system>>
+actor "Supabase" as Supabase <<external system>>
+actor "Gemini" as Gemini <<external system>>
+
+rectangle "KlikGo Delivery Service" {
+  usecase "Sign in with phone OTP" as OTP
+  usecase "Sign in as staff\n(email, password, authenticator)" as StaffLogin
+
+  package "Customer app" {
+    usecase "Redeem invite code" as CInvite
+    usecase "Set delivery address" as CAddress
+    usecase "Join waitlist" as CWait
+    usecase "Browse and search stores" as CBrowse
+    usecase "Place order" as CPlace
+    usecase "Pay for order" as CPay
+    usecase "Place Pabili request\n«optional, off by default»" as CPabili #FFD43B
+    usecase "Track order live" as CTrack
+    usecase "Cancel order" as CCancel
+    usecase "Rate store and rider" as CRate
+    usecase "Reorder from history" as CReorder
+    usecase "Apply to become a rider" as CApply
+  }
+
+  package "Rider app" {
+    usecase "Submit KYC documents" as RKyc
+    usecase "Go online" as ROnline
+    usecase "Accept or decline job" as RAccept
+    usecase "Fulfill delivery" as RFulfill
+    usecase "Confirm pickup" as RPickup
+    usecase "Confirm delivery\n(PIN or photo proof)" as RDeliver
+    usecase "Update live location" as RLoc
+    usecase "Shop for Pabili items\n«optional, off by default»" as RPabili #FFD43B
+    usecase "View payouts" as RPayout
+  }
+
+  package "Merchant console" {
+    usecase "Apply as a partner store" as MApply
+    usecase "Manage menu" as MMenu
+    usecase "Import menu from photo" as MImport
+    usecase "Set hours and open or close" as MHours
+    usecase "Accept or reject order" as MAccept
+    usecase "Mark order ready" as MReady
+    usecase "View payouts" as MPayout
+  }
+
+  package "Operations console" {
+    package "Zone operations" {
+      usecase "Monitor live orders" as OMonitor
+      usecase "Assign or reassign rider" as OAssign
+      usecase "Cancel or refund order" as ORefund
+      usecase "Review rider KYC" as OKyc
+      usecase "Record cash hand-in" as OCash
+      usecase "Handle support tickets" as OTicket
+    }
+    package "Platform (admin only)" {
+      usecase "Manage launch zones\n(Makati, San Fernando, San Marcelino)" as AZones
+      usecase "Approve merchant applications" as AMerch
+      usecase "Invite and manage staff" as AStaff
+      usecase "Manage promos and invite codes" as APromos
+      usecase "Review KPIs and system health" as AKpi
+      usecase "Settle week and pay out" as ASettle
+      usecase "Configure feature flags" as AFlags
+    }
+  }
+}
+
+Customer -- OTP
+Customer -- CInvite
+Customer -- CAddress
+Customer -- CBrowse
+Customer -- CPlace
+Customer -- CReorder
+Customer -- CRate
+Customer -- CApply
+Customer -- CCancel
+Customer -- CTrack
+
+Rider -- OTP
+Rider -- RKyc
+Rider -- ROnline
+Rider -- RAccept
+Rider -- RFulfill
+Rider -- RPayout
+
+Merchant -- StaffLogin
+Merchant -- MApply
+Merchant -- MMenu
+Merchant -- MHours
+Merchant -- MAccept
+Merchant -- MReady
+Merchant -- MPayout
+
+Coordinator -- StaffLogin
+Coordinator -- OMonitor
+Coordinator -- OAssign
+Coordinator -- ORefund
+Coordinator -- OKyc
+Coordinator -- OCash
+Coordinator -- OTicket
+
+Admin -- StaffLogin
+Admin -- AZones
+Admin -- AMerch
+Admin -- AStaff
+Admin -- APromos
+Admin -- AKpi
+Admin -- ASettle
+Admin -- AFlags
+
+CPlace ..> CPay : «include»
+RFulfill ..> RPickup : «include»
+RFulfill ..> RDeliver : «include»
+RFulfill ..> RLoc : «include»
+
+CPabili ..> CPlace : «extend»
+CWait ..> CAddress : «extend»
+MImport ..> MMenu : «extend»
+RPabili ..> RFulfill : «extend»
+
+OTP ..> Semaphore : OTP + alerts
+OTP ..> Supabase : Auth
+CPay ..> PayMongo : GCash, Maya,\ncard, QR Ph
+ORefund ..> PayMongo : refunds
+CTrack ..> Supabase : Realtime
+RLoc ..> Supabase : Realtime
+OMonitor ..> Supabase : Realtime
+MImport ..> Gemini : menu photo
+
+note as N1
+  Pabili (“Buy for me”) is built but
+  switched off by default.
+  Cash on delivery is always available;
+  online pay uses PayMongo when enabled.
+end note
+
+@enduml
