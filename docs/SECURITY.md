@@ -85,7 +85,7 @@ Status: ✅ meets L1 · ⚠️ partly (open item) · n/a not applicable.
 ### V10 Malicious code / supply chain
 | Area | Status | How |
 |---|---|---|
-| Dependencies | ✅ | Exact versions, `pnpm audit --audit-level high` in CI (Security workflow), Dependabot, install scripts allow-listed (`allowBuilds`). `effect` pinned to a patched version through an override. |
+| Dependencies | ✅ | Exact versions, `pnpm audit --audit-level high` in CI (Security workflow), Dependabot, install scripts allow-listed (`allowBuilds`). `effect` and `cross-spawn` pinned to patched versions through overrides. |
 | Secrets in the repository | ✅ | gitleaks scans every PR's commits (Security workflow, `.gitleaks.toml`). |
 
 ### V11 Business logic
