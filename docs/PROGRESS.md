@@ -29,6 +29,7 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | R1 | Visual redesign — customer + public | ✅ Done (merged) | [#36](https://github.com/Klik-Go/delivery-services/pull/36) | Masthead + bottom nav, photo cards, auth/public sheets; merged to `main` |
 | R2–R4 | Visual redesign — rider, merchant, admin desk | ✅ Done (merged) | [#38](https://github.com/Klik-Go/delivery-services/pull/38) | SurfaceShell, DeskShell index rail, SLA status marks, mono earnings; merged to `main` |
 | R5 | Visual redesign — polish | ✅ Done (merged) | [#39](https://github.com/Klik-Go/delivery-services/pull/39) | Filipino short labels, rider tabs, legal/consent, role-token sweep; see `docs/REDESIGN.md` |
+| — | Docs: use case diagram for live demo | 🟡 In progress (PR open) | [#43](https://github.com/Klik-Go/delivery-services/pull/43) | Assets under `docs/diagrams/use-case/`; linked from README + `docs/DEMO.md` |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 

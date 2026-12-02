@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350" role="img"
+     aria-label="KlikGo Delivery Service UML use case diagram">
+<title>KlikGo Delivery Service — Use Case Diagram</title>
+<desc>UML use case diagram for a live demo of the KlikGo delivery platform. Actors: Customer, Rider, Merchant, Coordinator, Admin, plus PayMongo, Semaphore SMS, Supabase and Gemini. Pabili is shown as optional and is off by default.</desc>
+<rect width="2400" height="1350" fill="#F1F5F9"/>
+
+<rect x="0" y="0" width="2400" height="78" fill="#0B1F33"/>
+<rect x="0" y="78" width="2400" height="5" fill="#FFD43B"/>
+
+<g id="logo" transform="translate(28,10) scale(0.3044) translate(-8,-8)">
+  <g transform="translate(10 10)" stroke-linecap="round">
+    <path d="M32 0 C57.2 -4, 84.3 -2.1, 158.12 0 C177.22 1.62, 187.02 8.54, 190.12 32 C191.41 61.96, 190.99 86.47, 190.12 154.53 C191.74 175.56, 177.27 185.13, 158.12 186.53 C129.69 183.06, 100.96 188.39, 32 186.53 C11.11 188.54, 3.55 173.46, 0 154.53 C1.34 109.18, 0.4 62.55, 0 32 C2.33 10.02, 13.43 -2.38, 32 0" fill="#228be6"/>
+    <path d="M32 0 C66.81 -0.02, 99.38 0.37, 158.12 0 M32 0 C82.24 0.72, 129.89 -1.05, 158.12 0 M158.12 0 C181.28 -0.05, 188.29 8.92, 190.12 32 M158.12 0 C177.69 2.09, 190.86 9.69, 190.12 32 M190.12 32 C189.72 81.07, 188.4 128.9, 190.12 154.53 M190.12 32 C190.02 63.26, 190.44 95.34, 190.12 154.53 M190.12 154.53 C189.47 176.14, 180.34 187.54, 158.12 186.53 M190.12 154.53 C189.55 176.87, 178.54 185.54, 158.12 186.53 M158.12 186.53 C120.8 186.74, 88.74 186.4, 32 186.53 M158.12 186.53 C122.42 185.65, 88.14 184.61, 32 186.53 M32 186.53 C9.42 185.1, -0.65 176.56, 0 154.53 M32 186.53 C9.71 187.01, -1.05 177, 0 154.53 M0 154.53 C-1.37 117.3, 1.4 82.93, 0 32 M0 154.53 C-0.14 126.42, -0.24 98.31, 0 32 M0 32 C-0.64 12.61, 10.23 -0.37, 32 0 M0 32 C0.47 10.31, 8.84 -1.54, 32 0" fill="none" stroke="#228be6" stroke-width="2"/>
+  </g>
+  <path d="M56.48 135.17Q56.48 136.38 48.94 136.38L44.44 136.14Q40.43 135.82 40.43 135.01V81.16Q40.43 79.8 48.46 79.8Q56.48 79.8 56.48 81.16V101.71L66.27 81.16Q66.84 80.04 72.7 80.04Q83.37 80.04 83.93 81.88Q83.93 82.04 83.85 82.2L69.89 107.4L86.1 129.8Q86.1 129.96 84.57 131.16Q80.88 134.37 75.91 136.22Q74.38 136.78 72.86 136.78L70.93 136.62Q68.36 135.98 66.92 133.33L57.77 115.83H56.48Z M119.89 119.52 120.05 108.61Q120.05 107.48 122.38 107.12Q124.7 106.76 126.23 106.76L129.36 107Q132.41 107.48 132.41 108.69L132.09 133.81Q130.48 134.93 125.63 136.02Q120.77 137.1 114.51 137.1Q102.87 137.1 95.73 129.56Q88.59 122.01 88.59 107.4Q88.59 94.96 95.57 87.18Q102.55 79.39 114.91 79.39Q120.53 79.39 125.06 80.48Q129.6 81.56 131.28 83.41Q131.36 84.05 131.36 85.81Q131.36 87.58 130.16 90.83Q128.96 94.08 127.43 95.69Q125.91 97.29 125.22 97.29Q124.54 97.29 123.78 96.69Q123.02 96.09 120.77 95.41Q118.52 94.72 116.44 94.72Q111.46 94.72 108.37 97.93Q105.28 101.14 105.28 107.89Q105.28 114.63 108.45 118.12Q111.62 121.61 115.75 121.61Q119.89 121.61 119.89 119.52Z M143.12 131.56Q138.11 126.02 138.11 116.23Q138.11 106.44 143.12 100.9Q148.14 95.37 156.65 95.37Q165.15 95.37 170.13 100.9Q175.11 106.44 175.11 116.23Q175.11 126.02 170.13 131.56Q165.15 137.1 156.65 137.1Q148.14 137.1 143.12 131.56ZM156.69 108.77Q152.15 108.77 152.15 116.15Q152.15 123.54 156.69 123.54Q161.22 123.54 161.22 116.15Q161.22 108.77 156.69 108.77Z" fill="#ffd43b"/>
+</g>
+
+<text x="112.0" y="30.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:26px;font-weight:700;fill:#FFFFFF;text-anchor:start;dominant-baseline:middle">KlikGo Delivery Service</text>
+<text x="112.0" y="54.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:13px;font-weight:550;fill:#FFD43B;text-anchor:start;dominant-baseline:middle">Use case diagram  ·  Live demo  ·  Pilot zones: Makati  ·  San Fernando  ·  San Marcelino</text>
+<text x="1688.0" y="18.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:700;fill:#9AB0C4;text-anchor:start;dominant-baseline:middle">LEGEND</text>
+<line x1="1688" y1="34" x2="1724" y2="34" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1730.0" y="34.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#FFFFFF;text-anchor:start;dominant-baseline:middle">association</text>
+<line x1="1818" y1="34" x2="1854" y2="34" stroke="#8EC0EA" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="1860.0" y="34.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#FFFFFF;text-anchor:start;dominant-baseline:middle">«include» / «extend»</text>
+<ellipse cx="1700" cy="56" rx="14" ry="8" fill="#FFE9A8" stroke="#0B1F33" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="1720.0" y="56.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#FFFFFF;text-anchor:start;dominant-baseline:middle">optional  ·  Pabili is off by default</text>
+<rect x="300" y="92" width="1800" height="1098" rx="6" fill="#FFFFFF" stroke="#0B1F33" stroke-width="2.2"/>
+<rect x="1040.0" y="81" width="320" height="22" rx="3" fill="#FFFFFF"/>
+<text x="1200.0" y="92.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:14px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">KlikGo Delivery Service</text>
+<rect x="318" y="222" width="874" height="474" rx="8" fill="#F7F9FB" stroke="#0B1F33" stroke-width="1.4"/>
+<rect x="318" y="222" width="874" height="28" rx="8" fill="#0B1F33"/>
+<rect x="318" y="242" width="874" height="8" fill="#0B1F33"/>
+<rect x="318" y="222" width="8" height="28" fill="#FFD43B"/>
+<text x="338.0" y="236.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:13.5px;font-weight:700;fill:#FFFFFF;text-anchor:start;dominant-baseline:middle">Customer app</text>
+
+<rect x="1208" y="222" width="874" height="474" rx="8" fill="#F7F9FB" stroke="#0B1F33" stroke-width="1.4"/>
+<rect x="1208" y="222" width="874" height="28" rx="8" fill="#0B1F33"/>
+<rect x="1208" y="242" width="874" height="8" fill="#0B1F33"/>
+<rect x="1208" y="222" width="8" height="28" fill="#FFD43B"/>
+<text x="1228.0" y="236.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:13.5px;font-weight:700;fill:#FFFFFF;text-anchor:start;dominant-baseline:middle">Merchant console</text>
+
+<rect x="318" y="712" width="874" height="460" rx="8" fill="#F7F9FB" stroke="#0B1F33" stroke-width="1.4"/>
+<rect x="318" y="712" width="874" height="28" rx="8" fill="#0B1F33"/>
+<rect x="318" y="732" width="874" height="8" fill="#0B1F33"/>
+<rect x="318" y="712" width="8" height="28" fill="#FFD43B"/>
+<text x="338.0" y="726.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:13.5px;font-weight:700;fill:#FFFFFF;text-anchor:start;dominant-baseline:middle">Rider app</text>
+
+<rect x="1208" y="712" width="874" height="460" rx="8" fill="#F7F9FB" stroke="#0B1F33" stroke-width="1.4"/>
+<rect x="1208" y="712" width="874" height="28" rx="8" fill="#0B1F33"/>
+<rect x="1208" y="732" width="874" height="8" fill="#0B1F33"/>
+<rect x="1208" y="712" width="8" height="28" fill="#FFD43B"/>
+<text x="1228.0" y="726.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:13.5px;font-weight:700;fill:#FFFFFF;text-anchor:start;dominant-baseline:middle">Operations console</text>
+<line x1="1645.0" y1="740" x2="1645.0" y2="1164" stroke="#C5D0DC" stroke-width="1"/><text x="1426.5" y="754.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10.5px;font-weight:600;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Zone operations  ·  Coordinator &amp; Admin</text><text x="1863.5" y="754.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10.5px;font-weight:600;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Platform  ·  Admin only</text>
+<g id="associations" opacity="0.9">
+<path d="M 172.0 400.0 L 310.0 400.0 L 310.0 459.0 L 318.0 459.0" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="318.0" cy="459.0" r="3.2" fill="#0B1F33"/>
+<path d="M 172.0 920.0 L 310.0 920.0 L 310.0 942.0 L 318.0 942.0" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="318.0" cy="942.0" r="3.2" fill="#0B1F33"/>
+<path d="M 2228.0 400.0 L 2090.0 400.0 L 2090.0 459.0 L 2082.0 459.0" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="2082.0" cy="459.0" r="3.2" fill="#0B1F33"/>
+<path d="M 2228.0 840.0 L 2090.0 840.0 L 2090.0 886.8 L 2082.0 886.8" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="2082.0" cy="886.8" r="3.2" fill="#0B1F33"/>
+<path d="M 2228.0 1060.0 L 2090.0 1060.0 L 2090.0 1070.8 L 2082.0 1070.8" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="2082.0" cy="1070.8" r="3.2" fill="#0B1F33"/>
+<path d="M 172.0 400.0 L 310.0 400.0 L 310.0 176.0 L 434.0 176.0" fill="none" stroke="#0B1F33" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<path d="M 172.0 920.0 L 310.0 920.0 L 310.0 176.0 L 434.0 176.0" fill="none" stroke="#0B1F33" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<path d="M 2228.0 400.0 L 2090.0 400.0 L 2090.0 172.0 L 1968.0 172.0" fill="none" stroke="#0B1F33" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<path d="M 2228.0 840.0 L 2090.0 840.0 L 2090.0 172.0 L 1968.0 172.0" fill="none" stroke="#0B1F33" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<path d="M 2228.0 1060.0 L 2090.0 1060.0 L 2090.0 172.0 L 1968.0 172.0" fill="none" stroke="#0B1F33" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+</g>
+<g id="usecases">
+<g id="uc-otp">
+<ellipse cx="560.0" cy="176.0" rx="126" ry="40" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="560.0" y="161.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Sign in with</text>
+<text x="560.0" y="176.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">phone OTP</text>
+<text x="560.0" y="187.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Semaphore  ·  Supabase Auth</text>
+</g>
+<g id="uc-staff">
+<ellipse cx="1840.0" cy="172.0" rx="128" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1840.0" y="165.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Sign in as staff</text>
+<text x="1840.0" y="183.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">email, password, authenticator</text>
+</g>
+<g id="uc-c_invite">
+<ellipse cx="474.3" cy="314.2" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="474.3" y="307.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Redeem invite code</text>
+<text x="474.3" y="325.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">pilot gate</text>
+</g>
+<g id="uc-c_browse">
+<ellipse cx="739.0" cy="314.2" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="739.0" y="306.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Browse and</text>
+<text x="739.0" y="321.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">search stores</text>
+</g>
+<g id="uc-c_place">
+<ellipse cx="1035.7" cy="314.2" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1035.7" y="314.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Place order</text>
+</g>
+<g id="uc-c_address">
+<ellipse cx="474.3" cy="418.8" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="474.3" y="411.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Set delivery</text>
+<text x="474.3" y="426.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">address</text>
+</g>
+<g id="uc-c_reorder">
+<ellipse cx="739.0" cy="418.8" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="739.0" y="411.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Reorder from</text>
+<text x="739.0" y="426.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">history</text>
+</g>
+<g id="uc-c_pay">
+<ellipse cx="1063.7" cy="406.2" rx="102" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1063.7" y="399.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Pay for order</text>
+<text x="1063.7" y="417.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">PayMongo or cash</text>
+</g>
+<g id="uc-c_wait">
+<ellipse cx="474.3" cy="523.2" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="474.3" y="516.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Join waitlist</text>
+<text x="474.3" y="534.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">if outside a zone</text>
+</g>
+<g id="uc-c_rate">
+<ellipse cx="739.0" cy="523.2" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="739.0" y="515.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Rate store</text>
+<text x="739.0" y="530.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">and rider</text>
+</g>
+<g id="uc-c_pabili">
+<ellipse cx="999.7" cy="490.2" rx="112" ry="38" fill="#FFE9A8" stroke="#0B1F33" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="999.7" y="474.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:8.5px;font-weight:600;fill:#0B1F33;font-style:italic;text-anchor:middle;dominant-baseline:middle">«optional»</text>
+<text x="999.7" y="490.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Place Pabili request</text>
+<text x="999.7" y="505.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:8.5px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Buy for me  ·  off by default</text>
+</g>
+<g id="uc-c_apply_rider">
+<ellipse cx="474.3" cy="627.8" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="474.3" y="620.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Apply to</text>
+<text x="474.3" y="635.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">become a rider</text>
+</g>
+<g id="uc-c_cancel">
+<ellipse cx="739.0" cy="627.8" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="739.0" y="620.8" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Cancel order</text>
+<text x="739.0" y="638.8" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">until the store accepts</text>
+</g>
+<g id="uc-c_track">
+<ellipse cx="1035.7" cy="635.8" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1035.7" y="628.8" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Track order live</text>
+<text x="1035.7" y="646.8" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Supabase Realtime</text>
+</g>
+<g id="uc-m_apply">
+<ellipse cx="1364.3" cy="331.7" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1364.3" y="324.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Apply as a</text>
+<text x="1364.3" y="339.3" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">partner store</text>
+</g>
+<g id="uc-m_menu">
+<ellipse cx="1645.0" cy="331.7" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1645.0" y="331.7" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Manage menu</text>
+</g>
+<g id="uc-m_import">
+<ellipse cx="1925.7" cy="331.7" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1925.7" y="317.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Import menu</text>
+<text x="1925.7" y="332.3" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">from photo</text>
+<text x="1925.7" y="342.7" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Gemini</text>
+</g>
+<g id="uc-m_hours">
+<ellipse cx="1364.3" cy="471.0" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1364.3" y="463.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Set hours and</text>
+<text x="1364.3" y="478.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">open or close</text>
+</g>
+<g id="uc-m_accept">
+<ellipse cx="1645.0" cy="471.0" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1645.0" y="463.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Accept or</text>
+<text x="1645.0" y="478.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">reject order</text>
+</g>
+<g id="uc-m_ready">
+<ellipse cx="1925.7" cy="471.0" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1925.7" y="471.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Mark order ready</text>
+</g>
+<g id="uc-m_payout">
+<ellipse cx="1364.3" cy="610.3" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1364.3" y="610.3" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">View payouts</text>
+</g>
+<g id="uc-r_kyc">
+<ellipse cx="474.3" cy="802.5" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="474.3" y="794.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Submit KYC</text>
+<text x="474.3" y="810.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">documents</text>
+</g>
+<g id="uc-r_online">
+<ellipse cx="755.0" cy="802.5" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="755.0" y="802.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Go online</text>
+</g>
+<g id="uc-r_accept">
+<ellipse cx="1035.7" cy="802.5" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1035.7" y="794.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Accept or</text>
+<text x="1035.7" y="810.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">decline job</text>
+</g>
+<g id="uc-r_payout">
+<ellipse cx="474.3" cy="903.5" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="474.3" y="903.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">View payouts</text>
+</g>
+<g id="uc-r_fulfill">
+<ellipse cx="755.0" cy="903.5" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="755.0" y="903.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Fulfill delivery</text>
+</g>
+<g id="uc-r_pickup">
+<ellipse cx="1035.7" cy="903.5" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1035.7" y="903.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Confirm pickup</text>
+</g>
+<g id="uc-r_pabili">
+<ellipse cx="474.3" cy="1004.5" rx="116" ry="38" fill="#FFE9A8" stroke="#0B1F33" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="474.3" y="988.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:8.5px;font-weight:600;fill:#0B1F33;font-style:italic;text-anchor:middle;dominant-baseline:middle">«optional»</text>
+<text x="474.3" y="1004.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Shop for Pabili items</text>
+<text x="474.3" y="1019.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:8.5px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">photograph the receipt</text>
+</g>
+<g id="uc-r_loc">
+<ellipse cx="755.0" cy="1004.5" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="755.0" y="989.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Update live</text>
+<text x="755.0" y="1005.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">location</text>
+<text x="755.0" y="1015.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Supabase Realtime</text>
+</g>
+<g id="uc-r_deliver">
+<ellipse cx="1035.7" cy="1004.5" rx="116" ry="38" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1035.7" y="997.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Confirm delivery</text>
+<text x="1035.7" y="1015.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">PIN or photo proof</text>
+</g>
+<g id="uc-o_monitor">
+<ellipse cx="1321.2" cy="835.0" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1321.2" y="828.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Monitor live orders</text>
+<text x="1321.2" y="846.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Supabase Realtime</text>
+</g>
+<g id="uc-o_assign">
+<ellipse cx="1527.8" cy="835.0" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1527.8" y="827.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Assign or</text>
+<text x="1527.8" y="842.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">reassign rider</text>
+</g>
+<g id="uc-o_refund">
+<ellipse cx="1321.2" cy="965.0" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1321.2" y="950.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Cancel or</text>
+<text x="1321.2" y="965.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">refund order</text>
+<text x="1321.2" y="976.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">PayMongo refunds</text>
+</g>
+<g id="uc-o_kyc">
+<ellipse cx="1527.8" cy="965.0" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1527.8" y="965.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Review rider KYC</text>
+</g>
+<g id="uc-o_cash">
+<ellipse cx="1321.2" cy="1095.0" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1321.2" y="1087.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Record cash</text>
+<text x="1321.2" y="1102.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">hand-in</text>
+</g>
+<g id="uc-o_ticket">
+<ellipse cx="1527.8" cy="1095.0" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1527.8" y="1087.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Handle support</text>
+<text x="1527.8" y="1102.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">tickets</text>
+</g>
+<g id="uc-a_zones">
+<ellipse cx="1762.2" cy="818.8" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1762.2" y="811.8" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Manage launch zones</text>
+<text x="1762.2" y="829.8" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Makati · San Fernando · San Marcelino</text>
+</g>
+<g id="uc-a_merch">
+<ellipse cx="1968.8" cy="818.8" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1968.8" y="811.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Approve merchant</text>
+<text x="1968.8" y="826.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">applications</text>
+</g>
+<g id="uc-a_staff">
+<ellipse cx="1762.2" cy="916.2" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1762.2" y="908.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Invite and</text>
+<text x="1762.2" y="923.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">manage staff</text>
+</g>
+<g id="uc-a_promos">
+<ellipse cx="1968.8" cy="916.2" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1968.8" y="908.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Manage promos</text>
+<text x="1968.8" y="923.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">and invite codes</text>
+</g>
+<g id="uc-a_kpi">
+<ellipse cx="1762.2" cy="1013.8" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1762.2" y="1006.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Review KPIs and</text>
+<text x="1762.2" y="1021.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">system health</text>
+</g>
+<g id="uc-a_settle">
+<ellipse cx="1968.8" cy="1013.8" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1968.8" y="1006.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Settle week</text>
+<text x="1968.8" y="1021.4" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">and pay out</text>
+</g>
+<g id="uc-a_flags">
+<ellipse cx="1762.2" cy="1111.2" rx="108" ry="34" fill="#FFFFFF" stroke="#1971C2" stroke-width="2.0"/>
+<text x="1762.2" y="1096.6" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Configure</text>
+<text x="1762.2" y="1111.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:12.5px;font-weight:600;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">feature flags</text>
+<text x="1762.2" y="1122.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">including Pabili on/off</text>
+</g>
+</g>
+<g id="relations">
+<line x1="1047.2" y1="352.1" x2="1053.4" y2="372.4" stroke="#1971C2" stroke-width="1.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/><polyline points="1054.2,363.5 1053.4,372.4 1047.7,365.4" fill="none" stroke="#1971C2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="1033.8" y="351.7" width="56" height="14" rx="2" fill="#FFFFFF" fill-opacity="0.95"/><text x="1061.8" y="358.7" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:600;fill:#1971C2;font-style:italic;text-anchor:middle;dominant-baseline:middle">«include»</text>
+<line x1="871.0" y1="903.5" x2="919.7" y2="903.5" stroke="#1971C2" stroke-width="1.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/><polyline points="911.3,900.1 919.7,903.5 911.3,906.9" fill="none" stroke="#1971C2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="867.3" y="884.5" width="56" height="14" rx="2" fill="#FFFFFF" fill-opacity="0.95"/><text x="895.3" y="891.5" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:600;fill:#1971C2;font-style:italic;text-anchor:middle;dominant-baseline:middle">«include»</text>
+<line x1="833.1" y1="931.6" x2="957.6" y2="976.4" stroke="#1971C2" stroke-width="1.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/><polyline points="950.9,970.4 957.6,976.4 948.6,976.7" fill="none" stroke="#1971C2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="871.4" y="935.7" width="56" height="14" rx="2" fill="#FFFFFF" fill-opacity="0.95"/><text x="899.4" y="942.7" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:600;fill:#1971C2;font-style:italic;text-anchor:middle;dominant-baseline:middle">«include»</text>
+<line x1="755.0" y1="941.5" x2="755.0" y2="966.5" stroke="#1971C2" stroke-width="1.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/><polyline points="758.4,958.2 755.0,966.5 751.6,958.2" fill="none" stroke="#1971C2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="715.0" y="947.0" width="56" height="14" rx="2" fill="#FFFFFF" fill-opacity="0.95"/><text x="743.0" y="954.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:600;fill:#1971C2;font-style:italic;text-anchor:middle;dominant-baseline:middle">«include»</text>
+<path d="M 887.7 490.2 L 877.7 490.2 L 877.7 314.2" fill="none" stroke="#0B1F33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="6 4"/><line x1="877.7" y1="314.2" x2="919.7" y2="314.2" stroke="#0B1F33" stroke-width="1.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/><polyline points="911.3,310.9 919.7,314.2 911.3,317.6" fill="none" stroke="#0B1F33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="861.7" y="395.2" width="56" height="14" rx="2" fill="#FFFFFF" fill-opacity="0.95"/><text x="889.7" y="402.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:600;fill:#0B1F33;font-style:italic;text-anchor:middle;dominant-baseline:middle">«extend»</text>
+<line x1="474.3" y1="485.2" x2="474.3" y2="456.8" stroke="#1971C2" stroke-width="1.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/><polyline points="471.0,465.1 474.3,456.8 477.7,465.1" fill="none" stroke="#1971C2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="458.3" y="464.0" width="56" height="14" rx="2" fill="#FFFFFF" fill-opacity="0.95"/><text x="486.3" y="471.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:600;fill:#1971C2;font-style:italic;text-anchor:middle;dominant-baseline:middle">«extend»</text>
+<line x1="1809.7" y1="331.7" x2="1761.0" y2="331.7" stroke="#1971C2" stroke-width="1.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/><polyline points="1769.3,335.0 1761.0,331.7 1769.3,328.3" fill="none" stroke="#1971C2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="1757.3" y="312.7" width="56" height="14" rx="2" fill="#FFFFFF" fill-opacity="0.95"/><text x="1785.3" y="319.7" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:600;fill:#1971C2;font-style:italic;text-anchor:middle;dominant-baseline:middle">«extend»</text>
+<line x1="552.4" y1="976.4" x2="676.9" y2="931.6" stroke="#0B1F33" stroke-width="1.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/><polyline points="667.9,931.3 676.9,931.6 670.2,937.6" fill="none" stroke="#0B1F33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="582.6" y="935.7" width="56" height="14" rx="2" fill="#FFFFFF" fill-opacity="0.95"/><text x="610.6" y="942.7" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:600;fill:#0B1F33;font-style:italic;text-anchor:middle;dominant-baseline:middle">«extend»</text>
+</g>
+<g id="actor-customer">
+<circle cx="150" cy="365.0" r="13" fill="none" stroke="#0B1F33" stroke-width="2.4"/>
+<line x1="150" y1="378.0" x2="150" y2="406.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="132" y1="388" x2="168" y2="388" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="150" y1="406.0" x2="136" y2="428.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="150" y1="406.0" x2="164" y2="428.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<text x="150.0" y="448.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:15px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Customer</text>
+</g>
+<g id="actor-rider">
+<circle cx="150" cy="885.0" r="13" fill="none" stroke="#0B1F33" stroke-width="2.4"/>
+<line x1="150" y1="898.0" x2="150" y2="926.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="132" y1="908" x2="168" y2="908" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="150" y1="926.0" x2="136" y2="948.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="150" y1="926.0" x2="164" y2="948.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<text x="150.0" y="968.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:15px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Rider</text>
+</g>
+<g id="actor-merchant">
+<circle cx="2250" cy="365.0" r="13" fill="none" stroke="#0B1F33" stroke-width="2.4"/>
+<line x1="2250" y1="378.0" x2="2250" y2="406.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2232" y1="388" x2="2268" y2="388" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2250" y1="406.0" x2="2236" y2="428.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2250" y1="406.0" x2="2264" y2="428.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<text x="2250.0" y="448.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:15px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Merchant</text>
+<text x="2250.0" y="466.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10.5px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">owner or staff</text>
+</g>
+<g id="actor-coordinator">
+<circle cx="2250" cy="805.0" r="13" fill="none" stroke="#0B1F33" stroke-width="2.4"/>
+<line x1="2250" y1="818.0" x2="2250" y2="846.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2232" y1="828" x2="2268" y2="828" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2250" y1="846.0" x2="2236" y2="868.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2250" y1="846.0" x2="2264" y2="868.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<text x="2250.0" y="888.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:15px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Coordinator</text>
+<text x="2250.0" y="906.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10.5px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">one zone</text>
+</g>
+<g id="actor-admin">
+<circle cx="2250" cy="1025.0" r="13" fill="none" stroke="#0B1F33" stroke-width="2.4"/>
+<line x1="2250" y1="1038.0" x2="2250" y2="1066.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2232" y1="1048" x2="2268" y2="1048" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2250" y1="1066.0" x2="2236" y2="1088.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="2250" y1="1066.0" x2="2264" y2="1088.0" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round"/>
+<text x="2250.0" y="1108.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:15px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Admin</text>
+<text x="2250.0" y="1126.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10.5px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">every zone</text>
+</g>
+<line x1="2250" y1="994" x2="2250" y2="924" stroke="#0B1F33" stroke-width="1.6"/><polygon points="2250,910 2244.0,924 2256.0,924" fill="#F1F5F9" stroke="#0B1F33" stroke-width="1.6"/>
+<text x="2286.0" y="946.2" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9.5px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">inherits</text>
+<text x="2286.0" y="957.8" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9.5px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">zone duties</text>
+<text x="1200.0" y="1199.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:11px;font-weight:600;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Supporting systems</text>
+<g id="ext-paymongo">
+<rect x="622.0" y="1213.0" width="268" height="70" rx="8" fill="#FFFFFF" stroke="#0B1F33" stroke-width="1.8"/>
+<rect x="622.0" y="1213.0" width="8" height="70" rx="0" fill="#1971C2"/>
+<text x="760.0" y="1226.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;font-style:italic;text-anchor:middle;dominant-baseline:middle">«external system»</text>
+<text x="760.0" y="1242.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:14.5px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">PayMongo</text>
+<text x="760.0" y="1257.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Online payments: GCash, Maya,</text>
+<text x="760.0" y="1270.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">card and QR Ph; refunds</text>
+</g>
+<g id="ext-semaphore">
+<rect x="918.0" y="1213.0" width="268" height="70" rx="8" fill="#FFFFFF" stroke="#0B1F33" stroke-width="1.8"/>
+<rect x="918.0" y="1213.0" width="8" height="70" rx="0" fill="#1971C2"/>
+<text x="1056.0" y="1226.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;font-style:italic;text-anchor:middle;dominant-baseline:middle">«external system»</text>
+<text x="1056.0" y="1242.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:14.5px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Semaphore SMS</text>
+<text x="1056.0" y="1264.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">OTP codes and order alerts</text>
+</g>
+<g id="ext-supabase">
+<rect x="1214.0" y="1213.0" width="268" height="70" rx="8" fill="#FFFFFF" stroke="#0B1F33" stroke-width="1.8"/>
+<rect x="1214.0" y="1213.0" width="8" height="70" rx="0" fill="#1971C2"/>
+<text x="1352.0" y="1226.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;font-style:italic;text-anchor:middle;dominant-baseline:middle">«external system»</text>
+<text x="1352.0" y="1242.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:14.5px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Supabase</text>
+<text x="1352.0" y="1257.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Auth, database and live</text>
+<text x="1352.0" y="1270.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">order / rider updates</text>
+</g>
+<g id="ext-gemini">
+<rect x="1510.0" y="1213.0" width="268" height="70" rx="8" fill="#FFFFFF" stroke="#0B1F33" stroke-width="1.8"/>
+<rect x="1510.0" y="1213.0" width="8" height="70" rx="0" fill="#1971C2"/>
+<text x="1648.0" y="1226.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:9px;font-weight:500;fill:#5B6B7C;font-style:italic;text-anchor:middle;dominant-baseline:middle">«external system»</text>
+<text x="1648.0" y="1242.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:14.5px;font-weight:700;fill:#0B1F33;text-anchor:middle;dominant-baseline:middle">Gemini</text>
+<text x="1648.0" y="1257.9" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">Reads a menu photo into</text>
+<text x="1648.0" y="1270.1" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:10px;font-weight:500;fill:#5B6B7C;text-anchor:middle;dominant-baseline:middle">an editable draft</text>
+</g>
+<rect x="0" y="1302" width="2400" height="48" fill="#0B1F33"/>
+<rect x="0" y="1302" width="2400" height="4" fill="#FFD43B"/>
+<text x="1200.0" y="1326.0" style="font-family:Inter, 'Liberation Sans', 'Noto Sans', sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF;text-anchor:middle;dominant-baseline:middle">Pabili (‘Buy for me’) is built but switched off by default.  ·  Admin inherits Coordinator duties and can act in every zone.  ·  Store staff share the order board; payouts and settings are for the owner.  ·  Customers and riders sign in with a phone code; staff use email, password and an authenticator app.</text>
+</svg>
