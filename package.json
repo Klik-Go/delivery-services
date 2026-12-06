@@ -30,27 +30,27 @@
     "seed:staff-link": "node --import tsx scripts/seed-staff-link.ts"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@cucumber/cucumber": "13.3.0",
     "@klikgo/config": "workspace:*",
     "@klikgo/core": "workspace:*",
     "@klikgo/db": "workspace:*",
     "@klikgo/types": "workspace:*",
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.65.2",
     "@supabase/supabase-js": "2.119.0",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
-    "@vitest/coverage-v8": "5.1.0",
-    "eslint": "10.14.0",
-    "lighthouse": "13.6.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "lighthouse": "13.7.0",
     "otpauth": "9.6.0",
     "pg": "8.23.1",
-    "prettier": "3.9.10",
+    "prettier": "3.10.2",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "supabase": "3.0.0",
+    "supabase": "3.5.0",
     "tsx": "4.23.15",
-    "turbo": "2.11.10",
+    "turbo": "2.11.13",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
