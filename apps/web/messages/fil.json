@@ -1599,6 +1599,55 @@
         "when": "Kailan",
         "order": "Order"
       }
+    },
+    "support": {
+      "title": "KlikGo Support",
+      "done": "Tapos na",
+      "back": "Bumalik",
+      "openOutside": "Buksan sa iyong browser",
+      "danger": "Nasa panganib ka ba ngayon?",
+      "call911": "Tumawag muna sa 911.",
+      "loading": "Binubuksan ang KlikGo Support…",
+      "frameTitle": "Pahina ng KlikGo Support",
+      "notSetTitle": "Malapit na ang support page",
+      "notSetLead": "Hindi pa handa ang aming help page. Pakisilip ulit sa lalong madaling panahon.",
+      "offlineTitle": "Offline ka",
+      "offlineLead": "Kailangan ng koneksyon ang support page. Kumonekta, saka subukan ulit.",
+      "retry": "Subukan ulit",
+      "getHelp": "Humingi ng tulong"
+    },
+    "tracking": {
+      "failedLead": "Tingnan ang iyong koneksyon, saka subukan ulit.",
+      "retry": "Subukan ulit",
+      "freeCancel": "Libre ang pag-cancel hangga't hindi pa tinatanggap ng tindahan ang order mo.",
+      "getHelp": "Humingi ng tulong sa order na ito"
+    },
+    "account": {
+      "you": "Naka-sign in",
+      "profile": "Profile",
+      "customer": "Customer ng Klik Go",
+      "rewards": "Mga reward",
+      "stamps": "{count} sa {goal} na stamp para sa susunod mong reward",
+      "referral": "Bigyan ang mga kaibigan ng {amount} na bawas gamit ang code mo",
+      "ordering": "Pag-order",
+      "addresses": "Mga naka-save na address",
+      "addressesDetail": "Kung saan kami maghahatid",
+      "pabili": "Pabili",
+      "pabiliDetail": "Magpabili ng kahit ano sa rider",
+      "money": "Mga order at transaksyon",
+      "moneyDetail": "Mga resibo, refund at gastos",
+      "rewardsRow": "Mga reward at referral",
+      "rewardsDetail": "Mga stamp, voucher at ang code mo",
+      "preferences": "Mga setting",
+      "notifications": "Mga notification",
+      "notificationsDetail": "Mga update sa order at alerto sa device na ito",
+      "supportLegal": "Tulong at legal",
+      "help": "Tulong at suporta",
+      "helpDetail": "Binubuksan ang support page ng KlikGo",
+      "terms": "Mga tuntunin ng serbisyo",
+      "termsDetail": "Paano gumagana ang Klik Go",
+      "privacy": "Abiso sa privacy",
+      "privacyDetail": "Paano namin ginagamit ang iyong data"
     }
   }
 }

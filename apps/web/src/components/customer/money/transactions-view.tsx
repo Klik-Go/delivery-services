@@ -19,12 +19,12 @@ import {
   RotateCcw,
   Table2,
   Wallet,
-  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type JSX } from "react";
 import type { Wire } from "@/components/admin/wire";
+import { BottomSheet } from "@/components/customer/bottom-sheet";
 import { StatePanel } from "@/components/customer/states";
 import { fetchData } from "@/lib/post-json";
 
@@ -447,49 +447,25 @@ function TransactionSheet({
     { key: "order", value: item.orderCode },
   ];
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="transaction-sheet-title"
-      className="bg-ink/40 fixed inset-0 z-50 flex items-end justify-center"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onClose();
-      }}
-    >
-      <button
-        type="button"
-        aria-label={t("close")}
-        className="absolute inset-0 cursor-default"
-        onClick={onClose}
-      />
-      <div className="animate-sheet-in bg-sheet rounded-t-panel shadow-overlay relative flex w-full max-w-screen-sm flex-col gap-3 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <span aria-hidden className="bg-rule-strong mx-auto h-1 w-10 rounded-full" />
-        <div className="flex items-start justify-between gap-3">
-          <h2 id="transaction-sheet-title" className="text-title text-ink">
-            {item.storeName ?? t("pabili")}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("close")}
-            className="text-ink-muted hover:text-ink rounded-control size-tap -mt-2 -mr-2 grid place-items-center"
-            autoFocus
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-        </div>
-        <dl className="flex flex-col">
-          {rows.map((row) => (
-            <div key={row.key} className="border-rule flex justify-between gap-3 border-b py-2">
-              <dt className="text-record text-ink-muted">{t(`detail.${row.key}`)}</dt>
-              <dd className="text-record text-ink font-mono font-semibold">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <Button asChild>
+    <BottomSheet
+      open
+      onClose={onClose}
+      title={item.storeName ?? t("pabili")}
+      closeLabel={t("close")}
+      footer={
+        <Button asChild className="w-full">
           <Link href={`/orders/${item.orderId}`}>{t("openOrder")}</Link>
         </Button>
-      </div>
-    </div>
+      }
+    >
+      <dl className="flex flex-col" data-testid="transaction-detail">
+        {rows.map((row) => (
+          <div key={row.key} className="border-rule flex justify-between gap-3 border-b py-2">
+            <dt className="text-record text-ink-muted">{t(`detail.${row.key}`)}</dt>
+            <dd className="text-record text-ink font-mono font-semibold">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </BottomSheet>
   );
 }

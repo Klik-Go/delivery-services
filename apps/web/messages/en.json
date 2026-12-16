@@ -1599,6 +1599,55 @@
         "when": "When",
         "order": "Order"
       }
+    },
+    "support": {
+      "title": "KlikGo Support",
+      "done": "Done",
+      "back": "Go back",
+      "openOutside": "Open in your browser",
+      "danger": "In danger right now?",
+      "call911": "Call 911 first.",
+      "loading": "Opening KlikGo Support…",
+      "frameTitle": "KlikGo Support page",
+      "notSetTitle": "Support page coming soon",
+      "notSetLead": "Our help page isn't ready yet. Please check back soon.",
+      "offlineTitle": "You're offline",
+      "offlineLead": "The support page needs a connection. Connect, then try again.",
+      "retry": "Try again",
+      "getHelp": "Get help"
+    },
+    "tracking": {
+      "failedLead": "Check your connection, then try again.",
+      "retry": "Try again",
+      "freeCancel": "Free to cancel until the store accepts your order.",
+      "getHelp": "Get help with this order"
+    },
+    "account": {
+      "you": "Signed in",
+      "profile": "Profile",
+      "customer": "Klik Go customer",
+      "rewards": "Rewards",
+      "stamps": "{count} of {goal} stamps toward your next reward",
+      "referral": "Give friends {amount} off with your code",
+      "ordering": "Ordering",
+      "addresses": "Saved addresses",
+      "addressesDetail": "Where we deliver",
+      "pabili": "Pabili",
+      "pabiliDetail": "Send a rider to buy anything",
+      "money": "Orders and transactions",
+      "moneyDetail": "Receipts, refunds and spending",
+      "rewardsRow": "Rewards and referrals",
+      "rewardsDetail": "Stamps, vouchers and your code",
+      "preferences": "Preferences",
+      "notifications": "Notifications",
+      "notificationsDetail": "Order updates and alerts on this device",
+      "supportLegal": "Support and legal",
+      "help": "Help and support",
+      "helpDetail": "Opens the KlikGo support page",
+      "terms": "Terms of service",
+      "termsDetail": "How Klik Go works",
+      "privacy": "Privacy notice",
+      "privacyDetail": "How we use your data"
     }
   }
 }
