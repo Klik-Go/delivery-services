@@ -1,5 +1,6 @@
 import {
   Bike,
+  ChartColumn,
   FileText,
   LayoutGrid,
   LifeBuoy,
@@ -22,6 +23,7 @@ export type ConsoleGroupKey =
 export type ConsoleNavKey =
   | "dashboard"
   | "orders"
+  | "sales"
   | "riders"
   | "merchants"
   | "promos"
@@ -49,8 +51,7 @@ export interface ConsoleNavGroup {
 }
 
 /**
- * The console's sections in the admin canvas order. Sections the canvas adds later (Sales,
- * Product tags, Roles, Activity logs) join their groups in the PR that builds them; pages the
+ * The console's sections in the admin canvas order. Sections the canvas adds later (Product tags, Roles, Activity logs) join their groups in the PR that builds them; pages the
  * canvas has no slot for yet stay reachable under "More tools".
  */
 const GROUPS: readonly ConsoleNavGroup[] = [
@@ -59,6 +60,7 @@ const GROUPS: readonly ConsoleNavGroup[] = [
     key: "operations",
     entries: [
       { key: "orders", href: "/admin/orders", icon: ShoppingBag },
+      { key: "sales", href: "/admin/sales", icon: ChartColumn, adminOnly: true },
       { key: "riders", href: "/admin/riders", icon: Bike },
       { key: "merchants", href: "/admin/stores", icon: Store },
     ],
