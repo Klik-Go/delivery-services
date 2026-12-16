@@ -27,6 +27,8 @@ import {
   PrismaStaff,
   PrismaZoneAdmin,
   PrismaOrderHistoryRepository,
+  PrismaInboxRepository,
+  PrismaTransactionRepository,
   PrismaFinanceRepository,
   PrismaPromoAdminRepository,
   PrismaRatingRepository,
@@ -118,6 +120,8 @@ import {
   PaymentWebhookService,
   PromoService,
   OrderHistoryService,
+  InboxService,
+  TransactionService,
   ManualDisbursement,
   PayoutService,
   RemittanceService,
@@ -228,6 +232,9 @@ export interface Container {
   readonly ratings: RatingService;
   readonly orderHistory: OrderHistoryService;
   readonly rewards: RewardsService;
+  /** Phase 14.3: the customer's notification inbox and money history. */
+  readonly inbox: InboxService;
+  readonly transactions: TransactionService;
   readonly retentionAdmin: RetentionAdminService;
   /** Phase 10: weekly settlement, payouts and statements, cash hand-ins, reports. */
   readonly settlement: SettlementService;
@@ -574,6 +581,11 @@ export function createContainer(env: ServerEnv): Container {
       pricing,
     }),
     rewards,
+    inbox: new InboxService({ inbox: new PrismaInboxRepository(prisma), clock }),
+    transactions: new TransactionService({
+      transactions: new PrismaTransactionRepository(prisma),
+      clock,
+    }),
     retentionAdmin: new RetentionAdminService({
       access: consoleAccess,
       tickets: new PrismaTicketRepository(prisma),
