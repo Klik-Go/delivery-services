@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MagicRings } from "./magic-rings";
 import {
   isSoftwareRenderer,
@@ -8,6 +8,9 @@ import {
   parseRingColor,
   ringSettings,
 } from "./magic-rings-engine";
+
+// Unmount after each test so the idle-start timer never fires after jsdom is torn down.
+afterEach(cleanup);
 
 describe("MagicRings", () => {
   it("renders a decorative, pointer-transparent layer with no style attributes", () => {
