@@ -84,7 +84,7 @@ export function CustomerChrome({
   return (
     <div className="bg-canvas text-ink min-h-dvh">
       <SkipLink label={t("skip")} />
-      <header className="border-rule bg-sheet/95 sticky top-0 z-30 border-b backdrop-blur print:static">
+      <header className="border-rule bg-sheet sticky top-0 z-30 border-b print:static">
         <div className="mx-auto flex max-w-screen-lg items-center gap-2 px-4 pt-2 pb-1">
           <Link href="/" className="flex min-w-0 items-center gap-2">
             {/* Named logo for health/a11y; the h1 Lilita wordmark is the lockup exception. */}

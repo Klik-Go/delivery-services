@@ -43,7 +43,7 @@ export function SupportWebView({ url }: { readonly url: string | null }): JSX.El
 
   return (
     <div className="bg-canvas flex min-h-dvh flex-col">
-      <header className="border-rule bg-sheet/95 sticky top-0 z-30 flex items-center gap-2 border-b px-2 py-2 backdrop-blur">
+      <header className="border-rule bg-sheet sticky top-0 z-30 flex items-center gap-2 border-b px-2 py-2">
         <Button variant="ghost" onClick={done} data-testid="support-done">
           {t("done")}
         </Button>
