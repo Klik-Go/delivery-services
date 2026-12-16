@@ -1480,5 +1480,34 @@
     "note": "Naka-save sa device na ito. Maliwanag ang default.",
     "switchToDark": "Lumipat sa madilim na tema",
     "switchToLight": "Lumipat sa maliwanag na tema"
+  },
+  "CustomerApp": {
+    "chrome": {
+      "deliverTo": "Ihatid sa",
+      "setAddress": "Ilagay ang address mo",
+      "inbox": "Mga abiso",
+      "inboxUnread": "Mga abiso, {count, plural, one {# hindi pa nababasa} other {# hindi pa nababasa}}"
+    },
+    "home": {
+      "greeting": {
+        "morning": "Magandang umaga",
+        "afternoon": "Magandang hapon",
+        "evening": "Magandang gabi"
+      },
+      "craving": "Ano ang gusto mong kainin ngayon?",
+      "pabili": "Pabili",
+      "notInAreaLead": "Iwan ang numero mo at ite-text ka namin kapag nagbukas na kami malapit sa iyo.",
+      "noStoresLead": "Subukan ang ibang address, o tingnan ulit mamaya.",
+      "live": {
+        "awaitingPayment": "Hinihintay ang bayad",
+        "placed": "Naipadala ang order",
+        "accepted": "Tinanggap ng tindahan",
+        "preparing": "Inihahanda",
+        "ready": "Handa nang kunin",
+        "picked_up": "Papunta na",
+        "progress": "Takbo ng order",
+        "track": "Subaybayan ang order"
+      }
+    }
   }
 }

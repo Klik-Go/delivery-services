@@ -1480,5 +1480,34 @@
     "note": "Saved on this device. Light is the default.",
     "switchToDark": "Switch to dark mode",
     "switchToLight": "Switch to light mode"
+  },
+  "CustomerApp": {
+    "chrome": {
+      "deliverTo": "Deliver to",
+      "setAddress": "Set your address",
+      "inbox": "Notifications",
+      "inboxUnread": "Notifications, {count, plural, one {# unread} other {# unread}}"
+    },
+    "home": {
+      "greeting": {
+        "morning": "Good morning",
+        "afternoon": "Good afternoon",
+        "evening": "Good evening"
+      },
+      "craving": "What are you craving today?",
+      "pabili": "Pabili",
+      "notInAreaLead": "Leave your number and we'll text you when we open near you.",
+      "noStoresLead": "Try another address, or check again later today.",
+      "live": {
+        "awaitingPayment": "Waiting for payment",
+        "placed": "Order sent",
+        "accepted": "Accepted by the store",
+        "preparing": "Being prepared",
+        "ready": "Ready for pickup",
+        "picked_up": "On the way",
+        "progress": "Order progress",
+        "track": "Track order"
+      }
+    }
   }
 }
