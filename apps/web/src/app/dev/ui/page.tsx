@@ -3,6 +3,7 @@ import {
   Badge,
   BrandLogo,
   Button,
+  CountUp,
   DataTable,
   DataTableBody,
   DataTableCell,
@@ -11,6 +12,7 @@ import {
   DataTableHeadCell,
   DataTableRow,
   EmptyState,
+  MagicRings,
   Masthead,
   OrderProgress,
   PhotoFallback,
@@ -26,6 +28,7 @@ import {
 import { CheckCircle2, Clock3, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import { ThemeToggleButton } from "@/components/theme/theme-switch";
 
 export const metadata: Metadata = {
   title: "UI kit",
@@ -42,17 +45,62 @@ export default function DevUiPage(): JSX.Element {
         brand={
           <div className="flex items-center gap-2">
             <BrandLogo size={36} decorative />
-            <span className="font-display text-accent text-2xl tracking-wide">Klik Go</span>
+            <span className="font-display text-wordmark text-2xl tracking-wide">Klik Go</span>
           </div>
         }
         title="UI kit"
         meta="dev"
+        actions={<ThemeToggleButton />}
       />
       <main id="main" className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
         <p className="text-lede text-ink-muted max-w-prose">
           Role tokens, CVA primitives, and type ranks for the visual redesign. Behaviour and routes
           are unchanged — this page is a reference only.
         </p>
+
+        <section
+          aria-labelledby="accent-heading"
+          className="rounded-panel border-rule bg-sheet shadow-panel relative isolate overflow-hidden border px-5 py-8"
+        >
+          <div className="absolute top-0 right-0 -z-10 h-48 w-2/5">
+            <MagicRings ringCount={7} motion="ripple" baseRadius={0.22} />
+          </div>
+          <p className="text-label text-aura uppercase">Accent layer</p>
+          <h2 id="accent-heading" className="text-document text-ink max-w-[55%]">
+            MagicRings, spotlight and count-up
+          </h2>
+          <p className="text-body text-ink-muted max-w-[55%]">
+            Purple is for backgrounds, rings, labels, selected chips and charts. Buttons stay action
+            blue. Move the pointer over the cards.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {[
+              { label: "Orders today", value: 1284 },
+              { label: "Riders online", value: 86 },
+              { label: "Deliveries this week", value: 9_412 },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="spotlight lift rounded-card border-rule bg-sheet border p-4"
+              >
+                <p className="text-record text-ink-muted">{stat.label}</p>
+                <CountUp value={stat.value} className="text-document text-ink font-mono" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <span className="rounded-control border-aura-ring bg-aura-wash text-aura-strong text-record border px-3 py-1 font-medium">
+              Selected chip
+            </span>
+            <span className="text-record text-ink-muted flex items-center gap-2">
+              <span aria-hidden className="bg-chart-purple size-3 rounded-sm" /> Chart purple
+            </span>
+            <span className="text-record text-ink-muted flex items-center gap-2">
+              <span aria-hidden className="bg-chart-sky size-3 rounded-sm" /> Chart sky
+            </span>
+            <Button>Action stays blue</Button>
+          </div>
+        </section>
 
         <Sheet>
           <SheetSection first>

@@ -135,7 +135,7 @@ export function SearchView({
             </h2>
             <button
               type="button"
-              className="text-action min-h-tap px-2 text-sm font-semibold"
+              className="text-link min-h-tap px-2 text-sm font-semibold"
               onClick={() => {
                 setRecent([]);
                 try {
@@ -186,7 +186,7 @@ export function SearchView({
                   <li key={dish.itemId}>
                     <Link
                       href={`/s/${group.store.slug}`}
-                      className="text-ink min-h-tap hover:bg-brand-50 flex items-center justify-between rounded-xl px-2"
+                      className="text-ink min-h-tap hover:bg-action-wash flex items-center justify-between rounded-xl px-2"
                     >
                       <span>{dish.name}</span>
                       <span className="text-ink-muted text-sm">

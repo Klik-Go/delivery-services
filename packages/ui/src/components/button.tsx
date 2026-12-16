@@ -13,7 +13,7 @@ const buttonVariants = cva(
           "border border-action bg-action text-white shadow-panel hover:border-action-hover hover:bg-action-hover",
         secondary:
           "border border-rule bg-sheet text-ink hover:border-rule-strong hover:bg-sheet-alt",
-        ghost: "border border-transparent bg-transparent text-action hover:bg-action-wash",
+        ghost: "border border-transparent bg-transparent text-link hover:bg-action-wash",
         destructive:
           "border border-seal/40 bg-sheet text-seal hover:border-seal hover:bg-seal-wash",
       },

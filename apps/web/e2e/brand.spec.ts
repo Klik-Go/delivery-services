@@ -17,10 +17,10 @@ test.describe("Klik Go brand", () => {
 
   test("shows the wordmark in Lilita One, the logo typeface", async ({ page }) => {
     await page.goto("/");
-    // Compact masthead: Lilita wordmark (h1 lockup) on turmeric over ink.
+    // Compact masthead: Lilita wordmark (h1 lockup). Brand blue on the white bar in light mode.
     const wordmark = page.getByRole("heading", { level: 1, name: "Klik Go" });
     await expect(wordmark).toHaveCSS("font-family", /lilita/i);
-    await expect(wordmark).toHaveCSS("color", "rgb(255, 212, 59)"); // #ffd43b
+    await expect(wordmark).toHaveCSS("color", "rgb(25, 113, 194)"); // --color-wordmark #1971c2
     await page.evaluate(() => document.fonts.ready);
     const loaded = await page.evaluate(() =>
       [...document.fonts].some((font) => /lilita/i.test(font.family) && font.status === "loaded"),
@@ -28,9 +28,28 @@ test.describe("Klik Go brand", () => {
     expect(loaded).toBe(true);
   });
 
+  test("turns the wordmark turmeric on the dark bar", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "kg_theme", value: "dark", url: baseURL ?? "" }]);
+    await page.goto("/");
+    const wordmark = page.getByRole("heading", { level: 1, name: "Klik Go" });
+    await expect(wordmark).toHaveCSS("color", "rgb(255, 212, 59)"); // #ffd43b
+  });
+
   test("tints the browser chrome with the logo blue", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#228be6");
+  });
+
+  test("loads Space Grotesk for headings", async ({ page }) => {
+    await page.goto("/dev/ui");
+    await page.evaluate(() => document.fonts.ready);
+    const families = await page.evaluate(() =>
+      [...document.fonts].map((font) => font.family.toLowerCase()),
+    );
+    expect(families.some((family) => /space ?grotesk/.test(family))).toBe(true);
+    await expect(
+      page.getByRole("heading", { name: "MagicRings, spotlight and count-up" }),
+    ).toHaveCSS("font-family", /space ?grotesk/i);
   });
 
   test("loads Inter for UI and JetBrains Mono for figures", async ({ page }) => {

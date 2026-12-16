@@ -29,10 +29,28 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | R1 | Visual redesign — customer + public | ✅ Done (merged) | [#36](https://github.com/Klik-Go/delivery-services/pull/36) | Masthead + bottom nav, photo cards, auth/public sheets; merged to `main` |
 | R2–R4 | Visual redesign — rider, merchant, admin desk | ✅ Done (merged) | [#38](https://github.com/Klik-Go/delivery-services/pull/38) | SurfaceShell, DeskShell index rail, SLA status marks, mono earnings; merged to `main` |
 | R5 | Visual redesign — polish | ✅ Done (merged) | [#39](https://github.com/Klik-Go/delivery-services/pull/39) | Filipino short labels, rider tabs, legal/consent, role-token sweep; see `docs/REDESIGN.md` |
+| 14.1 | Redesign — design system, dark mode, MagicRings | 🟡 In progress (PR open) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
+| 14.2 | Redesign — admin console (every canvas screen, CRUD) | ⬜ Not started | | After 14.1 review |
+| 14.3 | Redesign — customer app (18 screens, every state) | ⬜ Not started | | After 14.2 review |
+| 14.4 | Chats and masked calls (customer, merchant, rider) | ⬜ Not started | | After 14.3 review |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.1 — Redesign: design system, dark mode, MagicRings (branch `phase-14-design-system`)
+Source: the owner-approved admin and customer canvases (2026-12). Plan: docs/REDESIGN.md "Phase 14". Conflicts with the old brand rules and the choices made: OPEN_QUESTIONS Q39.
+- [x] Tokens: purple MagicRings layer (`magic-inner` `#A855F7` → `magic-outer` `#6366F1`, `aura`, `aura-strong`, `aura-wash`, `aura-ring`), chart pair `chart-purple` + `chart-sky`, `link`, `wordmark`, canvas palette for light, full `.dark` restatement; `tokens.ts` mirrors (`DARK_COLORS`, `themeColors()`, `MAGIC_RINGS`).
+- [x] `tokens.test.ts` (94 tests): every contrast rule in both themes, buttons stay action blue and never purple, chart purple vs sky ΔE ≥ 25 under protan/deutan/tritan simulation (purple + indigo rejected).
+- [x] Space Grotesk headings (`@fontsource/space-grotesk` 5.3.1, self-hosted); radii 12/16; aura focus ring; `shadow-aura`; `.spotlight`, `.lift`, `animate-sheet-in`, `animate-rise`, `animate-live-pulse` (all off under reduced motion).
+- [x] Dark mode: `kg_theme` cookie read by the root layout (no flash, no inline script); Account → Appearance (Light first, then Dark); one-tap toggle in the admin, merchant and rider app bars.
+- [x] `<MagicRings />` in `packages/ui` (WebGL2, idle-loaded, paused off-screen, still frame under reduced motion, off on software renderers and Save-Data, no inline styles) behind every `/auth/*` page (customer and staff sign-in) and the `/admin` overview heading; `<CountUp />`.
+- [x] Performance budget: `pnpm lighthouse` now also audits `/auth/sign-in`: performance 98, accessibility 100, best practices 96 (store page 99/100/96, home 100/98/100). The first run without the software-renderer guard scored 71 (TBT 2.8 s), which is why the guard exists.
+- [x] Dark-mode sweep of existing screens: link text → `link`, hard-coded whites and ramp tints → role tokens, app-bar hovers for the white bar.
+- [x] Evidence: Cucumber `features/appearance/appearance.feature` (5 scenarios); Playwright `e2e/appearance.spec.ts` + `e2e/brand.spec.ts` (Pixel 7 + desktop, axe in light and dark); screenshots `docs/screenshots/phase-14-*.png`.
+- [ ] Owner: confirm Q39 choices; native-speaker check of the new `fil` strings (Appearance, console eyebrow).
+
+Next: 14.2 admin console, after review.
+
 ### Phase 0 — Foundations (branch `phase-0-foundations`)
 Acceptance (docs/BUILD_PLAN.md §6):
 - [x] `pnpm i && pnpm dev` runs. Verified locally: `/` 200, `/api/health` → `{"data":{"status":"ok"}}`.
@@ -336,7 +354,7 @@ Deliverables (docs/BUILD_PLAN.md §4 and §6 "Later phases"; rules in OPEN_QUEST
 - [x] Evidence: unit tests `pabili.test.ts`; DB tests `pabili.db.test.ts`, `pabili-repositories.db.test.ts`, RLS visibility and write tests; 6 Cucumber scenarios; Playwright `e2e/pabili.spec.ts` (Pixel 7 + desktop, axe). Screenshots: `docs/screenshots/phase-13-pabili-*.png`.
 - [ ] Owner: confirm the rules (Q38) and switch `pabili` on in Settings when wanted.
 
-Next: wait for review; later phases (14+) per BUILD_PLAN §6.
+Next: Phase 14 redesign (see above).
 
 ### R0 — Visual redesign: design system (branch `cursor/visual-redesign-tokens-f981`)
 Owner-approved plan (operations-room structure, Klik Go colours). Defaults chosen for open decisions:

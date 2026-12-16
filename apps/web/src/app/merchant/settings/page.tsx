@@ -34,7 +34,7 @@ export default async function StoreSettingsPage({
     >
       <Link
         href={`/merchant${storeId ? `?store=${storeId}` : ""}`}
-        className="text-action self-start font-semibold underline"
+        className="text-link self-start font-semibold underline"
       >
         ← {tMerchant("back")}
       </Link>

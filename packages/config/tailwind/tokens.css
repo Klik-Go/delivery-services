@@ -5,9 +5,11 @@
  * operations-room language used across every surface. Keep in sync with src/tokens.ts
  * (enforced by src/tokens.test.ts, which also checks contrast).
  *
- * Contrast rules: white text sits on action (brand-800) or darker (5.0:1). Turmeric is a
- * badge colour with ink text only. Never yellow or brand-600 for small text on white.
- * Logo blue is never a button fill.
+ * Contrast rules: white text sits on action (brand-800) or darker (5.0:1) in both themes.
+ * Link text uses `link` (lighter blue on dark). Turmeric is a badge colour with ink text only.
+ * Never yellow or brand-600 for small text on white. Logo blue is never a button fill, and
+ * neither is the purple accent layer (aura, magic-*): that is for backgrounds, rings, labels,
+ * selected chips and charts.
  */
 @theme {
   /* Open Color blue ramp (charts, rare tints). Prefer role tokens in UI code. */
@@ -34,62 +36,89 @@
   --color-accent-800: #f08c00;
   --color-accent-900: #e67700;
 
-  /* Errors (Open Color red 0 / 9): text on the tint is 5:1. */
-  --color-danger-50: #fff5f5;
-  --color-danger-900: #c92a2a;
+  /* Errors: text on the tint passes AA in both themes. */
+  --color-danger-50: #fef2f2;
+  --color-danger-900: #b91c1c;
 
-  /* ---- Role tokens (operations-room language) ---- */
-  --color-ink: #0b1f33;
-  --color-ink-muted: #4a5a6a;
-  --color-ink-faint: #647186;
+  /* ---- Role tokens (light, the default theme; `.dark` below restates them) ---- */
+  --color-ink: #15131f;
+  --color-ink-muted: #5a5870;
+  --color-ink-faint: #66647e;
 
-  --color-canvas: #f1f5f9;
+  --color-canvas: #f5f4fa;
   --color-sheet: #ffffff;
-  --color-sheet-alt: #f7f9fc;
+  --color-sheet-alt: #f7f6fb;
 
-  --color-rule: #d5dee8;
-  --color-rule-strong: #6b8499;
+  --color-rule: #e4e2ef;
+  --color-rule-strong: #7c7996;
 
-  --color-masthead: #0b1f33;
-  --color-masthead-ink: #ffffff;
-  --color-masthead-muted: #a8c4dc;
+  /* Index rail and app bars: white in light mode, near-black in dark mode. */
+  --color-masthead: #ffffff;
+  --color-masthead-ink: #15131f;
+  --color-masthead-muted: #5a5870;
+  /* Lilita wordmark beside <BrandLogo />: brand blue on the white bar, turmeric on the dark one. */
+  --color-wordmark: #1971c2;
 
+  /* Buttons, switches and the chat send button: action blue fill with white text, both themes. */
   --color-action: #1971c2;
   --color-action-hover: #1864ab;
   --color-action-wash: #e7f5ff;
+  /* Link and ghost-button text: action blue in light, a lighter blue on dark surfaces. */
+  --color-link: #1971c2;
 
-  --color-seal: #c92a2a;
-  --color-seal-wash: #fff5f5;
+  --color-seal: #b91c1c;
+  --color-seal-wash: #fef2f2;
 
-  --color-certified: #16734a;
-  --color-certified-wash: #eaf8f0;
+  --color-certified: #047857;
+  --color-certified-wash: #ecfdf5;
 
-  --color-awaiting: #8a5a00;
-  --color-awaiting-wash: #fff9db;
+  --color-awaiting: #b45309;
+  --color-awaiting-wash: #fffbeb;
 
   --color-accent: #ffd43b;
 
+  /*
+   * Purple accent layer (React Bits MagicRings): backgrounds, rings, labels, selected chips
+   * and chart accents. NEVER a button fill. magic-inner blends to magic-outer on the rings.
+   */
+  --color-magic-inner: #a855f7;
+  --color-magic-outer: #6366f1;
+  --color-aura: #7e22ce;
+  --color-aura-strong: #6b21a8;
+  --color-aura-wash: #f3e8ff;
+  --color-aura-ring: #a855f7;
+
+  /* Charts pair purple with sky (purple + indigo fails a colour-blind check). */
+  --color-chart-purple: #9333ea;
+  --color-chart-sky: #0284c7;
+
   /* Legacy aliases used by existing screens during the redesign migration. */
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
+  --color-surface-muted: #f5f4fa;
 
   --font-sans: var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Headings: page titles, section heads and display figures. */
+  --font-heading:
+    var(--font-space-grotesk, "Space Grotesk"), var(--font-inter, "Inter"), ui-sans-serif,
+    system-ui, sans-serif;
   /* Logo typeface for the wordmark only; body text stays on Inter. */
   --font-display: var(--font-lilita-one, "Lilita One"), ui-rounded, system-ui, sans-serif;
 
-  --radius-control: 6px;
-  --radius-panel: 10px;
+  --radius-control: 12px;
+  --radius-panel: 16px;
   /* Alias: existing `rounded-card` maps to the panel radius. */
-  --radius-card: 10px;
+  --radius-card: 16px;
 
   --spacing-tap: 2.75rem; /* 44px PWA / phone controls */
   --spacing-control: 2.25rem; /* 36px desk controls from lg up */
   --spacing-index: 16rem; /* desk index rail width */
 
-  --shadow-panel: 0 1px 2px rgb(11 31 51 / 0.06);
-  --shadow-overlay: 0 4px 16px rgb(11 31 51 / 0.16);
+  --shadow-panel: 0 1px 2px rgb(21 19 31 / 0.05), 0 4px 16px rgb(21 19 31 / 0.04);
+  --shadow-overlay: 0 14px 40px rgb(21 19 31 / 0.18);
+  /* Soft purple lift for highlighted panels (spotlight, selected cards). */
+  --shadow-aura: 0 10px 34px rgb(168 85 247 / 0.18);
 
   --text-issue: 2.25rem;
   --text-issue--line-height: 2.5rem;
@@ -109,31 +138,45 @@
   --text-mark--line-height: 0.875rem;
 }
 
-/* Dark role restatement for a later ship. Light mode remains the only shipped theme. */
+/*
+ * Dark theme (optional; light is the default). The root layout adds `.dark` to <html> from the
+ * `kg_theme` cookie that Account → Appearance sets. Keep in sync with DARK_COLORS in src/tokens.ts.
+ */
 .dark {
   color-scheme: dark;
-  --color-ink: #f1f5f9;
-  --color-ink-muted: #a8c4dc;
-  --color-ink-faint: #6b8499;
-  --color-canvas: #071521;
-  --color-sheet: #0b1f33;
-  --color-sheet-alt: #122a40;
-  --color-rule: #1e3a52;
-  --color-rule-strong: #6b8499;
-  --color-masthead: #071521;
-  --color-masthead-ink: #ffffff;
-  --color-masthead-muted: #a8c4dc;
-  --color-action: #4dabf7;
-  --color-action-hover: #74c0fc;
-  --color-action-wash: #122a40;
-  --color-seal: #ff8787;
-  --color-seal-wash: #3b1219;
-  --color-certified: #51cf66;
-  --color-certified-wash: #0b2e1c;
-  --color-awaiting: #ffd43b;
-  --color-awaiting-wash: #3b2f0b;
-  --color-surface: #0b1f33;
-  --color-surface-muted: #071521;
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.35);
-  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5);
+  --color-danger-50: #2a1418;
+  --color-danger-900: #fca5a5;
+  --color-ink: #f5f5fa;
+  --color-ink-muted: #a1a1ba;
+  --color-ink-faint: #8e8ea8;
+  --color-canvas: #0a0a12;
+  --color-sheet: #14141f;
+  --color-sheet-alt: #181826;
+  --color-rule: #22223a;
+  --color-rule-strong: #6e6c8c;
+  --color-masthead: #0d0d17;
+  --color-masthead-ink: #f5f5fa;
+  --color-masthead-muted: #a1a1ba;
+  --color-wordmark: #ffd43b;
+  --color-action: #1971c2;
+  --color-action-hover: #1864ab;
+  --color-action-wash: #13233a;
+  --color-link: #74c0fc;
+  --color-seal: #fca5a5;
+  --color-seal-wash: #2a1418;
+  --color-certified: #6ee7b7;
+  --color-certified-wash: #0f2a22;
+  --color-awaiting: #fcd34d;
+  --color-awaiting-wash: #2a2110;
+  --color-aura: #d8b4fe;
+  --color-aura-strong: #f3e8ff;
+  --color-aura-wash: #26183d;
+  --color-aura-ring: #a855f7;
+  --color-chart-purple: #a855f7;
+  --color-chart-sky: #7dd3fc;
+  --color-surface: #14141f;
+  --color-surface-muted: #0a0a12;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.25);
+  --shadow-overlay: 0 18px 50px rgb(0 0 0 / 0.55);
+  --shadow-aura: 0 10px 40px rgb(168 85 247 / 0.22);
 }

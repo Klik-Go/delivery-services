@@ -48,7 +48,7 @@ export function InviteStaffForm({
     else setError(result.message);
   });
 
-  const selectClass = "border-ink-muted/40 text-ink min-h-tap rounded-xl border-2 bg-white px-3";
+  const selectClass = "border-ink-muted/40 text-ink min-h-tap rounded-xl border-2 bg-sheet px-3";
   return (
     <form onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4" noValidate>
       <TextField
@@ -100,7 +100,7 @@ export function InviteStaffForm({
       {link ? (
         <div
           role="status"
-          className="bg-accent-100 text-ink flex flex-col gap-2 rounded-xl p-3 text-sm"
+          className="bg-awaiting-wash text-ink flex flex-col gap-2 rounded-xl p-3 text-sm"
         >
           <p>{t("created")}</p>
           <code className="break-all">{link}</code>

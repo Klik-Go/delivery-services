@@ -214,7 +214,7 @@ function ZoneForm({
       </section>
       {error ? <FormError message={error} /> : null}
       {saved ? (
-        <p role="status" className="text-action font-semibold">
+        <p role="status" className="text-link font-semibold">
           {tOps("saved")}
         </p>
       ) : null}

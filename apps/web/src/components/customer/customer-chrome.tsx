@@ -88,7 +88,7 @@ export function CustomerChrome({
           <Link href="/" className="flex items-center gap-2">
             {/* Named logo for health/a11y; h1 Lilita wordmark is the lockup exception. */}
             <BrandLogo size={36} />
-            <h1 className="font-display text-accent text-2xl leading-none tracking-wide">
+            <h1 className="font-display text-wordmark text-2xl leading-none tracking-wide">
               {tHome("brand")}
             </h1>
           </Link>
@@ -106,16 +106,20 @@ export function CustomerChrome({
               <SignOutButton
                 label={tHome("signOut")}
                 variant="ghost"
-                className="text-masthead-ink hover:text-masthead-ink hover:bg-white/10"
+                className="text-masthead-ink hover:text-masthead-ink hover:bg-masthead-ink/10"
               />
             ) : (
-              <Button asChild variant="ghost" className="text-masthead-ink hover:bg-white/10">
+              <Button
+                asChild
+                variant="ghost"
+                className="text-masthead-ink hover:bg-masthead-ink/10"
+              >
                 <Link href="/auth/sign-in">{tHome("signIn")}</Link>
               </Button>
             )}
             <Link
               href="/cart"
-              className="text-masthead-ink h-tap min-h-tap min-w-tap rounded-control relative inline-flex items-center justify-center px-2 hover:bg-white/10"
+              className="text-masthead-ink h-tap min-h-tap min-w-tap rounded-control hover:bg-masthead-ink/10 relative inline-flex items-center justify-center px-2"
               aria-label={t("cart", { count: cartCount })}
             >
               <ShoppingBag aria-hidden className="size-5" />

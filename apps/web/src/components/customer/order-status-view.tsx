@@ -109,7 +109,7 @@ export function OrderStatusView({
       <div className="flex items-start justify-between gap-2">
         <h1 className="text-ink text-2xl font-bold">{t("title", { code: o.code })}</h1>
         {live === "live" && LIVE.has(o.status) ? (
-          <span className="bg-brand-50 text-action rounded-control px-2 py-1 text-xs font-semibold">
+          <span className="bg-action-wash text-link rounded-control px-2 py-1 text-xs font-semibold">
             {t("live")}
           </span>
         ) : null}
@@ -208,10 +208,10 @@ export function OrderStatusView({
       ) : null}
       {cancelError ? <FormError message={cancelError} /> : null}
       <div className="flex flex-wrap gap-4">
-        <Link href="/" className="text-action font-semibold">
+        <Link href="/" className="text-link font-semibold">
           {t("home")}
         </Link>
-        <Link href="/orders" className="text-action font-semibold">
+        <Link href="/orders" className="text-link font-semibold">
           {t("allOrders")}
         </Link>
       </div>

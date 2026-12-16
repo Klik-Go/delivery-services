@@ -70,11 +70,11 @@ export function PinMap({
   }, [value]);
 
   return (
-    <div className="rounded-card border-brand-100 relative h-72 w-full overflow-hidden border-2">
+    <div className="rounded-card border-rule relative h-72 w-full overflow-hidden border-2">
       <div ref={container} role="application" aria-label={label} className="h-full w-full" />
       <MapPin
         aria-hidden
-        className="text-action pointer-events-none absolute top-1/2 left-1/2 z-[1000] size-10 -translate-x-1/2 -translate-y-full drop-shadow"
+        className="text-link pointer-events-none absolute top-1/2 left-1/2 z-[1000] size-10 -translate-x-1/2 -translate-y-full drop-shadow"
         fill="currentColor"
         stroke="white"
       />

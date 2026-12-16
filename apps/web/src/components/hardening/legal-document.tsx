@@ -20,7 +20,7 @@ export async function LegalDocument({
   const sections = t.raw(`${document}.sections`) as Section[];
   return (
     <main className="bg-canvas text-ink mx-auto flex min-h-dvh w-full max-w-screen-md flex-col gap-4 px-4 py-6">
-      <Link href="/" className="text-action min-h-tap inline-flex items-center gap-2 font-semibold">
+      <Link href="/" className="text-link min-h-tap inline-flex items-center gap-2 font-semibold">
         <BrandLogo size={28} decorative />
         {t("back")}
       </Link>

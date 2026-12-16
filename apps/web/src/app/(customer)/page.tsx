@@ -35,17 +35,17 @@ export default async function HomePage(): Promise<JSX.Element> {
           href="/address"
           className="border-rule bg-sheet text-body hover:bg-sheet-alt min-h-tap rounded-control shadow-panel flex items-center gap-2 self-start border px-3"
         >
-          <MapPin aria-hidden className="text-action size-4" />
+          <MapPin aria-hidden className="text-link size-4" />
           {location ? (
             <>
               <span className="text-ink-muted">{t("deliverTo")}</span>
               <span className="text-ink max-w-48 truncate font-semibold">
                 {location.label ?? t("currentLocation")}
               </span>
-              <span className="text-action font-semibold">{t("changeAddress")}</span>
+              <span className="text-link font-semibold">{t("changeAddress")}</span>
             </>
           ) : (
-            <span className="text-action font-semibold">{t("setAddress")}</span>
+            <span className="text-link font-semibold">{t("setAddress")}</span>
           )}
         </Link>
 

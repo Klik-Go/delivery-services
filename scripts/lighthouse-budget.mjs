@@ -17,7 +17,8 @@ import lighthouse from "lighthouse";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const PORT = Number(process.env.LIGHTHOUSE_DEBUG_PORT ?? 9333);
-const PAGES = ["/s/aling-nenas-karinderya", "/"];
+// /auth/sign-in carries the MagicRings field (Phase 14), so the budget covers the WebGL cost too.
+const PAGES = ["/s/aling-nenas-karinderya", "/", "/auth/sign-in"];
 /**
  * Minimum scores (0–1) per Lighthouse category. SEO is left out until launch: robots.ts blocks
  * indexing on purpose, which Lighthouse scores as an SEO failure.

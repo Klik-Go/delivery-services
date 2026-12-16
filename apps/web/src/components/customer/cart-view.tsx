@@ -79,7 +79,7 @@ export function CartView({
   const issues = new Map(data?.issues.map((i) => [i.itemId, i.code]));
   return (
     <div className="flex flex-col gap-4">
-      <Link href={`/s/${store.slug}`} className="text-title text-action hover:underline">
+      <Link href={`/s/${store.slug}`} className="text-title text-link hover:underline">
         {store.name}
       </Link>
       <Sheet>

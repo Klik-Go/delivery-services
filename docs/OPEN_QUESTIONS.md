@@ -4,6 +4,20 @@ Agents add items here when a decision is blocked, docs conflict, or the plan cou
 
 ## Open
 
+### Q39. Phase 14 redesign: canvas vs BRAND.md conflicts (decisions taken, please confirm)
+The owner-approved admin and customer canvases (Jha, 2026-12) go beyond BRAND.md. The brief says the canvases win and BRAND.md is updated; each conflict and the choice made:
+- **Radii** 6px controls / 10px panels → **12px / 16px** (canvas cards and inputs).
+- **App bar** ink masthead with white text → **white bar with ink text** in light mode (dark bar in dark mode). Hover tints on the bar are now ink at 10%.
+- **Wordmark** turmeric Lilita on the ink bar → turmeric fails on a white bar (1.4:1), so the "Klik Go" wordmark uses a new `wordmark` token: **action blue in light, turmeric in dark**. The logo tile itself never changes.
+- **Focus ring** action blue → **aura purple `#A855F7`** (≥ 3:1 on every ground in both themes).
+- **Headings** Inter → **Space Grotesk**. Lilita stays wordmark-only.
+- **Dark mode** "defined, ship light-only" (REDESIGN.md) → **shipped**, opt-in per device; light stays the default.
+- **Admin canvas sign-in button** is purple `#9333EA` → built as **action blue**, because the brief says purple is never a button fill.
+- **Status colours** retuned to the canvas: seal `#C92A2A` → `#B91C1C`, certified `#16734A` → `#047857`, awaiting `#8A5A00` → `#B45309` (all still AA on their washes).
+- **Chart pair**: the brief's purple + indigo fails a colour-blindness check (protan/deutan/tritan ΔE < 25), so charts use **purple + sky** as the brief asks. Sky is `#0284C7` on light, `#7DD3FC` on dark.
+- **Browser `theme-color`** stays logo blue `#228BE6` in both themes (unchanged; say if it should follow the theme).
+- **Theme choice** is Light / Dark only (no "match my phone" option), as the canvas Appearance setting shows. Tell us if you want a third "System" option.
+
 ### Q38. Pabili rules (Phase 13; BUSINESS.md has none, so these are assumptions; please confirm)
 - **Off until you switch it on** (Settings → `pabili`). Limits in the same setting: item budget up to **₱1,500**, Pabili fee **₱49** on top of the zone's delivery fee, up to **20** lines, shop within **5 km** of the drop-off and in the same zone.
 - **Cash on delivery only**: the item cost is only known at the shop. The customer pays the receipt total plus the fees at the door; the receipt total can never exceed the limit they set (the rider is told to call and leave something out).

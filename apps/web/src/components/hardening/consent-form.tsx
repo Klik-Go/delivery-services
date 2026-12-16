@@ -36,7 +36,7 @@ export function ConsentForm({ next }: { readonly next: string }): JSX.Element {
   const link =
     (href: string) =>
     (chunks: ReactNode): JSX.Element => (
-      <Link href={href} target="_blank" className="text-action font-semibold">
+      <Link href={href} target="_blank" className="text-link font-semibold">
         {chunks}
       </Link>
     );

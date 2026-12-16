@@ -32,7 +32,7 @@ export function BottomNav({ items, className, renderLink }: BottomNavProps): JSX
         {items.map((item) => {
           const classNameItem = cn(
             "text-label flex min-h-tap min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 font-medium",
-            item.current ? "text-action" : "text-ink-muted hover:text-ink",
+            item.current ? "text-link" : "text-ink-muted hover:text-ink",
           );
           return (
             <li key={item.href} className="flex min-w-0 flex-1">
