@@ -152,7 +152,7 @@ describe("ConsoleRidersService.update", () => {
     const missing = await service.update(admin, "nope", { plateNo: "ABC 123", reason: "Fix" });
     expect(result.ok ? null : result.error.code).toBe("NOT_FOUND");
     expect(missing.ok ? null : missing.error.code).toBe("NOT_FOUND");
-    expect((await service.update(null, far.id, { reason: "x" } as never)).ok).toBe(false);
+    expect((await service.update(null, far.id, { reason: "x" })).ok).toBe(false);
   });
 });
 

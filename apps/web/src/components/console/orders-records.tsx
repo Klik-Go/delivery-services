@@ -140,7 +140,9 @@ export function OrdersRecords({ zones }: { readonly zones: readonly ZoneOption[]
       header: t("columns.total"),
       numeric: true,
       card: true,
-      cell: (row) => <span className="font-mono">{formatPeso(row.totalCentavos)}</span>,
+      cell: (row) => (
+        <span className="font-mono whitespace-nowrap">{formatPeso(row.totalCentavos)}</span>
+      ),
     },
     {
       key: "status",
@@ -357,7 +359,9 @@ export function OrdersRecords({ zones }: { readonly zones: readonly ZoneOption[]
 }
 
 function OrderCode({ row }: { readonly row: Row }): JSX.Element {
-  return <span className="text-aura-strong font-mono font-semibold">{row.code}</span>;
+  return (
+    <span className="text-aura-strong font-mono font-semibold whitespace-nowrap">{row.code}</span>
+  );
 }
 
 function OrderDrawer({

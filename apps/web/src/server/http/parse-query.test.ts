@@ -33,8 +33,6 @@ describe("parseQuery", () => {
       ConsoleOrdersQuerySchema,
     );
 
-    expect(
-      result.ok ? null : result.error.issues[0]?.path,
-    ).toBe("tab");
+    expect(result.ok ? null : result.error.issues[0]?.path).toBe("tab");
   });
 });

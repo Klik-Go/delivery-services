@@ -140,12 +140,12 @@ describeDb("console records (local Supabase, seed data)", () => {
         id: orderId,
         status: "placed",
         customerName: "Carmen Customer",
-        merchantName: expect.any(String),
         riderName: null,
         totalCentavos: 15900,
         paymentMethod: "cod",
       }),
     ]);
+    expect(live[0]?.merchantName).toBeTruthy();
     expect(counts).toMatchObject({ all: 1, live: 1, delivered: 0, cancelled: 0 });
     expect(none).toEqual([]);
     expect(otherMethod.all).toBe(0);
@@ -313,12 +313,9 @@ describeDb("console records (local Supabase, seed data)", () => {
         address: "Poblacion, Makati",
       }),
     ]);
-    expect(stores.find((s) => s.id === KAPE)).toMatchObject({
-      kind: "store",
-      zoneId: makati,
-      slug: expect.any(String),
-      email: null,
-    });
+    const kape = stores.find((s) => s.id === KAPE);
+    expect(kape).toMatchObject({ kind: "store", zoneId: makati, email: null });
+    expect(kape?.slug).toBeTruthy();
     expect(counts).toMatchObject({ all: 1, pending: 1 });
     expect(stats.pendingApplications).toBeGreaterThanOrEqual(1);
     expect(stats.active).toBeGreaterThanOrEqual(1);

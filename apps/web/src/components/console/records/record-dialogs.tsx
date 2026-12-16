@@ -108,7 +108,15 @@ export function RecordDrawer({
           </div>
           <CloseButton onClose={onClose} />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">{children}</div>
+        {/* Focusable so keyboard users can scroll long details (axe scrollable-region-focusable). */}
+        <div
+          role="region"
+          aria-labelledby={id}
+          tabIndex={0}
+          className="focus-visible:outline-action min-h-0 flex-1 overflow-y-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 lg:p-6"
+        >
+          {children}
+        </div>
         {footer ? (
           <div className="border-rule flex justify-end gap-2 border-t p-4 lg:p-6">{footer}</div>
         ) : null}

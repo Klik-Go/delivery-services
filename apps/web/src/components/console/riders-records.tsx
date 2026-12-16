@@ -113,7 +113,9 @@ export function RidersRecords({ zones }: { readonly zones: readonly ZoneOption[]
       cell: (row) => (
         <span className="flex flex-col">
           <span>{t(`vehicles.${row.vehicleType}`)}</span>
-          <span className="text-label text-ink-muted font-mono">{row.plateNo ?? t("noPlate")}</span>
+          <span className="text-label text-ink-muted font-mono whitespace-nowrap">
+            {row.plateNo ?? t("noPlate")}
+          </span>
         </span>
       ),
     },

@@ -139,7 +139,7 @@ export function SalesRecords({ zones }: { readonly zones: readonly ZoneOption[] 
       key: "order",
       header: t("columns.order"),
       card: true,
-      cell: (row) => <span className="font-mono">{row.orderCode ?? "—"}</span>,
+      cell: (row) => <span className="font-mono whitespace-nowrap">{row.orderCode ?? "—"}</span>,
     },
     {
       key: "gross",
@@ -147,7 +147,7 @@ export function SalesRecords({ zones }: { readonly zones: readonly ZoneOption[] 
       numeric: true,
       card: true,
       cell: (row) => (
-        <span className="font-mono">
+        <span className="font-mono whitespace-nowrap">
           {row.kind === "order" ? formatPeso(row.totalCentavos) : signedPeso(row.amountCentavos)}
         </span>
       ),
@@ -158,7 +158,7 @@ export function SalesRecords({ zones }: { readonly zones: readonly ZoneOption[] 
       numeric: true,
       card: true,
       cell: (row) => (
-        <span className="font-mono">
+        <span className="font-mono whitespace-nowrap">
           {row.kind === "order" && row.commissionCentavos !== null
             ? formatPeso(row.commissionCentavos)
             : "—"}
@@ -299,7 +299,11 @@ function signedPeso(centavos: number): string {
 }
 
 function Reference({ row }: { readonly row: Row }): JSX.Element {
-  return <span className="text-aura-strong font-mono font-semibold">{row.reference}</span>;
+  return (
+    <span className="text-aura-strong font-mono font-semibold whitespace-nowrap">
+      {row.reference}
+    </span>
+  );
 }
 
 function SalesKpis({ stats }: { readonly stats: Stats }): JSX.Element {
