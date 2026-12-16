@@ -7,7 +7,7 @@ import { OpsReasonSchema } from "./ops";
 export const CONSOLE_PAGE_SIZE = 20;
 
 /** A list search box: optional, trimmed, no control characters. Empty means "no search". */
-const SearchSchema = z
+export const RecordSearchSchema = z
   .string()
   .trim()
   .max(64)
@@ -18,13 +18,15 @@ const SearchSchema = z
   .optional()
   .transform((value) => (value ? value : undefined));
 
-const PageSchema = z.coerce.number().int().min(1).max(10_000).default(1);
+/** A list page number (1-based). */
+export const RecordPageSchema = z.coerce.number().int().min(1).max(10_000).default(1);
 /** Query-string uuids: an empty string (an "All" select) means no filter. */
-const OptionalId = z
+export const OptionalIdSchema = z
   .union([z.uuid(), z.literal("")])
   .optional()
   .transform((value) => (value ? value : undefined));
-const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
+/** A query-string enum filter: an empty string (an "All" select) means no filter. */
+export const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
   z
     .union([z.enum(values), z.literal("")])
     .optional()
@@ -40,10 +42,10 @@ export type ConsoleOrderTab = (typeof CONSOLE_ORDER_TABS)[number];
 /** GET /api/admin/orders */
 export const ConsoleOrdersQuerySchema = z.object({
   tab: z.enum(CONSOLE_ORDER_TABS).default("all"),
-  q: SearchSchema,
-  zoneId: OptionalId,
+  q: RecordSearchSchema,
+  zoneId: OptionalIdSchema,
   method: optionalEnum(PAYMENT_METHODS),
-  page: PageSchema,
+  page: RecordPageSchema,
 });
 export type ConsoleOrdersQuery = z.infer<typeof ConsoleOrdersQuerySchema>;
 
@@ -81,15 +83,15 @@ export const CONSOLE_SALES_RANGES = [1, 7, 14, 30] as const;
 /** GET /api/admin/sales */
 export const ConsoleSalesQuerySchema = z.object({
   tab: z.enum(CONSOLE_SALES_TABS).default("all"),
-  q: SearchSchema,
-  zoneId: OptionalId,
+  q: RecordSearchSchema,
+  zoneId: OptionalIdSchema,
   method: optionalEnum(PAYMENT_METHODS),
   days: z.coerce
     .number()
     .int()
     .refine((days) => (CONSOLE_SALES_RANGES as readonly number[]).includes(days))
     .default(14),
-  page: PageSchema,
+  page: RecordPageSchema,
 });
 export type ConsoleSalesQuery = z.infer<typeof ConsoleSalesQuerySchema>;
 
@@ -140,10 +142,10 @@ export type ConsoleRiderTab = (typeof CONSOLE_RIDER_TABS)[number];
 /** GET /api/admin/riders */
 export const ConsoleRidersQuerySchema = z.object({
   tab: z.enum(CONSOLE_RIDER_TABS).default("all"),
-  q: SearchSchema,
-  zoneId: OptionalId,
+  q: RecordSearchSchema,
+  zoneId: OptionalIdSchema,
   vehicle: optionalEnum(VEHICLE_TYPES),
-  page: PageSchema,
+  page: RecordPageSchema,
 });
 export type ConsoleRidersQuery = z.infer<typeof ConsoleRidersQuerySchema>;
 
@@ -192,10 +194,10 @@ export type ConsoleMerchantTab = (typeof CONSOLE_MERCHANT_TABS)[number];
 /** GET /api/admin/stores */
 export const ConsoleMerchantsQuerySchema = z.object({
   tab: z.enum(CONSOLE_MERCHANT_TABS).default("all"),
-  q: SearchSchema,
-  zoneId: OptionalId,
+  q: RecordSearchSchema,
+  zoneId: OptionalIdSchema,
   category: optionalEnum(MERCHANT_CATEGORIES),
-  page: PageSchema,
+  page: RecordPageSchema,
 });
 export type ConsoleMerchantsQuery = z.infer<typeof ConsoleMerchantsQuerySchema>;
 
@@ -228,9 +230,9 @@ export type ConsolePayoutTab = (typeof CONSOLE_PAYOUT_TABS)[number];
 /** GET /api/admin/finance/payouts/list */
 export const ConsolePayoutsQuerySchema = z.object({
   tab: z.enum(CONSOLE_PAYOUT_TABS).default("all"),
-  q: SearchSchema,
+  q: RecordSearchSchema,
   party: optionalEnum(["merchant", "rider"] as const),
   method: optionalEnum(["gcash", "maya", "bank"] as const),
-  page: PageSchema,
+  page: RecordPageSchema,
 });
 export type ConsolePayoutsQuery = z.infer<typeof ConsolePayoutsQuerySchema>;

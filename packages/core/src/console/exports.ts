@@ -1,11 +1,14 @@
 import type { CsvFile } from "../finance/payout-service";
 import { toCsv, type CsvCell } from "../shared/csv";
 import { formatManilaDateTime, manilaDate } from "../shared/time";
+import type { ConsoleAreaRow } from "./areas";
 import type { ConsoleMerchantRow } from "./merchants";
 import type { ConsoleOrderRow } from "./orders";
 import type { ConsolePayoutRow } from "./payouts";
+import type { ConsolePromoRow } from "./promos";
 import type { ConsoleRiderRow } from "./riders";
 import type { ConsoleSalesRow } from "./sales";
+import type { ConsoleTagRow } from "./tags";
 
 /*
  * The console's CSV downloads. One builder per list, so the columns match what the screen shows
@@ -211,6 +214,107 @@ export function payoutsCsv(rows: readonly ConsolePayoutRow[], now: Date): CsvFil
       { centavos: r.amountCentavos },
       r.reference,
       when(r.paidAt),
+    ]),
+  );
+}
+
+/** Product tags with how widely each is used. */
+export function tagsCsv(rows: readonly ConsoleTagRow[], now: Date): CsvFile {
+  return file(
+    "product-tags",
+    now,
+    ["Tag", "Slug", "Type", "Colour", "Visibility", "Products", "Stores", "Updated (Manila)"],
+    rows.map((r) => [
+      r.name,
+      r.slug,
+      r.type,
+      r.color,
+      r.archivedAt ? "archived" : r.isVisible ? "visible" : "hidden",
+      r.products,
+      r.merchants,
+      when(r.updatedAt),
+    ]),
+  );
+}
+
+/** Campaign codes with their limits, use and cost. */
+export function promosCsv(rows: readonly ConsolePromoRow[], now: Date): CsvFile {
+  return file(
+    "promo-codes",
+    now,
+    [
+      "Code",
+      "Status",
+      "Type",
+      "Percent off",
+      "Amount off (PHP)",
+      "Cap (PHP)",
+      "Min. spend (PHP)",
+      "Uses",
+      "Use limit",
+      "Per customer",
+      "Discount given (PHP)",
+      "Budget (PHP)",
+      "Starts (Manila)",
+      "Ends (Manila)",
+      "Area",
+      "Store",
+    ],
+    rows.map((r) => [
+      r.code,
+      r.status,
+      r.type,
+      r.discountBps === null ? null : r.discountBps / 100,
+      r.discountCentavos === null ? null : { centavos: r.discountCentavos },
+      r.maxDiscountCentavos === null ? null : { centavos: r.maxDiscountCentavos },
+      { centavos: r.minSubtotalCentavos },
+      r.redemptions,
+      r.maxRedemptions,
+      r.perUserLimit,
+      { centavos: r.discountGivenCentavos },
+      r.budgetCentavos === null ? null : { centavos: r.budgetCentavos },
+      when(r.startsAt),
+      when(r.endsAt),
+      r.zoneName ?? "All areas",
+      r.merchantName,
+    ]),
+  );
+}
+
+/** Allowed areas with their fees and who serves them. */
+export function areasCsv(rows: readonly ConsoleAreaRow[], now: Date): CsvFile {
+  return file(
+    "areas",
+    now,
+    [
+      "Area",
+      "City",
+      "Region",
+      "Type",
+      "Status",
+      "Launches on",
+      "Base fee (PHP)",
+      "Per km (PHP)",
+      "Radius (km)",
+      "Riders online",
+      "Riders",
+      "Stores",
+      "Coordinator",
+    ],
+    rows.map((r) => [
+      r.name,
+      r.city,
+      r.region,
+      r.zoneType,
+      r.status,
+      r.launchesOn,
+      { centavos: r.baseFeeCentavos },
+      { centavos: r.perKmCentavos },
+      r.maxRadiusKm,
+      r.ridersOnline,
+      r.riders,
+      r.merchants,
+      r.coordinatorName,
     ]),
   );
 }

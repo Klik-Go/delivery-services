@@ -79,7 +79,11 @@ import {
   PrismaConsoleSearch,
   PrismaConsoleMerchants,
   PrismaConsoleOrders,
+  PrismaConsoleAreas,
   PrismaConsolePayouts,
+  PrismaConsolePromos,
+  PrismaConsoleTags,
+  PrismaEntityActivity,
   PrismaConsoleRiders,
   PrismaConsoleSales,
   PrismaLedgerAdjustments,
@@ -174,7 +178,10 @@ import {
   ConsoleSearchService,
   ConsoleMerchantsService,
   ConsoleOrdersService,
+  ConsoleAreasService,
   ConsolePayoutsService,
+  ConsolePromosService,
+  ConsoleTagsService,
   ConsoleRidersService,
   ConsoleSalesService,
   LedgerAdjustmentService,
@@ -280,6 +287,9 @@ export interface Container {
   readonly consoleRiders: ConsoleRidersService;
   readonly consoleMerchants: ConsoleMerchantsService;
   readonly consolePayouts: ConsolePayoutsService;
+  readonly consoleTags: ConsoleTagsService;
+  readonly consolePromos: ConsolePromosService;
+  readonly consoleAreas: ConsoleAreasService;
   readonly pabili: PabiliService;
   /** Services bound to one request's Supabase session (cookies). */
   forRequest(supabase: SupabaseClient): RequestServices;
@@ -386,6 +396,7 @@ export function createContainer(env: ServerEnv): Container {
   });
   const audit = new PrismaAuditLog(prisma);
   const consoleAccess = new ConsoleAccess(authz, audit);
+  const entityActivity = new PrismaEntityActivity(prisma);
   const pilotInvites = new PilotInviteService({
     invites: new PrismaPilotInviteRepository(prisma),
     settings: pilot,
@@ -726,6 +737,23 @@ export function createContainer(env: ServerEnv): Container {
     consolePayouts: new ConsolePayoutsService({
       access: consoleAccess,
       query: new PrismaConsolePayouts(prisma),
+      clock,
+    }),
+    consoleTags: new ConsoleTagsService({
+      access: consoleAccess,
+      query: new PrismaConsoleTags(prisma),
+      clock,
+    }),
+    consolePromos: new ConsolePromosService({
+      access: consoleAccess,
+      query: new PrismaConsolePromos(prisma),
+      activity: entityActivity,
+      clock,
+    }),
+    consoleAreas: new ConsoleAreasService({
+      access: consoleAccess,
+      query: new PrismaConsoleAreas(prisma),
+      activity: entityActivity,
       clock,
     }),
     pabili: (() => {

@@ -224,6 +224,7 @@ model menu_items {
   sort            Int               @default(0)
   created_at      DateTime          @default(now()) @db.Timestamptz(6)
   updated_at      DateTime          @default(now()) @db.Timestamptz(6)
+  menu_item_tags  menu_item_tags[]
   menu_categories menu_categories   @relation(fields: [category_id, merchant_id], references: [id, merchant_id], onDelete: Cascade, onUpdate: NoAction)
   merchants       merchants         @relation(fields: [merchant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   modifier_groups modifier_groups[]
@@ -561,6 +562,7 @@ model profiles {
   payouts                                           payouts[]
   pilot_invites_pilot_invites_created_byToprofiles  pilot_invites[]             @relation("pilot_invites_created_byToprofiles")
   pilot_invites_pilot_invites_redeemed_byToprofiles pilot_invites?              @relation("pilot_invites_redeemed_byToprofiles")
+  product_tags                                      product_tags[]
   users                                             users                       @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   promo_redemptions                                 promo_redemptions[]
   promos                                            promos[]
@@ -817,6 +819,9 @@ model zones {
   coordinator_id        String?                  @db.Uuid
   created_at            DateTime                 @default(now()) @db.Timestamptz(6)
   updated_at            DateTime                 @default(now()) @db.Timestamptz(6)
+  city                  String?
+  region                String?
+  launches_on           DateTime?                @db.Date
   cod_remittances       cod_remittances[]
   fee_rules             fee_rules[]
   invites               invites[]
@@ -1168,6 +1173,42 @@ model ledger_adjustments {
   @@schema("public")
 }
 
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model menu_item_tags {
+  menu_item_id String       @db.Uuid
+  tag_id       String       @db.Uuid
+  created_at   DateTime     @default(now()) @db.Timestamptz(6)
+  menu_items   menu_items   @relation(fields: [menu_item_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  product_tags product_tags @relation(fields: [tag_id], references: [id], onUpdate: NoAction)
+
+  @@id([menu_item_id, tag_id])
+  @@index([tag_id], map: "menu_item_tags_tag_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model product_tags {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  slug           String            @unique
+  type           product_tag_type
+  color          product_tag_color @default(purple)
+  is_visible     Boolean           @default(true)
+  description    String?
+  archived_at    DateTime?         @db.Timestamptz(6)
+  created_by     String?           @db.Uuid
+  created_at     DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime          @default(now()) @db.Timestamptz(6)
+  menu_item_tags menu_item_tags[]
+  profiles       profiles?         @relation(fields: [created_by], references: [id], onUpdate: NoAction)
+
+  @@index([type, name], map: "product_tags_type_idx")
+  @@schema("public")
+}
+
 enum app_role {
   customer
   rider
@@ -1395,6 +1436,28 @@ enum pabili_item_status {
   pending
   bought
   unavailable
+
+  @@schema("public")
+}
+
+enum product_tag_color {
+  purple
+  indigo
+  sky
+  green
+  amber
+  pink
+  red
+  brown
+
+  @@schema("public")
+}
+
+enum product_tag_type {
+  cuisine
+  dietary
+  category
+  badge
 
   @@schema("public")
 }

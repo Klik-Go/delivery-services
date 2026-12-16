@@ -17,3 +17,4 @@ export * from "./pilot-fakes";
 export * from "./pabili-fakes";
 export * from "./console-fakes";
 export * from "./console-records-fakes";
+export * from "./console-catalog-fakes";

@@ -171,6 +171,25 @@ export const PABILI_ITEM_STATUSES = ["pending", "bought", "unavailable"] as cons
 export const PabiliItemStatusSchema = z.enum(PABILI_ITEM_STATUSES);
 export type PabiliItemStatus = z.infer<typeof PabiliItemStatusSchema>;
 
+/** What a product tag describes (admin console → Product tags). */
+export const PRODUCT_TAG_TYPES = ["cuisine", "dietary", "category", "badge"] as const;
+export const ProductTagTypeSchema = z.enum(PRODUCT_TAG_TYPES);
+export type ProductTagType = z.infer<typeof ProductTagTypeSchema>;
+
+/** The chip colour a tag gets in the apps; each maps to a design token. */
+export const PRODUCT_TAG_COLORS = [
+  "purple",
+  "indigo",
+  "sky",
+  "green",
+  "amber",
+  "pink",
+  "red",
+  "brown",
+] as const;
+export const ProductTagColorSchema = z.enum(PRODUCT_TAG_COLORS);
+export type ProductTagColor = z.infer<typeof ProductTagColorSchema>;
+
 /** Every enum above, keyed by its Postgres type name (used by the DB parity test). */
 export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   app_role: APP_ROLES,
@@ -198,6 +217,8 @@ export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   refund_status: REFUND_STATUSES,
   order_kind: ORDER_KINDS,
   pabili_item_status: PABILI_ITEM_STATUSES,
+  product_tag_type: PRODUCT_TAG_TYPES,
+  product_tag_color: PRODUCT_TAG_COLORS,
 };
 
 /**

@@ -50,3 +50,7 @@ export { PrismaLedgerAdjustments } from "./repositories/prisma-ledger-adjustment
 export { PrismaConsoleRiders } from "./repositories/prisma-console-riders";
 export { PrismaConsoleMerchants } from "./repositories/prisma-console-merchants";
 export { PrismaConsolePayouts } from "./repositories/prisma-console-payouts";
+export { PrismaConsoleTags } from "./repositories/prisma-console-tags";
+export { PrismaConsolePromos } from "./repositories/prisma-console-promos";
+export { PrismaConsoleAreas } from "./repositories/prisma-console-areas";
+export { PrismaEntityActivity } from "./repositories/prisma-entity-activity";
