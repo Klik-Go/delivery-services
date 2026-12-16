@@ -15,7 +15,8 @@ import { RatingSheet } from "@/components/retention/rating-sheet";
 import { ReorderButton } from "@/components/retention/reorder-button";
 import { FunnelStep } from "@/components/hardening/telemetry";
 import { PabiliOrderPanel } from "@/components/pabili/pabili-order-panel";
-import { PaymentPanel, paymentStage } from "./payment-panel";
+import { paymentStage } from "@/lib/payment-stage";
+import { PaymentPanel } from "./payment-panel";
 import { TrackingMap } from "./tracking-map";
 
 /** Statuses that still change without the customer doing anything (keep listening). */

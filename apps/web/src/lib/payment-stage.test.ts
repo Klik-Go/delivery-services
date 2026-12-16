@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paymentStage } from "./payment-panel";
+import { paymentStage } from "./payment-stage";
 
 const online = {
   paymentMethod: "gcash",
