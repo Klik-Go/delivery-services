@@ -39,8 +39,14 @@ export interface ConsoleMerchantRow {
   readonly kind: "store" | "application";
   readonly id: string;
   readonly name: string;
+  /** The store page (`/s/<slug>`); applications have none yet. */
+  readonly slug: string | null;
   readonly category: MerchantCategory;
   readonly ownerName: string | null;
+  readonly phone: string | null;
+  /** Applications only: where the review team writes back. */
+  readonly email: string | null;
+  readonly address: string | null;
   readonly zoneId: string | null;
   readonly zoneName: string | null;
   readonly status: "active" | "suspended" | "pending";

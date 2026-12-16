@@ -3,7 +3,6 @@ import {
   ChartColumn,
   FileText,
   LayoutGrid,
-  LifeBuoy,
   Mail,
   Map,
   ServerCog,
@@ -82,7 +81,6 @@ const GROUPS: readonly ConsoleNavGroup[] = [
   {
     key: "tools",
     entries: [
-      { key: "applications", href: "/admin/merchants", icon: LifeBuoy },
       { key: "tickets", href: "/admin/tickets", icon: Star },
       { key: "settings", href: "/admin/settings", icon: Settings, adminOnly: true },
       { key: "invites", href: "/admin/invites", icon: Mail, adminOnly: true },

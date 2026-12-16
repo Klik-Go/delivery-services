@@ -18,8 +18,12 @@ interface MerchantRow {
   kind: "store" | "application";
   id: string;
   name: string;
+  slug: string | null;
   category: MerchantCategory;
   owner_name: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
   zone_id: string | null;
   zone_name: string | null;
   status: ConsoleMerchantRow["status"];
@@ -43,8 +47,9 @@ export class PrismaConsoleMerchants implements IConsoleMerchantsQuery {
     const appZone =
       filter.scope === "all" ? Prisma.sql`true` : zoneFilter(Prisma.sql`a.zone_id`, filter.scope);
     return Prisma.sql`
-      select 'store' as kind, m.id, m.name, m.category::text as category,
-             op.full_name as owner_name, m.zone_id, z.name as zone_name,
+      select 'store' as kind, m.id, m.name, m.slug, m.category::text as category,
+             op.full_name as owner_name, m.phone, null::text as email,
+             nullif(m.address_line, '') as address, m.zone_id, z.name as zone_name,
              m.status::text as status, m.is_open, m.commission_bps,
              m.rating_avg, m.rating_count,
              (select count(*) from public.orders o
@@ -58,8 +63,9 @@ export class PrismaConsoleMerchants implements IConsoleMerchantsQuery {
          and ${equalsFilter(Prisma.sql`m.category`, filter.category)}
          and ${searchFilter(filter.q, [Prisma.sql`m.name`, Prisma.sql`op.full_name`])}
       union all
-      select 'application' as kind, a.id, a.business_name as name, a.category::text as category,
-             a.owner_name, a.zone_id, az.name as zone_name,
+      select 'application' as kind, a.id, a.business_name as name, null::text as slug,
+             a.category::text as category, a.owner_name, a.phone, a.email,
+             concat_ws(', ', nullif(a.address_line, ''), a.barangay, a.city) as address, a.zone_id, az.name as zone_name,
              'pending' as status, false as is_open, null::int as commission_bps,
              null::numeric as rating_avg, 0 as rating_count, 0::bigint as orders_30d,
              a.created_at
@@ -81,8 +87,12 @@ export class PrismaConsoleMerchants implements IConsoleMerchantsQuery {
       kind: row.kind,
       id: row.id,
       name: row.name,
+      slug: row.slug,
       category: row.category,
       ownerName: row.owner_name,
+      phone: row.phone,
+      email: row.email,
+      address: row.address,
       zoneId: row.zone_id,
       zoneName: row.zone_name,
       status: row.status,

@@ -304,9 +304,21 @@ describeDb("console records (local Supabase, seed data)", () => {
     });
 
     expect(pending).toEqual([
-      expect.objectContaining({ kind: "application", id: applicationId, status: "pending" }),
+      expect.objectContaining({
+        kind: "application",
+        id: applicationId,
+        status: "pending",
+        slug: null,
+        email: "carlo@example.com",
+        address: "Poblacion, Makati",
+      }),
     ]);
-    expect(stores.find((s) => s.id === KAPE)).toMatchObject({ kind: "store", zoneId: makati });
+    expect(stores.find((s) => s.id === KAPE)).toMatchObject({
+      kind: "store",
+      zoneId: makati,
+      slug: expect.any(String),
+      email: null,
+    });
     expect(counts).toMatchObject({ all: 1, pending: 1 });
     expect(stats.pendingApplications).toBeGreaterThanOrEqual(1);
     expect(stats.active).toBeGreaterThanOrEqual(1);

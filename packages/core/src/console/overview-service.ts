@@ -136,7 +136,7 @@ export function attentionItems(s: OverviewSnapshot, admin: boolean): AttentionIt
       ...base,
       kind: "merchant_applications",
       count: s.pendingApplications,
-      href: "/admin/merchants?tab=pending",
+      href: "/admin/stores?tab=pending",
       since: s.oldestApplicationAt,
     });
   if (s.pendingKycDocuments > 0)
