@@ -1899,5 +1899,96 @@
       "refunded": "Refund for {code} sent"
     },
     "reversal": "Reversal"
+  },
+  "ConsoleRiders": {
+    "title": "Riders",
+    "lead": "Onboard, verify and manage the rider fleet. Watch documents, ratings and areas.",
+    "create": "Add rider",
+    "reviewQueue": "KYC queue",
+    "kpis": "Rider figures",
+    "kpi": {
+      "online": "Riders online",
+      "ofActive": "{share}% of active riders",
+      "noActive": "No active riders yet",
+      "pending": "Pending verification",
+      "overTwoDays": "{count, plural, =0 {None waiting over 2 days} one {# waiting over 2 days} other {# waiting over 2 days}}",
+      "documents": "Documents to review",
+      "documentsNote": "Uploaded and waiting for a decision",
+      "rating": "Average rating",
+      "ratings": "From {count} ratings"
+    },
+    "tabsLabel": "Rider lists",
+    "tabs": {
+      "all": "All",
+      "online": "Online",
+      "pending": "Pending",
+      "suspended": "Suspended"
+    },
+    "search": "Search riders",
+    "searchPlaceholder": "Search by name, phone or plate",
+    "allAreas": "All areas",
+    "anyVehicle": "Any vehicle",
+    "columns": {
+      "rider": "Rider",
+      "vehicle": "Vehicle",
+      "area": "Area",
+      "rating": "Rating",
+      "today": "Today",
+      "documents": "Documents",
+      "status": "Status"
+    },
+    "vehicles": {
+      "motorcycle": "Motorcycle",
+      "bicycle": "Bicycle",
+      "tricycle": "Tricycle"
+    },
+    "documents": {
+      "verified": "Verified",
+      "pending": "To review",
+      "missing": "Missing",
+      "rejected": "Rejected"
+    },
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "onDelivery": "On delivery",
+      "pending": "Pending",
+      "suspended": "Suspended"
+    },
+    "noPlate": "No plate",
+    "unnamed": "Rider with no name",
+    "empty": {
+      "all": "No riders yet.",
+      "online": "No riders online right now.",
+      "pending": "No applications waiting.",
+      "suspended": "No suspended riders."
+    },
+    "emptyFiltered": "No riders match these filters.",
+    "noun": "riders",
+    "suspend": "Suspend rider",
+    "details": "Rider details",
+    "edit": "Edit rider",
+    "mobile": "Mobile number",
+    "plate": "Plate number",
+    "homeArea": "Home area",
+    "ratingValue": "{rating} from {count} ratings",
+    "deliveriesToday": "Deliveries today",
+    "applied": "Applied",
+    "kyc": "Documents and status",
+    "editTitle": "Edit {name}",
+    "editHint": "Change the vehicle, plate or home area. A rider can't move areas while carrying an order.",
+    "save": "Save rider",
+    "reason": "Reason (kept in the activity log)",
+    "saved": "{name} updated",
+    "suspended": "{name} suspended",
+    "added": "{name} added as an applicant",
+    "suspendTitle": "Suspend {name}?",
+    "suspendBody": "Riders are never deleted. Suspending stops new jobs and keeps their history and earnings; you can reactivate them from the drawer.",
+    "suspendReason": "Reason (the rider sees it)",
+    "addTitle": "Add rider",
+    "addHint": "The rider must have signed in to the KlikGo rider app once with this number. They join as an applicant and still upload their documents before they can ride.",
+    "fullName": "Full name",
+    "payoutName": "GCash or Maya account name",
+    "add": "Add rider"
   }
 }

@@ -1899,5 +1899,96 @@
       "refunded": "Naipadala ang refund para sa {code}"
     },
     "reversal": "Pagbawi"
+  },
+  "ConsoleRiders": {
+    "title": "Mga rider",
+    "lead": "Mag-onboard, mag-verify at mamahala ng mga rider. Bantayan ang mga dokumento, rating at lugar.",
+    "create": "Magdagdag ng rider",
+    "reviewQueue": "KYC queue",
+    "kpis": "Mga bilang ng rider",
+    "kpi": {
+      "online": "Mga rider na online",
+      "ofActive": "{share}% ng mga aktibong rider",
+      "noActive": "Wala pang aktibong rider",
+      "pending": "Naghihintay ng beripikasyon",
+      "overTwoDays": "{count, plural, =0 {Walang naghihintay nang higit 2 araw} one {# naghihintay nang higit 2 araw} other {# naghihintay nang higit 2 araw}}",
+      "documents": "Mga dokumentong susuriin",
+      "documentsNote": "Na-upload at naghihintay ng desisyon",
+      "rating": "Karaniwang rating",
+      "ratings": "Mula sa {count} rating"
+    },
+    "tabsLabel": "Mga listahan ng rider",
+    "tabs": {
+      "all": "Lahat",
+      "online": "Online",
+      "pending": "Naghihintay",
+      "suspended": "Suspendido"
+    },
+    "search": "Maghanap ng rider",
+    "searchPlaceholder": "Hanapin ayon sa pangalan, phone o plaka",
+    "allAreas": "Lahat ng lugar",
+    "anyVehicle": "Anumang sasakyan",
+    "columns": {
+      "rider": "Rider",
+      "vehicle": "Sasakyan",
+      "area": "Lugar",
+      "rating": "Rating",
+      "today": "Ngayon",
+      "documents": "Mga dokumento",
+      "status": "Status"
+    },
+    "vehicles": {
+      "motorcycle": "Motorsiklo",
+      "bicycle": "Bisikleta",
+      "tricycle": "Traysikel"
+    },
+    "documents": {
+      "verified": "Beripikado",
+      "pending": "Susuriin",
+      "missing": "Kulang",
+      "rejected": "Tinanggihan"
+    },
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "onDelivery": "May dine-deliver",
+      "pending": "Naghihintay",
+      "suspended": "Suspendido"
+    },
+    "noPlate": "Walang plaka",
+    "unnamed": "Rider na walang pangalan",
+    "empty": {
+      "all": "Wala pang rider.",
+      "online": "Walang online na rider ngayon.",
+      "pending": "Walang naghihintay na aplikasyon.",
+      "suspended": "Walang suspendidong rider."
+    },
+    "emptyFiltered": "Walang rider na tugma sa mga filter.",
+    "noun": "rider",
+    "suspend": "I-suspend ang rider",
+    "details": "Detalye ng rider",
+    "edit": "I-edit ang rider",
+    "mobile": "Mobile number",
+    "plate": "Numero ng plaka",
+    "homeArea": "Pangunahing lugar",
+    "ratingValue": "{rating} mula sa {count} rating",
+    "deliveriesToday": "Mga delivery ngayon",
+    "applied": "Nag-apply",
+    "kyc": "Mga dokumento at status",
+    "editTitle": "I-edit si {name}",
+    "editHint": "Palitan ang sasakyan, plaka o pangunahing lugar. Hindi puwedeng lumipat ng lugar ang rider habang may dalang order.",
+    "save": "I-save ang rider",
+    "reason": "Dahilan (itatago sa activity log)",
+    "saved": "Na-update si {name}",
+    "suspended": "Na-suspend si {name}",
+    "added": "Naidagdag si {name} bilang aplikante",
+    "suspendTitle": "I-suspend si {name}?",
+    "suspendBody": "Hindi binubura ang mga rider. Ang pag-suspend ay humihinto sa bagong trabaho pero itinatago ang kasaysayan at kita nila; puwede mo silang i-activate ulit mula sa drawer.",
+    "suspendReason": "Dahilan (makikita ng rider)",
+    "addTitle": "Magdagdag ng rider",
+    "addHint": "Kailangang naka-sign in na ang rider sa KlikGo rider app gamit ang numerong ito. Papasok sila bilang aplikante at mag-a-upload pa rin ng dokumento bago makapag-deliver.",
+    "fullName": "Buong pangalan",
+    "payoutName": "Pangalan sa GCash o Maya account",
+    "add": "Magdagdag ng rider"
   }
 }

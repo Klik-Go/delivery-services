@@ -224,7 +224,7 @@ test.describe("Feature: coordinator and admin console", () => {
       zoneId: await makatiId(),
     });
     const consoleTab = await consolePage(browser, baseURL ?? "", testInfo, coordinator);
-    await consoleTab.goto("/admin/riders");
+    await consoleTab.goto("/admin/riders/review");
     const card = consoleTab.locator(`[data-rider="${name}"]`);
     await expect(card).toBeVisible();
     expect(await seriousViolations(consoleTab)).toEqual([]);
