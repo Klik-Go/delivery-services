@@ -49,8 +49,8 @@ Two canvases from the owner (Jha) replace the remaining R-phase defaults: an **a
 |---|---|---|---|
 | 14.1 | `phase-14-design-system` | Tokens (purple aura layer, chart purple + sky, light/dark roles, wordmark), Space Grotesk headings, 12/16 radii, dark mode (`kg_theme` cookie, server-rendered, Account → Appearance and app-bar toggles), `<MagicRings />`, `<CountUp />`, spotlight and lift utilities, dark-mode sweep of existing screens | In review |
 | 14.2a | `phase-14-admin-console` | Console shell (rail, top bar with global search and bell, phone tabs + More sheet), dashboard overview | In review (stacked on 14.1) |
-| 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | Next (stacked on 14.2a) |
-| 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (map) | Planned (stacked on 14.2b) |
+| 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | In review (stacked on 14.2a) |
+| 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (map) | Next (stacked on 14.2b) |
 | 14.2d | `phase-14-admin-access` | Users, Roles and permissions, Activity logs, Reports with scheduled reports | Planned (stacked on 14.2c) |
 | 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Planned |
 | 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Planned |
@@ -65,3 +65,9 @@ Console rules added in 14.2a:
 - Every console page uses `OpsPage` → `<ConsoleShell />` (`components/console/`). Sections live in `console-nav-model.ts` in canvas order; a section joins the rail in the PR that builds its page, and pages the canvas has no slot for stay under "More tools" until a later 14.2 part folds them in.
 - Charts are SVG with geometry in attributes (`chart-geometry.ts`), so the CSP needs no style hashes. Colours come from `fill-*`/`stroke-*` token classes.
 - The overview and the bell share one TanStack query (`useConsoleOverview`, 10 s refresh); the server renders the first paint with the same data.
+
+Records rules added in 14.2b:
+- Every list screen is built from `components/console/records/` (`RecordHeader`, `KpiGrid`, `RecordTabs`, `Toolbar`, `RecordList`, `Pagination`, `RecordDrawer`, `FormDialog`, `ConfirmDialog`, `useToast`) and reads `GET /api/admin/console/<list>` through `useRecords` (previous page stays on screen, 15 s refresh).
+- **No hard deletes.** The Delete slot is the reversible action (cancel, suspend, reverse, hold) and always asks for a reason, which lands in the activity log. Rows that cannot take an action hide its button.
+- Lists are a table from `lg` up and cards below; codes, references and amounts never wrap. Drawers are a side panel on desktop and a bottom sheet on phones, with a keyboard-scrollable body.
+- CSV downloads go through the service (audited) and leave out phone and account numbers.

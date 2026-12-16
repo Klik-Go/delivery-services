@@ -201,6 +201,17 @@ describeDb("row-level security: who can see which rows", () => {
     expect(await seen("customer1", payouts, [[w.merchantA, w.merchantB]])).toEqual([]);
   });
 
+  it("ledger adjustments: the store owner, the rider and admins only", async () => {
+    const q = `select distinct party_id as id from public.ledger_adjustments where party_id = any($1)`;
+    const parties = [[w.merchantA, w.merchantB, w.riders.A1, w.riders.B]];
+    expect(await seen("ownerA", q, parties)).toEqual([w.merchantA]);
+    expect(await seen("riderA1", q, parties)).toEqual([w.riders.A1]);
+    expect(await seen("admin", q, parties)).toHaveLength(4);
+    for (const viewer of ["staffA", "coordA", "customer1"] as const) {
+      expect(await seen(viewer, q, parties), viewer).toEqual([]);
+    }
+  });
+
   it("payout accounts and payout lines: the owner, the rider and admins only", async () => {
     const parties = [[w.merchantA, w.merchantB, w.riders.A1, w.riders.B]];
     const accounts = `select party_id as id from public.payout_accounts where party_id = any($1)`;

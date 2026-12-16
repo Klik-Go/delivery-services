@@ -26,7 +26,6 @@ describe("console navigation", () => {
       "merchants",
       "areas",
       "payouts",
-      "applications",
       "tickets",
     ]);
     expect(consoleNav(false).map((g) => g.key)).not.toContain("people");

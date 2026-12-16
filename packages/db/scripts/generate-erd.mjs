@@ -56,6 +56,7 @@ const DOMAINS = [
       "refunds",
       "webhook_events",
       "ledger_entries",
+      "ledger_adjustments",
       "payouts",
       "payout_lines",
       "payout_accounts",

@@ -22,6 +22,7 @@ erDiagram
   profiles |o--o{ invites : "invited_by"
   merchants |o--o{ invites : "merchant_id"
   zones |o--o{ invites : "zone_id"
+  profiles |o--o{ ledger_adjustments : "created_by"
   profiles ||--o{ loyalty_stamps : "customer_id"
   profiles |o--o{ merchant_applications : "reviewed_by"
   zones |o--o{ merchant_applications : "zone_id"
@@ -316,6 +317,7 @@ erDiagram
 erDiagram
   orders ||--o{ dispatch_offers : "order_id"
   riders ||--o{ dispatch_offers : "rider_id"
+  orders |o--o{ ledger_adjustments : "order_id"
   orders |o--o{ ledger_entries : "order_id"
   orders ||--o| loyalty_stamps : "order_id"
   orders |o--o{ loyalty_stamps : "redeemed_order_id"
@@ -482,6 +484,9 @@ erDiagram
   profiles |o--o{ cod_remittances : "received_by"
   riders ||--o{ cod_remittances : "rider_id"
   zones ||--o{ cod_remittances : "zone_id"
+  profiles |o--o{ ledger_adjustments : "created_by"
+  orders |o--o{ ledger_adjustments : "order_id"
+  ledger_adjustments |o--o| ledger_adjustments : "reverses_id"
   orders |o--o{ ledger_entries : "order_id"
   orders ||--o| order_delivery_pins : "order_id"
   orders ||--o| payments : "order_id"
@@ -547,6 +552,19 @@ erDiagram
     int4 credit_centavos
     uuid order_id FK
     text memo
+    timestamptz created_at
+  }
+  ledger_adjustments {
+    uuid id PK
+    int4 number UK
+    ledger_party party_type
+    uuid party_id
+    uuid order_id FK
+    int4 amount_centavos
+    text reason
+    uuid txn_id UK
+    uuid reverses_id FK, UK
+    uuid created_by FK
     timestamptz created_at
   }
   payouts {
@@ -826,6 +844,7 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 | `fee_rules` | on | `fee_rules_select` (select · anon, authenticated) |
 | `invites` | on | `invites_select` (select · authenticated) |
 | `job_runs` | on | `job_runs_select_admin` (select · authenticated) |
+| `ledger_adjustments` | on | `ledger_adjustments_select` (select · authenticated) |
 | `ledger_entries` | on | `ledger_entries_select` (select · authenticated) |
 | `loyalty_stamps` | on | `loyalty_stamps_select` (select · authenticated) |
 | `menu_categories` | on | `menu_categories_member_write` (all · authenticated)<br>`menu_categories_select` (select · anon, authenticated) |
