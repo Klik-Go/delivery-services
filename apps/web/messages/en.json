@@ -2450,6 +2450,21 @@
       },
       "noneForFilter": "No orders here yet.",
       "rated": "Rated"
+    },
+    "address": {
+      "back": "Back to home",
+      "searchPlaceholder": "Search street, building or barangay",
+      "useCurrent": "Use my current location",
+      "dragHint": "Drag the map to move the pin",
+      "details": "Address details",
+      "labelGroup": "Label",
+      "labels": {
+        "home": "Home",
+        "work": "Work",
+        "other": "Other"
+      },
+      "makeDefault": "Use as my default address",
+      "pickAnother": "Pick another spot"
     }
   }
 }

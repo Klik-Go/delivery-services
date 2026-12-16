@@ -2450,6 +2450,21 @@
       },
       "noneForFilter": "Wala pang order dito.",
       "rated": "Na-rate na"
+    },
+    "address": {
+      "back": "Bumalik sa home",
+      "searchPlaceholder": "Hanapin ang kalye, gusali o barangay",
+      "useCurrent": "Gamitin ang kasalukuyang lokasyon ko",
+      "dragHint": "I-drag ang mapa para ilipat ang pin",
+      "details": "Detalye ng address",
+      "labelGroup": "Label",
+      "labels": {
+        "home": "Bahay",
+        "work": "Trabaho",
+        "other": "Iba pa"
+      },
+      "makeDefault": "Gawing default kong address",
+      "pickAnother": "Pumili ng ibang lugar"
     }
   }
 }

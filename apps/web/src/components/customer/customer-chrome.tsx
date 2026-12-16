@@ -29,6 +29,7 @@ function isCurrent(pathname: string, href: string): boolean {
 function hidesChrome(pathname: string): boolean {
   return (
     pathname.startsWith("/checkout") ||
+    pathname.startsWith("/address") ||
     pathname.startsWith("/pabili") ||
     pathname.startsWith("/auth") ||
     pathname.startsWith("/join") ||
