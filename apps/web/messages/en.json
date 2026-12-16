@@ -2378,6 +2378,39 @@
       "closed": "Closed now",
       "typeIn": "Type a dish or store to search in {category}.",
       "typeAnything": "Type a dish, store or item, like “tapsilog” or “Skyflakes”."
+    },
+    "store": {
+      "back": "Back to Home",
+      "searchMenu": "Search",
+      "info": "Store info",
+      "ratings": "{count, plural, one {# rating} other {# ratings}}",
+      "noRatings": "No ratings yet",
+      "arrives": "Arrives",
+      "delivery": "Delivery",
+      "away": "Away",
+      "readyIn": "Ready in",
+      "openNow": "Open now"
+    },
+    "cart": {
+      "back": "Back to the store",
+      "emptyTitle": "Your cart is empty",
+      "emptyLead": "Add dishes from any store and they'll show up here.",
+      "browse": "Browse stores",
+      "orderAgain": "Order again",
+      "clear": "Clear",
+      "needAddressLead": "Set where we deliver so we can check fees and if the store reaches you.",
+      "setAddress": "Set delivery address",
+      "issuesLead": "Some items changed since you added them. Remove or update them to check out.",
+      "items": "Items",
+      "quantityOf": "Quantity of {name}",
+      "removeItem": "Remove {name}",
+      "addMore": "Add more from {store}",
+      "quoteFailed": "We couldn't check prices",
+      "retry": "Try again",
+      "summary": "Summary",
+      "notDeliverableLead": "Pick another address that this store can reach.",
+      "changeAddress": "Change address",
+      "goToCheckout": "Go to checkout"
     }
   }
 }

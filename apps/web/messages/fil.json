@@ -2378,6 +2378,39 @@
       "closed": "Sarado ngayon",
       "typeIn": "Mag-type ng pagkain o tindahan para maghanap sa {category}.",
       "typeAnything": "Mag-type ng pagkain, tindahan o item, gaya ng “tapsilog” o “Skyflakes”."
+    },
+    "store": {
+      "back": "Bumalik sa Home",
+      "searchMenu": "Maghanap",
+      "info": "Impormasyon ng tindahan",
+      "ratings": "{count, plural, one {# rating} other {# rating}}",
+      "noRatings": "Wala pang rating",
+      "arrives": "Darating",
+      "delivery": "Delivery",
+      "away": "Layo",
+      "readyIn": "Handa sa",
+      "openNow": "Bukas ngayon"
+    },
+    "cart": {
+      "back": "Bumalik sa tindahan",
+      "emptyTitle": "Wala pang laman ang cart mo",
+      "emptyLead": "Magdagdag ng pagkain mula sa kahit anong tindahan at lalabas ito rito.",
+      "browse": "Tingnan ang mga tindahan",
+      "orderAgain": "Umorder ulit",
+      "clear": "Burahin lahat",
+      "needAddressLead": "Ilagay kung saan ihahatid para makita ang bayad at kung abot ka ng tindahan.",
+      "setAddress": "Ilagay ang address",
+      "issuesLead": "May nagbago sa ilang item mula nang idagdag mo. Alisin o ayusin ang mga ito para makapag-checkout.",
+      "items": "Mga item",
+      "quantityOf": "Dami ng {name}",
+      "removeItem": "Alisin ang {name}",
+      "addMore": "Magdagdag pa mula sa {store}",
+      "quoteFailed": "Hindi namin ma-check ang presyo",
+      "retry": "Subukan ulit",
+      "summary": "Buod",
+      "notDeliverableLead": "Pumili ng ibang address na abot ng tindahang ito.",
+      "changeAddress": "Palitan ang address",
+      "goToCheckout": "Mag-checkout"
     }
   }
 }

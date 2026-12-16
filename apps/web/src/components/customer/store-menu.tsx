@@ -94,7 +94,7 @@ export function StoreMenu({
               data-tab={category.id}
               href={`#c-${category.id}`}
               aria-current={active === category.id ? "true" : undefined}
-              className={`text-body min-h-tap rounded-control inline-flex shrink-0 items-center px-3 font-semibold ${active === category.id ? "bg-action text-white" : "bg-sheet-alt text-ink border-rule border"}`}
+              className={`text-record min-h-tap inline-flex shrink-0 items-center rounded-full border px-3.5 font-semibold transition-colors ${active === category.id ? "border-aura-ring bg-aura-wash text-aura-strong" : "border-rule bg-sheet text-ink hover:border-aura-ring"}`}
             >
               {category.name}
             </a>
@@ -124,7 +124,7 @@ export function StoreMenu({
                     type="button"
                     disabled={!item.isAvailable}
                     onClick={() => setPicked(item)}
-                    className="rounded-panel border-rule bg-sheet shadow-panel min-h-tap flex w-full items-center gap-3 border p-3 text-left disabled:opacity-60"
+                    className="rounded-panel border-rule bg-sheet shadow-panel min-h-tap hover:border-aura-ring flex w-full items-center gap-3 border p-3 text-left transition-colors disabled:opacity-60"
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-body text-ink font-semibold">{item.name}</span>
@@ -142,15 +142,26 @@ export function StoreMenu({
                         </span>
                       ) : null}
                     </span>
-                    {item.photoUrl ? (
-                      <Image
-                        src={item.photoUrl}
-                        alt=""
-                        width={72}
-                        height={72}
-                        className="rounded-control size-18 shrink-0 object-cover"
-                      />
-                    ) : null}
+                    <span className="relative shrink-0">
+                      {item.photoUrl ? (
+                        <Image
+                          src={item.photoUrl}
+                          alt=""
+                          width={72}
+                          height={72}
+                          className="rounded-control size-18 object-cover"
+                        />
+                      ) : null}
+                      {item.isAvailable ? (
+                        // The whole row is the button; this is only the visible "add" cue.
+                        <span
+                          aria-hidden
+                          className={`bg-action shadow-panel inline-flex size-8 items-center justify-center rounded-full text-white ${item.photoUrl ? "absolute -right-1 -bottom-1" : ""}`}
+                        >
+                          <Plus className="size-4" />
+                        </span>
+                      ) : null}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -361,13 +372,18 @@ export function CartBar(): JSX.Element | null {
     <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 pb-3">
       <Link
         href="/cart"
-        className="bg-action shadow-panel min-h-tap rounded-panel mx-auto flex max-w-screen-sm items-center justify-between px-5 font-semibold text-white"
+        className="bg-action shadow-overlay min-h-tap rounded-panel mx-auto flex max-w-screen-sm items-center justify-between gap-3 px-4 py-2 font-semibold text-white"
       >
         <span className="inline-flex items-center gap-2">
-          <ShoppingBag aria-hidden className="size-5" />
+          <span className="bg-sheet text-action inline-flex min-w-7 items-center justify-center rounded-full px-1.5 font-mono text-sm tabular-nums">
+            {count}
+          </span>
           {t("viewCart")}
         </span>
-        <span>{t("items", { count })}</span>
+        <span className="inline-flex items-center gap-1.5">
+          <ShoppingBag aria-hidden className="size-5" />
+          {t("items", { count })}
+        </span>
       </Link>
     </div>
   );

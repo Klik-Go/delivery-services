@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type JSX } from "react";
+import { formatDistance } from "@/lib/format-distance";
 import { fetchData } from "@/lib/post-json";
 import { BottomSheet } from "./bottom-sheet";
 import { Chip, Initials } from "./chips";
@@ -44,13 +45,6 @@ function writeRecent(list: readonly string[]): void {
   } catch {
     // Private mode: recent searches simply are not kept.
   }
-}
-
-/** 1130 m → "1.1 km"; under a kilometre stays in metres. */
-export function formatDistance(meters: number): string {
-  return meters < 1000
-    ? `${String(Math.max(50, Math.round(meters / 50) * 50))} m`
-    : `${(meters / 1000).toFixed(1)} km`;
 }
 
 interface Filters {
