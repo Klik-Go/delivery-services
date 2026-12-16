@@ -29,10 +29,10 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | R1 | Visual redesign — customer + public | ✅ Done (merged) | [#36](https://github.com/Klik-Go/delivery-services/pull/36) | Masthead + bottom nav, photo cards, auth/public sheets; merged to `main` |
 | R2–R4 | Visual redesign — rider, merchant, admin desk | ✅ Done (merged) | [#38](https://github.com/Klik-Go/delivery-services/pull/38) | SurfaceShell, DeskShell index rail, SLA status marks, mono earnings; merged to `main` |
 | R5 | Visual redesign — polish | ✅ Done (merged) | [#39](https://github.com/Klik-Go/delivery-services/pull/39) | Filipino short labels, rider tabs, legal/consent, role-token sweep; see `docs/REDESIGN.md` |
-| 14.1 | Redesign — design system, dark mode, MagicRings | 🟡 In progress (PR open) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
-| 14.2a | Redesign — admin console shell + dashboard overview | 🟡 In progress (PR open, stacked on 14.1) | [Klik-Go/delivery-services#48](https://github.com/Klik-Go/delivery-services/pull/48) | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
-| 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | 🟡 In progress (PR open, stacked on 14.2a) | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
-| 14.2c–d | Redesign — catalog and coverage, access and insight | ⬜ Not started | | Stacked on 14.2b, one PR each |
+| 14.1 | Redesign — design system, dark mode, MagicRings | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
+| 14.2a | Redesign — admin console shell + dashboard overview | 🟡 In review (PR open against `main`, now also carries 14.2b) | [Klik-Go/delivery-services#48](https://github.com/Klik-Go/delivery-services/pull/48) | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
+| 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | 🟡 Merged into the 14.2a branch; ships to `main` with #48 | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
+| 14.2c–d | Redesign — catalog and coverage, access and insight | ⬜ Not started | | Stacked on `phase-14-admin-console` (#48), one PR each |
 | 14.3 | Redesign — customer app (18 screens, every state) | ⬜ Not started | | After 14.2 review |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | ⬜ Not started | | After 14.3 review |
 
