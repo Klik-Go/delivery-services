@@ -29,6 +29,8 @@ export * from "./repositories/prisma-checkout-support";
 export * from "./repositories/prisma-order-repository";
 export * from "./repositories/prisma-dispatch-repository";
 export * from "./repositories/prisma-ops-repositories";
+export * from "./repositories/prisma-console-overview";
+export * from "./repositories/prisma-console-search";
 export * from "./notifications/in-app-sender";
 export * from "./notifications/sms-notification-sender";
 export * from "./notifications/web-push-sender";

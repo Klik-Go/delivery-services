@@ -48,7 +48,10 @@ Two canvases from the owner (Jha) replace the remaining R-phase defaults: an **a
 | PR | Branch | Scope | Status |
 |---|---|---|---|
 | 14.1 | `phase-14-design-system` | Tokens (purple aura layer, chart purple + sky, light/dark roles, wordmark), Space Grotesk headings, 12/16 radii, dark mode (`kg_theme` cookie, server-rendered, Account → Appearance and app-bar toggles), `<MagicRings />`, `<CountUp />`, spotlight and lift utilities, dark-mode sweep of existing screens | In review |
-| 14.2 | `phase-14-admin-console` | Every admin canvas screen with list, create/edit, detail and delete | Next |
+| 14.2a | `phase-14-admin-console` | Console shell (rail, top bar with global search and bell, phone tabs + More sheet), dashboard overview | In review (stacked on 14.1) |
+| 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | Next (stacked on 14.2a) |
+| 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (map) | Planned (stacked on 14.2b) |
+| 14.2d | `phase-14-admin-access` | Users, Roles and permissions, Activity logs, Reports with scheduled reports | Planned (stacked on 14.2c) |
 | 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Planned |
 | 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Planned |
 
@@ -57,3 +60,8 @@ Design rules added in 14.1:
 - Charts pair `chart-purple` with `chart-sky` (colour-blind safe, enforced in `tokens.test.ts`).
 - Text never sits directly on the MagicRings field; it sits on an opaque sheet.
 - Screenshots: `docs/screenshots/phase-14-*` (light and dark, Pixel 7 and desktop).
+
+Console rules added in 14.2a:
+- Every console page uses `OpsPage` → `<ConsoleShell />` (`components/console/`). Sections live in `console-nav-model.ts` in canvas order; a section joins the rail in the PR that builds its page, and pages the canvas has no slot for stay under "More tools" until a later 14.2 part folds them in.
+- Charts are SVG with geometry in attributes (`chart-geometry.ts`), so the CSP needs no style hashes. Colours come from `fill-*`/`stroke-*` token classes.
+- The overview and the bell share one TanStack query (`useConsoleOverview`, 10 s refresh); the server renders the first paint with the same data.

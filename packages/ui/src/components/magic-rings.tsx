@@ -86,9 +86,13 @@ export function MagicRings({
       ref={container}
       aria-hidden
       data-magic-rings=""
-      className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      className={cn("group pointer-events-none absolute inset-0 overflow-hidden", className)}
     >
-      <canvas ref={canvas} className="absolute inset-0 block size-full" />
+      {/* A canvas whose WebGL never started would show Chrome's broken-canvas glyph. */}
+      <canvas
+        ref={canvas}
+        className="absolute inset-0 block size-full group-data-[rings=off]:hidden"
+      />
     </div>
   );
 }

@@ -679,22 +679,6 @@
     }
   },
   "Ops": {
-    "nav": {
-      "live": "Live",
-      "riders": "Rider",
-      "zones": "Zone",
-      "stores": "Tindahan",
-      "applications": "Aplikasyon",
-      "settings": "Settings",
-      "staff": "Staff",
-      "label": "Console",
-      "tickets": "Rating",
-      "promos": "Promo",
-      "finance": "Finance",
-      "system": "Sistema",
-      "invites": "Imbitasyon",
-      "kpis": "KPI"
-    },
     "loading": "Naglo-load…",
     "failed": "May nangyaring mali. Subukan ulit.",
     "reason": "Dahilan (itatala sa audit log)",
@@ -1480,5 +1464,174 @@
     "note": "Naka-save sa device na ito. Maliwanag ang default.",
     "switchToDark": "Lumipat sa madilim na tema",
     "switchToLight": "Lumipat sa maliwanag na tema"
+  },
+  "Console": {
+    "brand": "KlikGo",
+    "chip": "Admin",
+    "crumb": "KlikGo Admin",
+    "mobileEyebrow": "KlikGo Admin",
+    "skip": "Lumaktaw sa nilalaman",
+    "menu": "Menu ng console",
+    "more": "Iba pa",
+    "close": "Isara",
+    "signOut": "Mag-sign out",
+    "attention": "Kailangan ng pansin mo",
+    "attentionCount": "{count, plural, =0 {Walang naghihintay sa iyo} one {# bagay ang naghihintay sa iyo} other {# bagay ang naghihintay sa iyo}}",
+    "roles": {
+      "admin": "Admin",
+      "coordinator": "Coordinator ng lugar"
+    },
+    "you": "Naka-sign in",
+    "groups": {
+      "overview": "Buod",
+      "operations": "Operasyon",
+      "catalog": "Katalogo at marketing",
+      "coverage": "Saklaw",
+      "finance": "Pananalapi",
+      "people": "Mga tao at access",
+      "insight": "Pagsusuri",
+      "tools": "Iba pang tool"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "orders": "Mga order",
+      "riders": "Mga rider",
+      "merchants": "Mga merchant",
+      "promos": "Mga promo code",
+      "areas": "Mga pinapayagang lugar",
+      "payouts": "Mga payout",
+      "users": "Mga user",
+      "reports": "Mga ulat",
+      "applications": "Mga aplikasyon ng merchant",
+      "tickets": "Mababang rating",
+      "settings": "Settings",
+      "invites": "Mga imbitasyon sa pilot",
+      "system": "Sistema",
+      "home": "Home"
+    },
+    "search": {
+      "label": "Maghanap ng order, tao, merchant, code",
+      "placeholder": "Maghanap ng order, tao, merchant, code",
+      "open": "Maghanap",
+      "empty": "Walang tumugma sa “{query}”.",
+      "short": "Mag-type ng hindi bababa sa 2 character.",
+      "searching": "Naghahanap…",
+      "failed": "Hindi gumagana ang paghahanap ngayon. Subukan ulit.",
+      "kinds": {
+        "order": "Mga order",
+        "merchant": "Mga merchant",
+        "person": "Mga tao",
+        "promo": "Mga promo code"
+      },
+      "details": {
+        "rider": "Rider",
+        "admin": "Admin",
+        "coordinator": "Coordinator ng lugar",
+        "active": "Aktibo",
+        "paused": "Naka-pause"
+      }
+    }
+  },
+  "Overview": {
+    "title": "Dashboard",
+    "lead": "Mga live na bilang, ngayon kumpara noong nakaraang linggo, mga rider sa bawat lugar, at ang naghihintay sa iyo.",
+    "welcome": "Maligayang pagbabalik, {name}",
+    "welcomeAnon": "Maligayang pagbabalik",
+    "running": "Tumatakbo nang maayos ang lahat sa KlikGo.",
+    "calm": "Walang naghihintay sa iyo ngayon.",
+    "applicationsWaiting": "{count, plural, one {# merchant ang naghihintay} other {# merchant ang naghihintay}} ng pag-apruba.",
+    "documentsWaiting": "{count, plural, one {# dokumento ng rider ang naghihintay} other {# dokumento ng rider ang naghihintay}} ng pagsusuri.",
+    "viewLive": "Tingnan ang mga live na order",
+    "report": "Ulat ngayong araw",
+    "liveOrders": "Live na order",
+    "ridersOnline": "Online na rider",
+    "merchantsOpen": "Bukas na merchant",
+    "gross": "Kabuuang benta ngayon",
+    "orders": "Mga order ngayon",
+    "delivery": "Karaniwang oras ng delivery",
+    "cancellation": "Rate ng pagkansela",
+    "vsLast": "{change} kumpara noong {weekday}",
+    "noBaseline": "Walang datos noong nakaraang {weekday}",
+    "minutes": "{count} min",
+    "slower": "{count} min na mas mabagal sa target",
+    "faster": "{count} min na mas mabilis sa target",
+    "onTarget": "Eksakto sa target na {target} min",
+    "noDeliveries": "Wala pang na-deliver ngayon",
+    "points": "{change} pts kumpara noong nakaraang linggo",
+    "byHour": "Mga order bawat oras",
+    "byHourAll": "Ngayon, lahat ng lugar",
+    "byHourMine": "Ngayon, mga lugar mo",
+    "hourSummary": "Mga order sa bawat oras ngayon, hatinggabi hanggang 11 PM.",
+    "lunchPeak": "Pinakamarami sa tanghalian:",
+    "dinnerPeak": "Pinakamarami sa hapunan:",
+    "peak": "{count, plural, one {# order} other {# order}} nang {hour}",
+    "noPeak": "wala pa",
+    "fleet": "Mga rider sa ngayon",
+    "fleetLead": "{count, plural, =0 {Wala pang rider na naka-sign up sa mga lugar mo} one {# rider ang naka-sign up sa mga aktibong lugar} other {# rider ang naka-sign up sa mga aktibong lugar}}",
+    "openRiders": "Buksan ang mga rider",
+    "onDelivery": "Nagde-deliver",
+    "waiting": "Naghihintay ng order",
+    "offline": "Offline",
+    "fleetSummary": "{onDelivery} nagde-deliver, {waiting} naghihintay, {offline} offline.",
+    "perRider": "1 rider sa bawat {ratio, plural, one {# order} other {# order}}",
+    "noRiders": "{count, plural, one {# order, walang online na rider} other {# order, walang online na rider}}",
+    "quiet": "Walang live na order",
+    "short": "Kulang sa rider",
+    "fleetLegend": "Saklaw ng rider sa bawat lugar. Amber kapag mas marami ang order kaysa sa rider.",
+    "noAreas": "Wala pang live na lugar.",
+    "live": "Mga live na order",
+    "liveLead": "Nag-a-update bawat 10 segundo",
+    "seeAll": "Tingnan lahat ng order",
+    "columns": {
+      "order": "Order",
+      "merchant": "Merchant",
+      "rider": "Rider",
+      "total": "Kabuuan",
+      "status": "Status"
+    },
+    "notAssigned": "Wala pang rider",
+    "liveEmpty": "Walang live na order ngayon.",
+    "status": {
+      "placed": "Hinihintay ang tindahan",
+      "accepted": "Tinanggap",
+      "preparing": "Inihahanda",
+      "ready": "Handa nang kunin",
+      "picked_up": "Papunta na",
+      "awaiting_payment": "Hinihintay ang bayad",
+      "delivered": "Na-deliver",
+      "rejected": "Tinanggihan",
+      "cancelled": "Kinansela",
+      "failed_delivery": "Hindi na-deliver"
+    },
+    "attention": "Kailangan ng pansin mo",
+    "attentionCount": "{count, plural, =0 {Walang naghihintay} one {# bagay} other {# bagay}}",
+    "attentionEmpty": "Ayos ang lahat. Walang naghihintay sa iyo ngayon.",
+    "items": {
+      "merchant_applications": {
+        "title": "Mga aplikasyon ng merchant",
+        "detail": "{count, plural, one {# tindahan ang naghihintay} other {# tindahan ang naghihintay}} ng pagsusuri"
+      },
+      "rider_documents": {
+        "title": "Mga dokumento ng rider na susuriin",
+        "detail": "{count, plural, one {# dokumento ang naghihintay} other {# dokumento ang naghihintay}} ng pagsusuri"
+      },
+      "payouts_failed": {
+        "title": "Mga payout na naka-hold",
+        "detail": "{count, plural, one {# payout} other {# payout}} ang hindi pumasa sa bank check"
+      },
+      "promo_near_limit": {
+        "title": "Promo na malapit nang maubos",
+        "detail": "Nasa {percent} na ng limit ang {code}"
+      },
+      "zone_paused": {
+        "title": "Naka-pause na lugar",
+        "detail": "Hindi tumatanggap ng order ang {name}"
+      }
+    },
+    "since": "pinakaluma mula {date}",
+    "loading": "Nilo-load ang buod…",
+    "failed": "Hindi ma-load ang buod.",
+    "retry": "Subukan ulit",
+    "updated": "Na-update {time}"
   }
 }

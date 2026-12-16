@@ -75,6 +75,8 @@ import {
   UnconfiguredAccountAuthAdmin,
   parseSentryDsn,
   PrismaKpiRepository,
+  PrismaConsoleOverview,
+  PrismaConsoleSearch,
   PrismaPilotInviteRepository,
   PrismaPilotSettings,
   PrismaPabiliRepository,
@@ -161,6 +163,8 @@ import {
   KycRetentionService,
   SystemStatusService,
   KpiService,
+  ConsoleOverviewService,
+  ConsoleSearchService,
   PilotInviteService,
   type Result,
 } from "@klikgo/core";
@@ -252,6 +256,8 @@ export interface Container {
   /** Phase 12: the invite-only pilot and the KPI dashboard. */
   readonly pilotInvites: PilotInviteService;
   readonly kpis: KpiService;
+  readonly consoleOverview: ConsoleOverviewService;
+  readonly consoleSearch: ConsoleSearchService;
   readonly pabili: PabiliService;
   /** Services bound to one request's Supabase session (cookies). */
   forRequest(supabase: SupabaseClient): RequestServices;
@@ -641,6 +647,15 @@ export function createContainer(env: ServerEnv): Container {
     analytics: new AnalyticsService({ analytics: analytics(env, logger), clock, logger }),
     pilotInvites,
     kpis: new KpiService({ access: consoleAccess, kpis: new PrismaKpiRepository(prisma), clock }),
+    consoleOverview: new ConsoleOverviewService({
+      access: consoleAccess,
+      query: new PrismaConsoleOverview(prisma),
+      clock,
+    }),
+    consoleSearch: new ConsoleSearchService({
+      access: consoleAccess,
+      query: new PrismaConsoleSearch(prisma),
+    }),
     pabili: (() => {
       const store = new PrismaPabiliRepository(prisma);
       return new PabiliService({

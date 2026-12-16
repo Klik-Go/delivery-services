@@ -30,13 +30,28 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | R2–R4 | Visual redesign — rider, merchant, admin desk | ✅ Done (merged) | [#38](https://github.com/Klik-Go/delivery-services/pull/38) | SurfaceShell, DeskShell index rail, SLA status marks, mono earnings; merged to `main` |
 | R5 | Visual redesign — polish | ✅ Done (merged) | [#39](https://github.com/Klik-Go/delivery-services/pull/39) | Filipino short labels, rider tabs, legal/consent, role-token sweep; see `docs/REDESIGN.md` |
 | 14.1 | Redesign — design system, dark mode, MagicRings | 🟡 In progress (PR open) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
-| 14.2 | Redesign — admin console (every canvas screen, CRUD) | ⬜ Not started | | After 14.1 review |
+| 14.2a | Redesign — admin console shell + dashboard overview | 🟡 In progress (PR open, stacked on 14.1) | _PR link below_ | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
+| 14.2b–d | Redesign — admin operations, catalog and coverage, access and insight | ⬜ Not started | | Stacked on 14.2a, one PR each |
 | 14.3 | Redesign — customer app (18 screens, every state) | ⬜ Not started | | After 14.2 review |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | ⬜ Not started | | After 14.3 review |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.2a — Redesign: admin console shell and dashboard overview (branch `phase-14-admin-console`, stacked on 14.1)
+Source: admin canvas screens "Dashboard overview" (desktop + phone, light + dark). Choices and canvas items with no data source: OPEN_QUESTIONS Q40.
+- [x] Core `ConsoleOverviewService` (+ `IConsoleOverviewQuery` port, fake, 10 unit tests): today vs the same hours of the same weekday last week (Manila days), delivery time vs the 30-min target, cancellation rate in points, lunch and dinner peaks, rider fleet split, areas where demand outruns riders (> 3 live orders per online rider, or orders with no rider), attention list; coordinators see only their zones and no payouts or promo codes.
+- [x] Core `ConsoleSearchService` (+ port, fake, 5 unit tests) and `ConsoleSearchQuerySchema` (2–64 chars, no control characters): orders by code, merchants and riders by name, staff and promo codes for admins only; never matches or returns phone numbers or emails.
+- [x] Prisma read models `PrismaConsoleOverview` and `PrismaConsoleSearch` with DB tests against the seeded database (scope narrowing, literal `%`/`_`, no contact details in results).
+- [x] BFF: `GET /api/admin/overview`, `GET /api/admin/search?q=`.
+- [x] `<ConsoleShell />`: 248px rail (logo + ADMIN chip, canvas groups with icons, user card with sign-out), top bar (breadcrumb, global search, theme toggle, attention bell); phone top bar, bottom tabs Home / Orders / Riders / Merchants / More, and a More sheet (native `<dialog>`) with the user card and every section. Replaces `DeskShell` + `ConsoleNav`.
+- [x] `/admin` is the canvas overview (MagicRings hero, live counts, four KPI cards with sparklines, orders by hour, rider fleet, live orders table/cards, needs your attention); the live board moved to `/admin/orders`.
+- [x] MagicRings hides its canvas when WebGL is off (Chrome drew a broken-canvas glyph).
+- [x] Evidence: Cucumber `features/admin/console-overview.feature` (4 scenarios); Playwright `e2e/admin-console.spec.ts` (Pixel 7 + desktop, axe in light and dark); screenshots `docs/screenshots/phase-14-console-*.png`.
+- [ ] Owner: confirm Q40; native-speaker check of the new `fil` strings (`Console`, `Overview`).
+
+Next: 14.2b operations (Orders, Sales, Riders, Merchants, Payouts), stacked on this branch.
+
 ### Phase 14.1 — Redesign: design system, dark mode, MagicRings (branch `phase-14-design-system`)
 Source: the owner-approved admin and customer canvases (2026-12). Plan: docs/REDESIGN.md "Phase 14". Conflicts with the old brand rules and the choices made: OPEN_QUESTIONS Q39.
 - [x] Tokens: purple MagicRings layer (`magic-inner` `#A855F7` → `magic-outer` `#6366F1`, `aura`, `aura-strong`, `aura-wash`, `aura-ring`), chart pair `chart-purple` + `chart-sky`, `link`, `wordmark`, canvas palette for light, full `.dark` restatement; `tokens.ts` mirrors (`DARK_COLORS`, `themeColors()`, `MAGIC_RINGS`).

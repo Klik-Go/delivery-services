@@ -679,22 +679,6 @@
     }
   },
   "Ops": {
-    "nav": {
-      "live": "Live orders",
-      "riders": "Riders",
-      "zones": "Zones",
-      "stores": "Stores",
-      "applications": "Applications",
-      "settings": "Settings",
-      "staff": "Staff",
-      "label": "Console sections",
-      "tickets": "Low ratings",
-      "promos": "Promos",
-      "finance": "Finance",
-      "system": "System",
-      "invites": "Invites",
-      "kpis": "KPIs"
-    },
     "loading": "Loading…",
     "failed": "Something went wrong. Try again.",
     "reason": "Reason (saved in the audit log)",
@@ -1480,5 +1464,174 @@
     "note": "Saved on this device. Light is the default.",
     "switchToDark": "Switch to dark mode",
     "switchToLight": "Switch to light mode"
+  },
+  "Console": {
+    "brand": "KlikGo",
+    "chip": "Admin",
+    "crumb": "KlikGo Admin",
+    "mobileEyebrow": "KlikGo Admin",
+    "skip": "Skip to content",
+    "menu": "Console menu",
+    "more": "More",
+    "close": "Close",
+    "signOut": "Sign out",
+    "attention": "Needs your attention",
+    "attentionCount": "{count, plural, =0 {Nothing needs you} one {# thing needs you} other {# things need you}}",
+    "roles": {
+      "admin": "Admin",
+      "coordinator": "Area coordinator"
+    },
+    "you": "Signed in",
+    "groups": {
+      "overview": "Overview",
+      "operations": "Operations",
+      "catalog": "Catalog and marketing",
+      "coverage": "Coverage",
+      "finance": "Finance",
+      "people": "People and access",
+      "insight": "Insight",
+      "tools": "More tools"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "orders": "Orders",
+      "riders": "Riders",
+      "merchants": "Merchants",
+      "promos": "Promo codes",
+      "areas": "Allowed areas",
+      "payouts": "Payouts",
+      "users": "Users",
+      "reports": "Reports",
+      "applications": "Merchant applications",
+      "tickets": "Low ratings",
+      "settings": "Settings",
+      "invites": "Pilot invites",
+      "system": "System",
+      "home": "Home"
+    },
+    "search": {
+      "label": "Search orders, people, merchants, codes",
+      "placeholder": "Search orders, people, merchants, codes",
+      "open": "Search",
+      "empty": "Nothing matches “{query}”.",
+      "short": "Type at least 2 characters.",
+      "searching": "Searching…",
+      "failed": "Search isn't working right now. Try again.",
+      "kinds": {
+        "order": "Orders",
+        "merchant": "Merchants",
+        "person": "People",
+        "promo": "Promo codes"
+      },
+      "details": {
+        "rider": "Rider",
+        "admin": "Admin",
+        "coordinator": "Area coordinator",
+        "active": "Active",
+        "paused": "Paused"
+      }
+    }
+  },
+  "Overview": {
+    "title": "Dashboard",
+    "lead": "Live counts, today against last week, riders by area and what needs you.",
+    "welcome": "Welcome back, {name}",
+    "welcomeAnon": "Welcome back",
+    "running": "Everything on KlikGo is running.",
+    "calm": "Nothing needs you right now.",
+    "applicationsWaiting": "{count, plural, one {# merchant is} other {# merchants are}} waiting for approval.",
+    "documentsWaiting": "{count, plural, one {# rider document is} other {# rider documents are}} waiting for review.",
+    "viewLive": "View live orders",
+    "report": "Today's report",
+    "liveOrders": "Live orders",
+    "ridersOnline": "Riders online",
+    "merchantsOpen": "Merchants open",
+    "gross": "Gross sales today",
+    "orders": "Orders today",
+    "delivery": "Avg. delivery time",
+    "cancellation": "Cancellation rate",
+    "vsLast": "{change} vs last {weekday}",
+    "noBaseline": "No data from last {weekday}",
+    "minutes": "{count} min",
+    "slower": "{count} min slower than target",
+    "faster": "{count} min faster than target",
+    "onTarget": "Right on the {target}-min target",
+    "noDeliveries": "No deliveries yet today",
+    "points": "{change} pts vs last week",
+    "byHour": "Orders by hour",
+    "byHourAll": "Today, all areas",
+    "byHourMine": "Today, your areas",
+    "hourSummary": "Orders placed in each hour today, midnight to 11 PM.",
+    "lunchPeak": "Lunch peak:",
+    "dinnerPeak": "Dinner peak:",
+    "peak": "{count, plural, one {# order} other {# orders}} at {hour}",
+    "noPeak": "not yet",
+    "fleet": "Rider fleet right now",
+    "fleetLead": "{count, plural, =0 {No riders signed up in your areas yet} one {# rider signed up in active areas} other {# riders signed up in active areas}}",
+    "openRiders": "Open riders",
+    "onDelivery": "On delivery",
+    "waiting": "Waiting for orders",
+    "offline": "Offline",
+    "fleetSummary": "{onDelivery} on delivery, {waiting} waiting, {offline} offline.",
+    "perRider": "1 rider per {ratio, plural, one {# order} other {# orders}}",
+    "noRiders": "{count, plural, one {# order, no riders online} other {# orders, no riders online}}",
+    "quiet": "No live orders",
+    "short": "Short of riders",
+    "fleetLegend": "Rider coverage by area. Amber means demand is outrunning riders.",
+    "noAreas": "No live areas yet.",
+    "live": "Live orders",
+    "liveLead": "Updated every 10 seconds",
+    "seeAll": "See all orders",
+    "columns": {
+      "order": "Order",
+      "merchant": "Merchant",
+      "rider": "Rider",
+      "total": "Total",
+      "status": "Status"
+    },
+    "notAssigned": "Not assigned",
+    "liveEmpty": "No live orders right now.",
+    "status": {
+      "placed": "Waiting for store",
+      "accepted": "Accepted",
+      "preparing": "Preparing",
+      "ready": "Ready for pickup",
+      "picked_up": "On the way",
+      "awaiting_payment": "Awaiting payment",
+      "delivered": "Delivered",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "failed_delivery": "Delivery failed"
+    },
+    "attention": "Needs your attention",
+    "attentionCount": "{count, plural, =0 {Nothing waiting} one {# item} other {# items}}",
+    "attentionEmpty": "All clear. Nothing needs you right now.",
+    "items": {
+      "merchant_applications": {
+        "title": "Merchant applications",
+        "detail": "{count, plural, one {# store waiting} other {# stores waiting}} for review"
+      },
+      "rider_documents": {
+        "title": "Rider documents to review",
+        "detail": "{count, plural, one {# document waiting} other {# documents waiting}} for review"
+      },
+      "payouts_failed": {
+        "title": "Payouts on hold",
+        "detail": "{count, plural, one {# payout} other {# payouts}} failed bank checks"
+      },
+      "promo_near_limit": {
+        "title": "Promo nearly used up",
+        "detail": "{code} is at {percent} of its limit"
+      },
+      "zone_paused": {
+        "title": "Area paused",
+        "detail": "{name} is not taking orders"
+      }
+    },
+    "since": "oldest from {date}",
+    "loading": "Loading the overview…",
+    "failed": "Couldn't load the overview.",
+    "retry": "Try again",
+    "updated": "Updated {time}"
   }
 }

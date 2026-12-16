@@ -4,6 +4,19 @@ Agents add items here when a decision is blocked, docs conflict, or the plan cou
 
 ## Open
 
+### Q40. Admin console 14.2a: canvas items without a data source, and other choices (please confirm)
+- **"Rider documents expiring"** → **"Rider documents to review"** (pending KYC documents). KYC documents have no expiry date today; if licences should expire, that needs a new column and a reminder job (a follow-up).
+- **"Payouts on hold"** = payouts in `failed` state (the payout flow has no separate "hold" yet; 14.2b maps the canvas's "On hold" to it).
+- **"Area paused"** = an inactive zone. Zones that never went live count too until 14.2c adds the canvas's "Coming soon" state.
+- **Avg. delivery time** = placed → delivered for orders delivered today; **target 30 min** (BUSINESS §13.2's pilot target is 35 min; the canvas says 30). Tell us which one.
+- **Gross sales** = subtotal + delivery, service and small-order fees for orders placed today that were not rejected, cancelled or left unpaid (the KPI dashboard's GMV, before tips and discounts).
+- **"Short of riders"** (amber) = more than 3 live orders per online rider in an area, or live orders with nobody online.
+- **Comparison** is the same hours of the same weekday last week ("vs last Wednesday" at 13:30 means Wednesday 00:00–13:30).
+- **"Today's report"** opens the KPI dashboard (admins only) until 14.2d builds Reports. **"Open sales"** on the hour chart comes with the Sales page in 14.2b.
+- **Sections that come later** (Sales, Product tags, Roles and permissions, Activity logs) are left out of the rail until their PR. Existing pages the canvas has no slot for (merchant applications, low ratings, settings, pilot invites, system) sit under **"More tools"**; 14.2b–d fold applications into Merchants and the rest into Reports or Settings. Tell us if any of them should go.
+- **Global search** finds orders by code, stores and riders by name, and (admins only) staff and promo codes. It never searches customers or phone numbers, to keep personal data out of a box anyone at a desk can type into. Say if coordinators need customer look-up.
+- **"Sample data" chip** on the canvas top bar is a canvas artefact and is not built.
+
 ### Q39. Phase 14 redesign: canvas vs BRAND.md conflicts (decisions taken, please confirm)
 The owner-approved admin and customer canvases (Jha, 2026-12) go beyond BRAND.md. The brief says the canvases win and BRAND.md is updated; each conflict and the choice made:
 - **Radii** 6px controls / 10px panels → **12px / 16px** (canvas cards and inputs).
