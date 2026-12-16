@@ -1,3 +1,5 @@
+import type { CsvFile } from "../finance/payout-service";
+import { payoutsCsv } from "./exports";
 import type { ConsolePayoutTab, ConsolePayoutsQuery } from "@klikgo/types";
 import type { SessionUser } from "../auth/session-user";
 import type { PayoutMethod, PayoutParty, PayoutRecord } from "../finance/ports";
@@ -8,7 +10,13 @@ import type { Clock } from "../ports/clock";
 import type { AppError } from "../shared/errors";
 import type { Centavos } from "../shared/money";
 import { ok, type Result } from "../shared/result";
-import { EXPORT_LIMIT, pageWindow, type PageWindow, type RecordPage } from "./records";
+import {
+  auditedExport,
+  EXPORT_LIMIT,
+  pageWindow,
+  type PageWindow,
+  type RecordPage,
+} from "./records";
 
 /** A payout row, with PO- plus the start of its id for people to quote (`reference` is the transfer's). */
 export type ConsolePayoutRow = PayoutRecord & { readonly code: string };
@@ -93,6 +101,21 @@ export class ConsolePayoutsService {
         { tab: input.tab, q: input.q, party: input.party, method: input.method },
         { offset: 0, limit: EXPORT_LIMIT },
       ),
+    );
+  }
+
+  /** The current tab and filters as a CSV download (audited). */
+  async exportCsv(
+    user: SessionUser | null,
+    input: Omit<ConsolePayoutsQuery, "page">,
+  ): Promise<Result<CsvFile, AppError>> {
+    return auditedExport(
+      this.deps.access,
+      user,
+      "payouts",
+      input.tab,
+      await this.exportRows(user, input),
+      (rows) => payoutsCsv(rows, this.deps.clock.now()),
     );
   }
 }

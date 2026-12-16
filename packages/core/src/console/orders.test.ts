@@ -37,7 +37,7 @@ function world() {
   const state = new OpsState(() => clock.now());
   const access = new ConsoleAccess(new AuthorizationService(), new MemoryAuditLog(state));
   const query = new FakeConsoleOrders();
-  return { query, service: new ConsoleOrdersService({ access, query, clock }) };
+  return { query, state, service: new ConsoleOrdersService({ access, query, clock }) };
 }
 
 const query = (input: Record<string, unknown> = {}) => ConsoleOrdersQuerySchema.parse(input);
@@ -121,6 +121,26 @@ describe("ConsoleOrdersService", () => {
     expect(all.ok && all.value).toHaveLength(26);
     expect(scoped.ok && scoped.value).toHaveLength(25);
     expect(outside.ok && outside.value).toEqual([]);
+    expect(refused.ok).toBe(false);
+  });
+
+  it("downloads the tab as a CSV named for the Manila date and records who took it", async () => {
+    const { query: fake, state, service } = world();
+    fake.orders.push(order({ status: "delivered", code: "KG-77001", totalCentavos: 12_345 }));
+
+    const csv = await service.exportCsv(admin, { tab: "delivered" } as never);
+    const refused = await service.exportCsv(null, { tab: "all" } as never);
+
+    expect(csv.ok && csv.value.filename).toBe("klikgo-orders-2026-12-16.csv");
+    expect(csv.ok && csv.value.body).toContain('"KG-77001"');
+    expect(csv.ok && csv.value.body).toContain("123.45");
+    expect(state.audit).toEqual([
+      expect.objectContaining({
+        action: "console.export",
+        entityType: "orders",
+        meta: { tab: "delivered", rows: 1 },
+      }),
+    ]);
     expect(refused.ok).toBe(false);
   });
 });

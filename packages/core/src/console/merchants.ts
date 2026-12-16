@@ -1,3 +1,5 @@
+import type { CsvFile } from "../finance/payout-service";
+import { merchantsCsv } from "./exports";
 import {
   CONSOLE_MERCHANT_TABS,
   type ConsoleMerchantTab,
@@ -18,6 +20,7 @@ import type { Clock } from "../ports/clock";
 import { ConflictError, NotFoundError, type AppError } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
 import {
+  auditedExport,
   EXPORT_LIMIT,
   narrowScope,
   pageWindow,
@@ -234,5 +237,20 @@ export class ConsoleMerchantsService {
       { inArea: receipt.value.inArea },
     );
     return receipt;
+  }
+
+  /** The current tab and filters as a CSV download (audited). */
+  async exportCsv(
+    user: SessionUser | null,
+    input: Omit<ConsoleMerchantsQuery, "page">,
+  ): Promise<Result<CsvFile, AppError>> {
+    return auditedExport(
+      this.deps.access,
+      user,
+      "merchants",
+      input.tab,
+      await this.exportRows(user, input),
+      (rows) => merchantsCsv(rows, this.deps.clock.now()),
+    );
   }
 }

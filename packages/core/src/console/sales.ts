@@ -1,3 +1,5 @@
+import type { CsvFile } from "../finance/payout-service";
+import { salesCsv } from "./exports";
 import {
   type ConsoleSalesQuery,
   type ConsoleSalesTab,
@@ -12,7 +14,14 @@ import type { Clock } from "../ports/clock";
 import type { AppError } from "../shared/errors";
 import type { Centavos } from "../shared/money";
 import { ok, type Result } from "../shared/result";
-import { EXPORT_LIMIT, narrowScope, pageWindow, type PageWindow, type RecordPage } from "./records";
+import {
+  auditedExport,
+  EXPORT_LIMIT,
+  narrowScope,
+  pageWindow,
+  type PageWindow,
+  type RecordPage,
+} from "./records";
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -235,6 +244,21 @@ export class ConsoleSalesService {
         { scope: zones, tab: input.tab, q: input.q, method: input.method },
         { offset: 0, limit: EXPORT_LIMIT },
       ),
+    );
+  }
+
+  /** The current tab and filters as a CSV download (audited). */
+  async exportCsv(
+    user: SessionUser | null,
+    input: Omit<ConsoleSalesQuery, "page" | "days">,
+  ): Promise<Result<CsvFile, AppError>> {
+    return auditedExport(
+      this.deps.access,
+      user,
+      "sales",
+      input.tab,
+      await this.exportRows(user, input),
+      (rows) => salesCsv(rows, this.deps.clock.now()),
     );
   }
 }

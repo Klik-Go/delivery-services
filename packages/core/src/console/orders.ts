@@ -1,3 +1,5 @@
+import type { CsvFile } from "../finance/payout-service";
+import { ordersCsv } from "./exports";
 import {
   CONSOLE_ORDER_TABS,
   type ConsoleOrderTab,
@@ -15,6 +17,7 @@ import type { AppError } from "../shared/errors";
 import type { Centavos } from "../shared/money";
 import { ok, type Result } from "../shared/result";
 import {
+  auditedExport,
   EXPORT_LIMIT,
   narrowScope,
   pageWindow,
@@ -163,5 +166,20 @@ export class ConsoleOrdersService {
       now: this.deps.clock.now(),
     };
     return ok(await this.deps.query.rows(filter, { offset: 0, limit: EXPORT_LIMIT }));
+  }
+
+  /** The current tab and filters as a CSV download (audited). */
+  async exportCsv(
+    user: SessionUser | null,
+    input: Omit<ConsoleOrdersQuery, "page">,
+  ): Promise<Result<CsvFile, AppError>> {
+    return auditedExport(
+      this.deps.access,
+      user,
+      "orders",
+      input.tab,
+      await this.exportRows(user, input),
+      (rows) => ordersCsv(rows, this.deps.clock.now()),
+    );
   }
 }

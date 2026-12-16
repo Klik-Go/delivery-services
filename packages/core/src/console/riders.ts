@@ -1,3 +1,5 @@
+import type { CsvFile } from "../finance/payout-service";
+import { ridersCsv } from "./exports";
 import {
   CONSOLE_RIDER_TABS,
   type ConsoleRiderCreateInput,
@@ -15,6 +17,7 @@ import type { Clock } from "../ports/clock";
 import { ConflictError, NotFoundError, ValidationError, type AppError } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
 import {
+  auditedExport,
   EXPORT_LIMIT,
   narrowScope,
   pageWindow,
@@ -251,5 +254,20 @@ export class ConsoleRidersService {
       { zoneId: input.zoneId },
     );
     return ok({ riderId });
+  }
+
+  /** The current tab and filters as a CSV download (audited). */
+  async exportCsv(
+    user: SessionUser | null,
+    input: Omit<ConsoleRidersQuery, "page">,
+  ): Promise<Result<CsvFile, AppError>> {
+    return auditedExport(
+      this.deps.access,
+      user,
+      "riders",
+      input.tab,
+      await this.exportRows(user, input),
+      (rows) => ridersCsv(rows, this.deps.clock.now()),
+    );
   }
 }
