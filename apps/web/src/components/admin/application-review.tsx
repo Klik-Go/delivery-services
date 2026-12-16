@@ -80,10 +80,10 @@ export function ApplicationReview({
       {outcome?.kind === "approved" ? (
         <div aria-live="polite" className="flex flex-col gap-2">
           <p className="text-ink font-semibold">{t("approved")}</p>
-          <code className="text-ink rounded-xl bg-white p-2 text-sm break-all">
+          <code className="text-ink bg-sheet rounded-xl p-2 text-sm break-all">
             {outcome.inviteUrl}
           </code>
-          <a className="text-action font-semibold" href={`/s/${outcome.slug}`}>
+          <a className="text-link font-semibold" href={`/s/${outcome.slug}`}>
             {t("storePage")}
           </a>
         </div>

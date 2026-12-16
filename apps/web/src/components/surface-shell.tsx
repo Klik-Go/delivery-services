@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { JSX, ReactNode } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { RiderBottomNav } from "@/components/rider/rider-bottom-nav";
+import { ThemeToggleButton } from "@/components/theme/theme-switch";
 
 /**
  * Compact portal chrome for rider and merchant phone surfaces.
@@ -37,15 +38,18 @@ export async function SurfaceShell({
         brand={
           <Link href="/" className="flex items-center gap-2">
             <BrandLogo size={36} decorative />
-            <span className="font-display text-accent text-2xl tracking-wide">Klik Go</span>
+            <span className="font-display text-wordmark text-2xl tracking-wide">Klik Go</span>
           </Link>
         }
         actions={
-          <SignOutButton
-            label={t("signOut")}
-            variant="ghost"
-            className="text-masthead-ink hover:text-masthead-ink hover:bg-white/10"
-          />
+          <div className="flex items-center gap-1">
+            <ThemeToggleButton />
+            <SignOutButton
+              label={t("signOut")}
+              variant="ghost"
+              className="text-masthead-ink hover:text-masthead-ink hover:bg-masthead-ink/10"
+            />
+          </div>
         }
       />
       <main
@@ -58,7 +62,7 @@ export async function SurfaceShell({
       >
         <Sheet>
           <SheetSection first className="flex flex-col gap-2">
-            {eyebrow ? <p className="text-label text-action uppercase">{eyebrow}</p> : null}
+            {eyebrow ? <p className="text-label text-link uppercase">{eyebrow}</p> : null}
             <h1 className="text-document text-ink">{title}</h1>
             <p className="text-body text-ink-muted">{lead}</p>
           </SheetSection>

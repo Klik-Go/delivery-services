@@ -9,7 +9,7 @@ const badgeVariants = cva(
       tone: {
         /** Turmeric badge — ink text only. Never action fill. */
         turmeric: "bg-accent text-ink",
-        action: "bg-action-wash text-action",
+        action: "bg-action-wash text-link",
         muted: "bg-sheet-alt text-ink-muted",
         seal: "bg-seal-wash text-seal",
         certified: "bg-certified-wash text-certified",

@@ -100,7 +100,7 @@ export function OrderBoard({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-control text-label px-2 py-1 font-semibold ${live === "live" ? "bg-action-wash text-action" : "bg-sheet-alt text-ink-muted"}`}
+            className={`rounded-control text-label px-2 py-1 font-semibold ${live === "live" ? "bg-action-wash text-link" : "bg-sheet-alt text-ink-muted"}`}
             data-testid="live-state"
           >
             {live === "live" ? t("live") : t("polling")}
@@ -219,7 +219,7 @@ function OrderCard({
 
   return (
     <article
-      className={`flex flex-col gap-3 rounded-2xl border-2 p-4 ${isNew ? "border-brand-600 bg-white" : "border-surface-muted bg-white"}`}
+      className={`flex flex-col gap-3 rounded-2xl border-2 p-4 ${isNew ? "border-brand-600 bg-sheet" : "border-rule bg-sheet"}`}
       aria-label={t("orderLabel", { code: order.code })}
       data-testid="board-order"
       data-code={order.code}

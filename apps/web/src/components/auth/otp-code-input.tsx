@@ -68,7 +68,7 @@ export function OtpCodeInput({
           onChange={(event) => setFrom(index, event.target.value)}
           onKeyDown={(event) => onKeyDown(index, event)}
           onPaste={onPaste}
-          className="border-ink-muted/40 focus:border-brand-800 focus:outline-brand-600 text-ink aria-invalid:border-danger-900 h-14 w-full min-w-0 rounded-xl border-2 text-center text-2xl font-semibold"
+          className="border-ink-muted/40 focus:border-action focus:outline-aura-ring text-ink aria-invalid:border-danger-900 h-14 w-full min-w-0 rounded-xl border-2 text-center text-2xl font-semibold"
         />
       ))}
     </div>

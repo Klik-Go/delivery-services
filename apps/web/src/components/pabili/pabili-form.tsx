@@ -116,7 +116,7 @@ export function PabiliForm({
 
   if (!dropoff) {
     return (
-      <Link href="/address" className="text-action font-semibold">
+      <Link href="/address" className="text-link font-semibold">
         {t("needAddress")}
       </Link>
     );
@@ -288,7 +288,7 @@ export function PabiliForm({
           </h2>
           <Link
             href="/address"
-            className="text-action min-h-tap inline-flex items-center font-semibold"
+            className="text-link min-h-tap inline-flex items-center font-semibold"
           >
             {tCheckout("changePin")}
           </Link>
@@ -360,7 +360,7 @@ export function PabiliForm({
         {data?.inviteRequired ? (
           <p className="text-ink text-sm">
             {tPilot("inviteRequired")}{" "}
-            <Link href="/join?next=/pabili" className="text-action font-semibold">
+            <Link href="/join?next=/pabili" className="text-link font-semibold">
               {tPilot("enterCode")}
             </Link>
           </p>

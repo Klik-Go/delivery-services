@@ -1,7 +1,9 @@
 /**
  * Klik Go design tokens. The brand is the KGo logo (docs/BRAND.md): Open Color blue 6 (#228be6)
  * with yellow 4 (#ffd43b) lettering in Lilita One. Scales follow Open Color. Role tokens map those
- * colours onto the operations-room UI language (ink, canvas, sheet, action, masthead, status).
+ * colours onto the UI (ink, canvas, sheet, action, masthead, status), with a purple accent layer
+ * from React Bits MagicRings (aura, magic-*) for backgrounds, rings, labels and charts. Light is
+ * the default theme; DARK_COLORS restates the roles for the optional dark theme.
  * `tailwind/tokens.css` is what Tailwind reads; this file exposes the same values to TypeScript
  * (theme colour, icons, contrast tests). A unit test keeps the two in sync.
  */
@@ -26,33 +28,101 @@ export const BRAND_COLORS = {
   yellow700: "#f59f00",
   yellow800: "#f08c00",
   yellow900: "#e67700",
-  danger50: "#fff5f5",
-  danger900: "#c92a2a",
-  ink: "#0b1f33",
-  inkMuted: "#4a5a6a",
-  inkFaint: "#647186",
-  canvas: "#f1f5f9",
+  danger50: "#fef2f2",
+  danger900: "#b91c1c",
+  ink: "#15131f",
+  inkMuted: "#5a5870",
+  inkFaint: "#66647e",
+  canvas: "#f5f4fa",
   sheet: "#ffffff",
-  sheetAlt: "#f7f9fc",
-  rule: "#d5dee8",
-  ruleStrong: "#6b8499",
-  masthead: "#0b1f33",
-  mastheadInk: "#ffffff",
-  mastheadMuted: "#a8c4dc",
+  sheetAlt: "#f7f6fb",
+  rule: "#e4e2ef",
+  ruleStrong: "#7c7996",
+  masthead: "#ffffff",
+  mastheadInk: "#15131f",
+  mastheadMuted: "#5a5870",
+  /** Lilita wordmark beside the logo (large display text only). */
+  wordmark: "#1971c2",
   action: "#1971c2",
   actionHover: "#1864ab",
   actionWash: "#e7f5ff",
-  seal: "#c92a2a",
-  sealWash: "#fff5f5",
-  certified: "#16734a",
-  certifiedWash: "#eaf8f0",
-  awaiting: "#8a5a00",
-  awaitingWash: "#fff9db",
+  link: "#1971c2",
+  seal: "#b91c1c",
+  sealWash: "#fef2f2",
+  certified: "#047857",
+  certifiedWash: "#ecfdf5",
+  awaiting: "#b45309",
+  awaitingWash: "#fffbeb",
   accent: "#ffd43b",
+  magicInner: "#a855f7",
+  magicOuter: "#6366f1",
+  aura: "#7e22ce",
+  auraStrong: "#6b21a8",
+  auraWash: "#f3e8ff",
+  auraRing: "#a855f7",
+  chartPurple: "#9333ea",
+  chartSky: "#0284c7",
   /** @deprecated Prefer `sheet`. Kept for migration. */
   surface: "#ffffff",
   /** @deprecated Prefer `canvas`. Kept for migration. */
-  surfaceMuted: "#f1f5f9",
+  surfaceMuted: "#f5f4fa",
+} as const;
+
+/**
+ * The optional dark theme: role tokens restated under `.dark` in tokens.css (the root layout adds
+ * the class from the `kg_theme` cookie). Logo ramps, turmeric and MagicRings colours do not change.
+ */
+export const DARK_COLORS = {
+  danger50: "#2a1418",
+  danger900: "#fca5a5",
+  ink: "#f5f5fa",
+  inkMuted: "#a1a1ba",
+  inkFaint: "#8e8ea8",
+  canvas: "#0a0a12",
+  sheet: "#14141f",
+  sheetAlt: "#181826",
+  rule: "#22223a",
+  ruleStrong: "#6e6c8c",
+  masthead: "#0d0d17",
+  mastheadInk: "#f5f5fa",
+  mastheadMuted: "#a1a1ba",
+  wordmark: "#ffd43b",
+  action: "#1971c2",
+  actionHover: "#1864ab",
+  actionWash: "#13233a",
+  link: "#74c0fc",
+  seal: "#fca5a5",
+  sealWash: "#2a1418",
+  certified: "#6ee7b7",
+  certifiedWash: "#0f2a22",
+  awaiting: "#fcd34d",
+  awaitingWash: "#2a2110",
+  aura: "#d8b4fe",
+  auraStrong: "#f3e8ff",
+  auraWash: "#26183d",
+  auraRing: "#a855f7",
+  chartPurple: "#a855f7",
+  chartSky: "#7dd3fc",
+  surface: "#14141f",
+  surfaceMuted: "#0a0a12",
+} as const satisfies Partial<Record<keyof typeof BRAND_COLORS, string>>;
+
+/** The two themes. Light is the default; dark is opt-in (Account → Appearance). */
+export const THEMES = ["light", "dark"] as const;
+export type Theme = (typeof THEMES)[number];
+
+/** Cookie that remembers the theme on this device (read by the root layout, no flash). */
+export const THEME_COOKIE = "kg_theme";
+
+/** Colours of a theme with the light values as the base. */
+export function themeColors(theme: Theme): Record<keyof typeof BRAND_COLORS, string> {
+  return theme === "dark" ? { ...BRAND_COLORS, ...DARK_COLORS } : { ...BRAND_COLORS };
+}
+
+/** MagicRings colours per theme (inner blends to outer; the light theme uses a deeper purple). */
+export const MAGIC_RINGS = {
+  light: { color: "#9333ea", colorTwo: BRAND_COLORS.magicOuter },
+  dark: { color: BRAND_COLORS.magicInner, colorTwo: BRAND_COLORS.magicOuter },
 } as const;
 
 /** Logo background blue. Large surfaces, icons, PWA theme-color; not for small text on white. */
@@ -82,10 +152,10 @@ export const DESK_CONTROL_PX = 36;
 /** Smallest viewport we design for, in CSS px. */
 export const MOBILE_BASE_WIDTH_PX = 360;
 
-/** Control corner radius in CSS px. */
-export const RADIUS_CONTROL_PX = 6;
+/** Control corner radius in CSS px (buttons, inputs, chips). */
+export const RADIUS_CONTROL_PX = 12;
 
-/** Panel corner radius in CSS px. */
-export const RADIUS_PANEL_PX = 10;
+/** Panel corner radius in CSS px (cards, sheets, panels). */
+export const RADIUS_PANEL_PX = 16;
 
 export type BrandColorName = keyof typeof BRAND_COLORS;

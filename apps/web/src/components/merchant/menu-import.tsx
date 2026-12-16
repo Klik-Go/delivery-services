@@ -28,7 +28,7 @@ interface Row {
 /** Below this, the row is flagged "Please check". */
 const LOW_CONFIDENCE = 0.75;
 const cellClass =
-  "border-ink-muted/40 focus:border-brand-800 text-ink min-h-tap w-full rounded-xl border-2 bg-white px-2";
+  "border-ink-muted/40 focus:border-action text-ink min-h-tap w-full rounded-xl border-2 bg-sheet px-2";
 
 /**
  * "Import menu from a photo": upload → editable drafts with confidence → the merchant confirms.
@@ -106,7 +106,7 @@ export function MenuImport({ merchantId }: { readonly merchantId: string }): JSX
   return (
     <div className="flex flex-col gap-4">
       <p className="text-ink-muted flex items-start gap-2 text-sm">
-        <ShieldCheck aria-hidden className="text-action size-5 shrink-0" />
+        <ShieldCheck aria-hidden className="text-link size-5 shrink-0" />
         {t("privacy")}
       </p>
       <div className="flex flex-wrap items-end gap-3">
@@ -127,7 +127,7 @@ export function MenuImport({ merchantId }: { readonly merchantId: string }): JSX
       </div>
       <FormError message={error} />
       {added !== null ? (
-        <p aria-live="polite" className="text-action font-semibold">
+        <p aria-live="polite" className="text-link font-semibold">
           {t("done", { count: added })}
         </p>
       ) : null}
@@ -145,7 +145,7 @@ export function MenuImport({ merchantId }: { readonly merchantId: string }): JSX
               return (
                 <li
                   key={index}
-                  className={`rounded-card flex flex-col gap-2 border-2 p-3 ${low ? "border-accent-400 bg-accent-50" : "border-brand-100"}`}
+                  className={`rounded-card flex flex-col gap-2 border-2 p-3 ${low ? "border-accent-400 bg-awaiting-wash" : "border-rule"}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-ink flex items-center gap-2 font-semibold">

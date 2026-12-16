@@ -25,7 +25,7 @@ export function OfflineBanner(): JSX.Element | null {
   return (
     <p
       role="status"
-      className="bg-ink sticky top-0 z-30 flex items-center justify-center gap-2 px-4 py-2 text-sm text-white"
+      className="bg-ink text-canvas sticky top-0 z-30 flex items-center justify-center gap-2 px-4 py-2 text-sm"
     >
       <WifiOff aria-hidden className="size-4" />
       {t("offline")}

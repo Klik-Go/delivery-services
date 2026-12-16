@@ -12,7 +12,7 @@ export default async function AdminPage(): Promise<JSX.Element> {
   const t = await getTranslations("Ops.board");
   const { zones } = await getInviteOptions();
   return (
-    <OpsPage path="/admin" title={t("title")} lead={t("lead")}>
+    <OpsPage path="/admin" title={t("title")} lead={t("lead")} rings>
       {({ user, isAdmin }) => {
         const mine = isAdmin
           ? zones

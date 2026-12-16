@@ -83,7 +83,7 @@ export function AccountPanel(): JSX.Element {
           privacy: (chunks) => (
             <Link
               href="/legal/privacy"
-              className="text-ink decoration-action font-semibold underline underline-offset-2"
+              className="text-ink decoration-link font-semibold underline underline-offset-2"
             >
               {chunks}
             </Link>
@@ -91,7 +91,7 @@ export function AccountPanel(): JSX.Element {
           terms: (chunks) => (
             <Link
               href="/legal/terms"
-              className="text-ink decoration-action font-semibold underline underline-offset-2"
+              className="text-ink decoration-link font-semibold underline underline-offset-2"
             >
               {chunks}
             </Link>

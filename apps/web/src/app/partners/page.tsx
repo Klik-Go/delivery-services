@@ -21,7 +21,7 @@ export default async function PartnersPage(): Promise<JSX.Element> {
         brand={
           <Link href="/" className="flex items-center gap-2">
             <BrandLogo size={36} decorative />
-            <span className="font-display text-accent text-2xl tracking-wide">Klik Go</span>
+            <span className="font-display text-wordmark text-2xl tracking-wide">Klik Go</span>
           </Link>
         }
         title={t("title")}

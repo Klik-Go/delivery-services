@@ -62,7 +62,7 @@ export function JoinForm({
         {t("noCode")}{" "}
         <Link
           href="/address"
-          className="text-ink decoration-action font-semibold underline underline-offset-2"
+          className="text-ink decoration-link font-semibold underline underline-offset-2"
         >
           {t("waitlist")}
         </Link>

@@ -172,19 +172,19 @@ export function AddressSetup({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                className="border-ink-muted/40 focus:border-brand-800 text-ink min-h-tap w-full rounded-xl border-2 pr-3 pl-10"
+                className="border-ink-muted/40 focus:border-action text-ink min-h-tap w-full rounded-xl border-2 pr-3 pl-10"
                 autoComplete="off"
               />
             </span>
           </label>
           {suggestions.length > 0 ? (
-            <ul className="rounded-card border-brand-100 absolute z-[1100] mt-1 w-full overflow-hidden border-2 bg-white shadow-lg">
+            <ul className="rounded-card border-rule bg-sheet absolute z-[1100] mt-1 w-full overflow-hidden border-2 shadow-lg">
               {suggestions.map((s) => (
                 <li key={s.id}>
                   <button
                     type="button"
                     onClick={() => void choose(s)}
-                    className="min-h-tap hover:bg-brand-50 w-full px-3 py-2 text-left"
+                    className="min-h-tap hover:bg-action-wash w-full px-3 py-2 text-left"
                   >
                     <span className="text-ink block font-semibold">{s.primary}</span>
                     {s.secondary ? (
@@ -198,7 +198,7 @@ export function AddressSetup({
         </div>
       ) : null}
       {searchDown ? (
-        <p role="status" className="bg-accent-100 text-ink rounded-lg p-3 text-sm font-semibold">
+        <p role="status" className="bg-awaiting-wash text-ink rounded-lg p-3 text-sm font-semibold">
           {tFallback("addressSearchDown")}
         </p>
       ) : null}
@@ -256,7 +256,7 @@ export function AddressSetup({
           {t("guestNote")}{" "}
           <a
             href="/auth/sign-in?next=%2Faddress"
-            className="text-ink decoration-action font-semibold underline underline-offset-2"
+            className="text-ink decoration-link font-semibold underline underline-offset-2"
           >
             {t("signIn")}
           </a>
@@ -301,7 +301,7 @@ export function WaitlistForm({
       aria-labelledby="waitlist-heading"
       className="bg-sheet-alt rounded-card flex flex-col gap-3 p-4"
     >
-      <p role="status" className="bg-accent-100 text-ink rounded-xl p-3 font-semibold">
+      <p role="status" className="bg-awaiting-wash text-ink rounded-xl p-3 font-semibold">
         {message}
       </p>
       <h2 id="waitlist-heading" className="text-ink text-xl font-bold">

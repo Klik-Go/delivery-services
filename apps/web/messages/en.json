@@ -721,7 +721,8 @@
         "on_time": "On time",
         "at_risk": "At risk",
         "late": "Late"
-      }
+      },
+      "eyebrow": "Operations console"
     },
     "order": {
       "title": "Order {code}",
@@ -1470,5 +1471,14 @@
       },
       "boughtOutcome": "Bought"
     }
+  },
+  "Appearance": {
+    "title": "Appearance",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "note": "Saved on this device. Light is the default.",
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode"
   }
 }

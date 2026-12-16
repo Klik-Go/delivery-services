@@ -42,7 +42,7 @@ export function OrderDetail({ orderId }: { readonly orderId: string }): JSX.Elem
 
   return (
     <div className="flex flex-col gap-5" data-testid="ops-order">
-      <Link href="/admin" className="text-action self-start font-semibold underline">
+      <Link href="/admin" className="text-link self-start font-semibold underline">
         {t("back")}
       </Link>
       <div className="flex flex-wrap items-center gap-3">

@@ -81,14 +81,14 @@ export function PartnerApplicationForm(): JSX.Element {
         aria-live="polite"
         className="bg-sheet-alt rounded-card flex flex-col items-start gap-3 p-6"
       >
-        <CheckCircle2 aria-hidden className="text-action size-10" />
+        <CheckCircle2 aria-hidden className="text-link size-10" />
         <h2 className="text-ink text-2xl font-bold">{t("thanksTitle")}</h2>
         <p className="text-ink">{done.inArea ? t("thanksInArea") : t("thanksOutOfArea")}</p>
       </section>
     );
   }
 
-  const selectClass = "border-ink-muted/40 text-ink min-h-tap rounded-xl border-2 bg-white px-3";
+  const selectClass = "border-ink-muted/40 text-ink min-h-tap rounded-xl border-2 bg-sheet px-3";
   return (
     <form onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4" noValidate>
       <TextField

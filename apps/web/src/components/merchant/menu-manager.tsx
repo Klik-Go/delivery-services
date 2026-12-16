@@ -136,7 +136,7 @@ export function MenuManager({ merchantId }: { readonly merchantId: string }): JS
           onDragStart={() => setDragged(category.id)}
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => drop(event, category.id)}
-          className="rounded-card border-brand-100 flex flex-col gap-3 border-2 p-4"
+          className="rounded-card border-rule flex flex-col gap-3 border-2 p-4"
         >
           <header className="flex flex-wrap items-center gap-2">
             <GripVertical aria-hidden className="text-ink-muted size-5 cursor-grab" />

@@ -101,7 +101,7 @@ export function CheckoutView({
     return (
       <div className="flex flex-col items-start gap-3">
         <p className="text-ink-muted">{tCart("empty")}</p>
-        <Link href="/" className="text-action font-semibold">
+        <Link href="/" className="text-link font-semibold">
           {tCart("browse")}
         </Link>
       </div>
@@ -109,7 +109,7 @@ export function CheckoutView({
   }
   if (!dropoff) {
     return (
-      <Link href="/address" className="text-action font-semibold">
+      <Link href="/address" className="text-link font-semibold">
         {tCart("needAddress")}
       </Link>
     );
@@ -182,7 +182,7 @@ export function CheckoutView({
           </h2>
           <Link
             href="/address"
-            className="text-action min-h-tap inline-flex items-center font-semibold"
+            className="text-link min-h-tap inline-flex items-center font-semibold"
           >
             {t("changePin")}
           </Link>
@@ -241,7 +241,7 @@ export function CheckoutView({
             <label className="text-ink flex flex-col gap-1 text-sm font-semibold">
               {t("slot")}
               <select
-                className="border-ink-muted/40 text-ink min-h-tap rounded-xl border-2 bg-white px-3 text-base"
+                className="border-ink-muted/40 text-ink min-h-tap bg-sheet rounded-xl border-2 px-3 text-base"
                 value={chosenSlot ?? ""}
                 onChange={(event) => setSlot(event.target.value)}
               >
@@ -263,10 +263,10 @@ export function CheckoutView({
         {data?.inviteRequired ? (
           <div
             role="status"
-            className="bg-accent-100 text-ink mb-2 flex flex-col gap-2 rounded-lg p-3 text-sm font-semibold"
+            className="bg-awaiting-wash text-ink mb-2 flex flex-col gap-2 rounded-lg p-3 text-sm font-semibold"
           >
             {tPilot("inviteRequired")}
-            <Link href="/join?next=%2Fcheckout" className="text-action">
+            <Link href="/join?next=%2Fcheckout" className="text-link">
               {tPilot("enterCode")}
             </Link>
           </div>
@@ -274,7 +274,7 @@ export function CheckoutView({
         {data?.onlinePaymentsPaused ? (
           <p
             role="status"
-            className="bg-accent-100 text-ink mb-2 rounded-lg p-3 text-sm font-semibold"
+            className="bg-awaiting-wash text-ink mb-2 rounded-lg p-3 text-sm font-semibold"
           >
             {tFallback("onlinePaused")}
           </p>

@@ -166,7 +166,7 @@ export function RewardsView(): JSX.Element {
               {voucher.used ? null : (
                 <Link
                   href={`/checkout?promo=${voucher.code}`}
-                  className="text-action min-h-tap inline-flex items-center font-semibold"
+                  className="text-link min-h-tap inline-flex items-center font-semibold"
                 >
                   {t("use")}
                 </Link>

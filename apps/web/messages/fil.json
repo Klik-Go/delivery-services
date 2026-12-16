@@ -721,7 +721,8 @@
         "on_time": "Nasa oras",
         "at_risk": "Malapit nang mahuli",
         "late": "Huli na"
-      }
+      },
+      "eyebrow": "Console ng operasyon"
     },
     "order": {
       "title": "Order {code}",
@@ -1470,5 +1471,14 @@
       },
       "boughtOutcome": "Nabili"
     }
+  },
+  "Appearance": {
+    "title": "Itsura",
+    "theme": "Tema",
+    "light": "Maliwanag",
+    "dark": "Madilim",
+    "note": "Naka-save sa device na ito. Maliwanag ang default.",
+    "switchToDark": "Lumipat sa madilim na tema",
+    "switchToLight": "Lumipat sa maliwanag na tema"
   }
 }

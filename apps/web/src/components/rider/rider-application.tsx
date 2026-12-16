@@ -220,7 +220,7 @@ function DocumentRow({
         </p>
       ) : null}
       {canUpload ? (
-        <label className="text-action text-sm font-semibold">
+        <label className="text-link text-sm font-semibold">
           {item.state === "rejected" ? t("replace") : t("upload")}
           <input
             type="file"

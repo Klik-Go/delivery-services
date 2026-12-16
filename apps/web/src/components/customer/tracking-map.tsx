@@ -133,10 +133,10 @@ export function TrackingMap({ orderId }: { readonly orderId: string }): JSX.Elem
       </p>
       {rider ? (
         <div
-          className="bg-brand-50 flex items-center gap-3 rounded-xl p-3"
+          className="bg-action-wash flex items-center gap-3 rounded-xl p-3"
           data-testid="rider-card"
         >
-          <Bike className="text-action size-6 shrink-0" aria-hidden />
+          <Bike className="text-link size-6 shrink-0" aria-hidden />
           <div className="flex-1">
             <p
               className="text-ink font-semibold"

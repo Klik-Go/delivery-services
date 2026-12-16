@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { JSX, ReactNode } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { ThemeToggleButton } from "@/components/theme/theme-switch";
 
 export interface DeskNavEntry {
   readonly href: string;
@@ -26,7 +27,7 @@ export interface DeskNavGroup {
   readonly entries: readonly DeskNavEntry[];
 }
 
-/** Ink masthead + 16rem index rail (disclosure below lg) for coordinator/admin and merchant desk. */
+/** App bar + 16rem index rail (disclosure below lg) for coordinator/admin and merchant desk. */
 export function DeskShell({
   title,
   groups,
@@ -73,16 +74,19 @@ export function DeskShell({
         brand={
           <Link href="/" className="flex items-center gap-2">
             <BrandLogo size={36} decorative />
-            <span className="font-display text-accent text-2xl tracking-wide">Klik Go</span>
+            <span className="font-display text-wordmark text-2xl tracking-wide">Klik Go</span>
           </Link>
         }
         title={title}
         actions={
-          <SignOutButton
-            label={signOutLabel}
-            variant="ghost"
-            className="text-masthead-ink hover:text-masthead-ink hover:bg-white/10"
-          />
+          <div className="flex items-center gap-1">
+            <ThemeToggleButton />
+            <SignOutButton
+              label={signOutLabel}
+              variant="ghost"
+              className="text-masthead-ink hover:text-masthead-ink hover:bg-masthead-ink/10"
+            />
+          </div>
         }
       >
         <div className="mt-2 lg:hidden">

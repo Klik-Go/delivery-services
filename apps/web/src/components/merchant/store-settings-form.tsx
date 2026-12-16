@@ -21,7 +21,7 @@ export interface StoreSettingsData {
   readonly closures: readonly { id: string; closedOn: string; reason: string | null }[];
 }
 
-const timeClass = "border-ink-muted/40 text-ink min-h-tap rounded-xl border-2 bg-white px-2";
+const timeClass = "border-ink-muted/40 text-ink min-h-tap rounded-xl border-2 bg-sheet px-2";
 
 /** Owner-only store settings: weekly hours, prep time, cash on delivery, radius and closures. */
 export function StoreSettingsForm({
@@ -119,12 +119,12 @@ export function StoreSettingsForm({
   return (
     <div className="flex flex-col gap-6">
       {!canEdit ? (
-        <p className="bg-accent-100 text-ink rounded-xl p-3 text-sm">{t("ownerOnly")}</p>
+        <p className="bg-awaiting-wash text-ink rounded-xl p-3 text-sm">{t("ownerOnly")}</p>
       ) : null}
       <fieldset disabled={!canEdit} className="flex flex-col gap-3">
         <legend className="text-ink mb-2 text-xl font-bold">{t("hours")}</legend>
         {WEEKDAYS.map((day) => (
-          <div key={day} className="border-brand-100 flex flex-col gap-2 border-b pb-3">
+          <div key={day} className="border-rule flex flex-col gap-2 border-b pb-3">
             <div className="flex items-center justify-between">
               <span className="text-ink font-semibold">{t(`days.${day}`)}</span>
               {hours[day].length === 0 ? (
@@ -206,7 +206,7 @@ export function StoreSettingsForm({
           {status === "saving" ? t("saving") : t("save")}
         </Button>
         {status === "saved" ? (
-          <p aria-live="polite" className="text-action font-semibold">
+          <p aria-live="polite" className="text-link font-semibold">
             {t("saved")}
           </p>
         ) : null}

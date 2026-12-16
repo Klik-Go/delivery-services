@@ -24,7 +24,7 @@ export function Tabs({ items, className, onSelect, renderLink }: TabsProps): JSX
           const classNameItem = cn(
             "text-body inline-flex h-tap min-h-tap items-center border-b-2 px-3 font-medium whitespace-nowrap transition-colors duration-150",
             item.current
-              ? "border-action text-action"
+              ? "border-action text-link"
               : "text-ink-muted hover:text-ink border-transparent",
           );
           return (

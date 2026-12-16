@@ -7,7 +7,7 @@ const statusMarkVariants = cva(
   {
     variants: {
       tone: {
-        action: "border-action/30 bg-action-wash text-action",
+        action: "border-action/30 bg-action-wash text-link",
         awaiting: "border-awaiting/30 bg-awaiting-wash text-awaiting",
         certified: "border-certified/30 bg-certified-wash text-certified",
         seal: "border-seal/30 bg-seal-wash text-seal",

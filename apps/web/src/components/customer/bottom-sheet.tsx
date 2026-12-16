@@ -38,10 +38,10 @@ export function BottomSheet({
       onClick={(event) => {
         if (event.target === dialog.current) onClose();
       }}
-      className="rounded-t-card backdrop:bg-ink/50 sm:rounded-card m-0 mt-auto max-h-[90dvh] w-full max-w-none bg-white p-0 sm:m-auto sm:max-w-lg"
+      className="rounded-t-card backdrop:bg-ink/50 sm:rounded-card bg-sheet m-0 mt-auto max-h-[90dvh] w-full max-w-none p-0 sm:m-auto sm:max-w-lg"
     >
       <div className="flex max-h-[90dvh] flex-col">
-        <header className="border-brand-100 flex items-center justify-between gap-2 border-b px-4 py-3">
+        <header className="border-rule flex items-center justify-between gap-2 border-b px-4 py-3">
           <h2 className="text-ink text-lg font-bold">{title}</h2>
           <button
             type="button"
@@ -53,7 +53,7 @@ export function BottomSheet({
           </button>
         </header>
         <div className="flex-1 overflow-y-auto px-4 py-3">{children}</div>
-        {footer ? <footer className="border-brand-100 border-t px-4 py-3">{footer}</footer> : null}
+        {footer ? <footer className="border-rule border-t px-4 py-3">{footer}</footer> : null}
       </div>
     </dialog>
   );
