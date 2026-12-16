@@ -2332,6 +2332,52 @@
       "termsDetail": "Paano gumagana ang Klik Go",
       "privacy": "Abiso sa privacy",
       "privacyDetail": "Paano namin ginagamit ang iyong data"
+    },
+    "signIn": {
+      "language": "Wika",
+      "english": "English",
+      "filipino": "Filipino",
+      "tagline": "Hatid sa pinto mo, nasaan ka man.",
+      "mobilePlaceholder": "917 123 4567",
+      "agree": "Sa pagpapatuloy, sumasang-ayon ka sa <terms>Terms of Service</terms> at <privacy>Privacy Policy</privacy> ng Klik Go.",
+      "sentTo": "Ipinadala sa {phone}.",
+      "codeLabel": "6-digit na code",
+      "resendIn": "Mag-resend ng code sa {time}",
+      "or": "o"
+    },
+    "search": {
+      "back": "Bumalik sa Home",
+      "placeholder": "Maghanap ng pagkain, tindahan, o item",
+      "filtersActive": "Filters, {count} naka-on",
+      "needAddressLead": "Ipinapakita namin ang mga tindahang naghahatid sa pin mo.",
+      "setAddress": "I-set ang delivery address",
+      "offlineTitle": "Offline ka",
+      "offlineLead": "Gagana ulit ang search pag naka-online ka na.",
+      "removeRecent": "Alisin ang {term} sa mga hinanap",
+      "browse": "Hanapin sa",
+      "results": "Mga resulta",
+      "resultType": "Uri ng resulta",
+      "type": {
+        "all": "Lahat",
+        "dishes": "Pagkain",
+        "stores": "Tindahan"
+      },
+      "countLine": "{stores, plural, one {# tindahan} other {# tindahan}} · {dishes, plural, one {# pagkain} other {# pagkain}}",
+      "failed": "Hindi kami makapaghanap ngayon",
+      "failedLead": "Tingnan ang koneksyon mo, tapos subukan ulit.",
+      "retry": "Subukan ulit",
+      "loading": "Naghahanap",
+      "noResultsLead": "Walang tindahan malapit sa iyo na may nito ngayon. Tingnan ang spelling o subukan ang ibang salita.",
+      "noResultsLeadPabili": "Walang tindahan malapit sa iyo na may nito ngayon. Tingnan ang spelling, o ipabili mo sa rider sa kahit anong tindahan.",
+      "askRider": "Ipabili sa rider (Pabili)",
+      "clear": "I-clear ang search",
+      "noDishes": "Walang tugmang pagkain. Subukan ang Tindahan.",
+      "reset": "I-reset",
+      "showCount": "Ipakita ang {count, plural, one {# resulta} other {# resulta}}",
+      "freeDelivery": "Libreng delivery lang",
+      "closed": "Sarado ngayon",
+      "typeIn": "Mag-type ng pagkain o tindahan para maghanap sa {category}.",
+      "typeAnything": "Mag-type ng pagkain, tindahan o item, gaya ng “tapsilog” o “Skyflakes”."
     }
   }
 }

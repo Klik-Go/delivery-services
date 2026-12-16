@@ -2332,6 +2332,52 @@
       "termsDetail": "How Klik Go works",
       "privacy": "Privacy notice",
       "privacyDetail": "How we use your data"
+    },
+    "signIn": {
+      "language": "Language",
+      "english": "English",
+      "filipino": "Filipino",
+      "tagline": "Delivered to your door, wherever you are.",
+      "mobilePlaceholder": "917 123 4567",
+      "agree": "By continuing, you agree to Klik Go's <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
+      "sentTo": "Sent to {phone}.",
+      "codeLabel": "6-digit code",
+      "resendIn": "Resend code in {time}",
+      "or": "or"
+    },
+    "search": {
+      "back": "Back to Home",
+      "placeholder": "Search food, stores, or items",
+      "filtersActive": "Filters, {count} on",
+      "needAddressLead": "We show stores that deliver to your pin.",
+      "setAddress": "Set delivery address",
+      "offlineTitle": "You're offline",
+      "offlineLead": "Search works again once you're back online.",
+      "removeRecent": "Remove {term} from recent searches",
+      "browse": "Look in",
+      "results": "Results",
+      "resultType": "Result type",
+      "type": {
+        "all": "All",
+        "dishes": "Dishes",
+        "stores": "Stores"
+      },
+      "countLine": "{stores, plural, one {# store} other {# stores}} · {dishes, plural, one {# dish} other {# dishes}}",
+      "failed": "We couldn't search right now",
+      "failedLead": "Check your connection, then try again.",
+      "retry": "Try again",
+      "loading": "Searching",
+      "noResultsLead": "No store near you lists it right now. Check the spelling or try another word.",
+      "noResultsLeadPabili": "No store near you lists it right now. Check the spelling, or let a rider buy it for you from any store.",
+      "askRider": "Ask a rider to buy it (Pabili)",
+      "clear": "Clear search",
+      "noDishes": "No dishes match. Try the Stores tab.",
+      "reset": "Reset",
+      "showCount": "Show {count, plural, one {# result} other {# results}}",
+      "freeDelivery": "Free delivery only",
+      "closed": "Closed now",
+      "typeIn": "Type a dish or store to search in {category}.",
+      "typeAnything": "Type a dish, store or item, like “tapsilog” or “Skyflakes”."
     }
   }
 }

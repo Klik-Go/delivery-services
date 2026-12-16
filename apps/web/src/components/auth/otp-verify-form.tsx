@@ -10,6 +10,11 @@ import { OtpCodeInput } from "./otp-code-input";
 
 const RESEND_AFTER_SECONDS = 60;
 
+/** 42 → "0:42", the way a phone shows a countdown. */
+export function clock(seconds: number): string {
+  return `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 /** Step 2 of phone sign-in: enter the texted code (with a resend timer). */
 export function OtpVerifyForm({
   phone,
@@ -19,6 +24,7 @@ export function OtpVerifyForm({
   readonly next: string | null;
 }): JSX.Element {
   const t = useTranslations("Auth");
+  const tApp = useTranslations("CustomerApp.signIn");
   const router = useRouter();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +75,18 @@ export function OtpVerifyForm({
       }}
       className="flex flex-col gap-4"
     >
-      <OtpCodeInput value={code} onChange={setCode} disabled={busy} invalid={Boolean(error)} />
+      <div className="flex flex-col gap-1.5">
+        <span id="otp-label" className="text-record text-ink font-medium">
+          {tApp("codeLabel")}
+        </span>
+        <OtpCodeInput
+          value={code}
+          onChange={setCode}
+          disabled={busy}
+          invalid={Boolean(error)}
+          labelledBy="otp-label"
+        />
+      </div>
       <FormError message={error} />
       {notice ? (
         <p role="status" className="text-ink-muted text-sm">
@@ -85,7 +102,7 @@ export function OtpVerifyForm({
         disabled={secondsLeft > 0}
         onClick={() => void resend()}
       >
-        {secondsLeft > 0 ? t("resendIn", { seconds: secondsLeft }) : t("resend")}
+        {secondsLeft > 0 ? tApp("resendIn", { time: clock(secondsLeft) }) : t("resend")}
       </Button>
     </form>
   );
