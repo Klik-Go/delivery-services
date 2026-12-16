@@ -2411,6 +2411,11 @@
       "notDeliverableLead": "Pick another address that this store can reach.",
       "changeAddress": "Change address",
       "goToCheckout": "Go to checkout"
+    },
+    "checkout": {
+      "storeLine": "{store} · {count, plural, one {# item} other {# items}}",
+      "offline": "You're offline. Your choices are kept, and you can place the order once you're back online.",
+      "cancelNote": "You can cancel this order until {store} accepts it. After that, contact support for help."
     }
   }
 }

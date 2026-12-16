@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type JSX } from "react";
 import { formatDistance } from "@/lib/format-distance";
+import { useOnline } from "@/lib/use-online";
 import { fetchData } from "@/lib/post-json";
 import { BottomSheet } from "./bottom-sheet";
 import { Chip, Initials } from "./chips";
@@ -67,21 +68,6 @@ type ResultType = (typeof RESULT_TYPES)[number];
 /** Free delivery has no server filter; the cards carry it, so it filters here. */
 function applyClientFilters(groups: readonly SearchGroup[], filters: Filters): SearchGroup[] {
   return groups.filter((group) => !filters.freeDelivery || group.store.freeDelivery);
-}
-
-function useOnline(): boolean {
-  const [online, setOnline] = useState(true);
-  useEffect(() => {
-    const update = (): void => setOnline(navigator.onLine);
-    update();
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
-  return online;
 }
 
 /**

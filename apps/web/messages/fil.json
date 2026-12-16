@@ -2411,6 +2411,11 @@
       "notDeliverableLead": "Pumili ng ibang address na abot ng tindahang ito.",
       "changeAddress": "Palitan ang address",
       "goToCheckout": "Mag-checkout"
+    },
+    "checkout": {
+      "storeLine": "{store} · {count, plural, one {# item} other {# na item}}",
+      "offline": "Offline ka. Naka-save ang mga pinili mo, at puwede mong i-order ito kapag online ka na ulit.",
+      "cancelNote": "Puwede mong i-cancel ang order hangga't hindi pa ito tinatanggap ng {store}. Pagkatapos noon, kontakin ang support para sa tulong."
     }
   }
 }

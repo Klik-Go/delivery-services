@@ -4,26 +4,9 @@ import { Button, Skeleton } from "@klikgo/ui";
 import { ExternalLink, LifeBuoy, Phone, WifiOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore, type JSX } from "react";
+import { useState, type JSX } from "react";
 import { StatePanel } from "@/components/customer/states";
-
-function subscribe(onChange: () => void): () => void {
-  window.addEventListener("online", onChange);
-  window.addEventListener("offline", onChange);
-  return () => {
-    window.removeEventListener("online", onChange);
-    window.removeEventListener("offline", onChange);
-  };
-}
-
-/** The browser's online flag, so the web view can say why the page is not loading. */
-function useOnline(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => navigator.onLine,
-    () => true,
-  );
-}
+import { useOnline } from "@/lib/use-online";
 
 /**
  * The support page in an in-app web view: a bar with Done, the page's name and "Open in your
