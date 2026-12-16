@@ -28,6 +28,7 @@ function order(over: Partial<ConsoleOrderRow>): ConsoleOrderRow {
     paymentStatus: "pending",
     placedAt: NOW,
     scheduledFor: null,
+    address: "12 Jupiter St, Bel-Air, Makati",
     ...over,
   };
 }

@@ -41,6 +41,8 @@ export interface ConsoleOrderRow {
   readonly paymentStatus: PaymentStatus;
   readonly placedAt: Date | null;
   readonly scheduledFor: Date | null;
+  /** The delivery address snapshot (street, barangay, city) for the drawer. */
+  readonly address: string | null;
 }
 
 /** The headline cards and the stage strip above the Orders list. */

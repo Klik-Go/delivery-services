@@ -43,6 +43,7 @@ interface OrderRow {
   payment_status: PaymentStatus;
   placed_at: Date | null;
   scheduled_for: Date | null;
+  address: string | null;
 }
 
 /**
@@ -72,7 +73,10 @@ export class PrismaConsoleOrders implements IConsoleOrdersQuery {
       select o.id, o.code, o.status::text as status, o.zone_id, z.name as zone_name,
              cp.full_name as customer_name, m.name as merchant_name, rp.full_name as rider_name,
              o.total_centavos, o.payment_method::text as payment_method,
-             o.payment_status::text as payment_status, o.placed_at, o.scheduled_for
+             o.payment_status::text as payment_status, o.placed_at, o.scheduled_for,
+             nullif(concat_ws(', ', nullif(o.address_snapshot->>'street', ''),
+                    nullif(o.address_snapshot->>'barangay', ''),
+                    nullif(o.address_snapshot->>'city', '')), '') as address
         ${this.from}
        where ${this.where(filter)} and ${tabFilter(filter.tab, filter.now)}
        order by coalesce(o.placed_at, o.created_at) desc, o.code desc
@@ -91,6 +95,7 @@ export class PrismaConsoleOrders implements IConsoleOrdersQuery {
       paymentStatus: row.payment_status,
       placedAt: row.placed_at,
       scheduledFor: row.scheduled_for,
+      address: row.address,
     }));
   }
 

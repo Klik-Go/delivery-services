@@ -142,7 +142,7 @@ test.describe("Feature: coordinator and admin console", () => {
       zoneId: await makatiId(),
     });
     const consoleTab = await consolePage(browser, baseURL ?? "", testInfo, coordinator);
-    await consoleTab.goto("/admin/orders");
+    await consoleTab.goto("/admin/orders/live");
     await expect(consoleTab.getByRole("heading", { level: 1, name: "Live orders" })).toBeVisible();
     const card = consoleTab.locator(`[data-code="${order.code}"]`);
     await expect(card).toBeVisible({ timeout: 15_000 });
