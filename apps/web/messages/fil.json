@@ -2342,7 +2342,6 @@
       "agree": "Sa pagpapatuloy, sumasang-ayon ka sa <terms>Terms of Service</terms> at <privacy>Privacy Policy</privacy> ng Klik Go.",
       "sentTo": "Ipinadala sa {phone}.",
       "codeLabel": "6-digit na code",
-      "resendIn": "Mag-resend ng code sa {time}",
       "or": "o"
     },
     "search": {

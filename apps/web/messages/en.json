@@ -2342,7 +2342,6 @@
       "agree": "By continuing, you agree to Klik Go's <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
       "sentTo": "Sent to {phone}.",
       "codeLabel": "6-digit code",
-      "resendIn": "Resend code in {time}",
       "or": "or"
     },
     "search": {

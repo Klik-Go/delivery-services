@@ -6,6 +6,7 @@ import { agreeIfAsked, authStackConfigured } from "./support/auth";
 // Phase 14.3 customer app: the inbox, transactions, Get help web view and Account, each in
 // light and dark, with no serious accessibility violations.
 const SHOTS = process.env.E2E_SCREENSHOT_DIR;
+const AYALA = { lat: 14.5547, lng: 121.0244 };
 const PLACEHOLDER = process.env.PLACEHOLDER_OTP_CODE;
 
 async function seriousViolations(page: Page): Promise<unknown[]> {
@@ -32,6 +33,21 @@ async function inBothThemes(
     expect(await seriousViolations(page)).toEqual([]);
     await shot(page, `phase-14-${name}-${theme}-${project}`);
   }
+}
+
+/** Sets the delivery pin the way the address screen does; search needs one. */
+async function deliverTo(page: Page, pin: { lat: number; lng: number }): Promise<void> {
+  await page.goto("/");
+  let lastStatus = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const response = await page.request.put("/api/location", {
+      data: { location: pin, label: "E2E pin" },
+    });
+    lastStatus = response.status();
+    if (response.ok()) return;
+    await page.waitForTimeout(250 * (attempt + 1));
+  }
+  expect(lastStatus, "PUT /api/location").toBe(200);
 }
 
 async function signIn(page: Page, next: string): Promise<void> {
@@ -85,6 +101,7 @@ test.describe("guest screens", () => {
   test("search with no match offers to clear, and remembers the search", async ({
     page,
   }, testInfo) => {
+    await deliverTo(page, AYALA);
     await page.goto("/search");
     const box = page.getByRole("searchbox", { name: "Search dishes or stores" });
     await box.fill("zzqxnotadish");

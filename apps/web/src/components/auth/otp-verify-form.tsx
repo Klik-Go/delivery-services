@@ -10,11 +10,6 @@ import { OtpCodeInput } from "./otp-code-input";
 
 const RESEND_AFTER_SECONDS = 60;
 
-/** 42 → "0:42", the way a phone shows a countdown. */
-export function clock(seconds: number): string {
-  return `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
 /** Step 2 of phone sign-in: enter the texted code (with a resend timer). */
 export function OtpVerifyForm({
   phone,
@@ -102,7 +97,7 @@ export function OtpVerifyForm({
         disabled={secondsLeft > 0}
         onClick={() => void resend()}
       >
-        {secondsLeft > 0 ? tApp("resendIn", { time: clock(secondsLeft) }) : t("resend")}
+        {secondsLeft > 0 ? t("resendIn", { seconds: secondsLeft }) : t("resend")}
       </Button>
     </form>
   );
