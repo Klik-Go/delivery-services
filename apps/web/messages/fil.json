@@ -2076,5 +2076,93 @@
     "mapLabel": "Mapa: igalaw para ilagay ang pin sa tindahan",
     "added": "Naghihintay ng pagsusuri ang {name}.",
     "addedOutside": "Naghihintay ng pagsusuri ang {name}. Nasa labas pa ito ng lahat ng delivery area."
+  },
+  "ConsolePayouts": {
+    "title": "Mga payout",
+    "lead": "Perang dapat ibayad sa mga merchant at rider. Suriin ang bawat batch, i-hold ang anumang kahina-hinala, saka ilabas.",
+    "create": "Gumawa ng payout",
+    "weekly": "Lingguhang tanaw",
+    "kpis": "Mga bilang ng payout",
+    "kpi": {
+      "due": "Babayaran ngayong linggo",
+      "payees": "{count, plural, =0 {Walang babayaran} one {# babayaran} other {# babayaran}}",
+      "released": "Nailabas ngayon",
+      "payouts": "{count, plural, =0 {Wala pang payout} one {# payout} other {# payout}}",
+      "onHold": "Naka-hold",
+      "onHoldNote": "Bigong pagsusuri, babayaran sa susunod na linggo",
+      "next": "Susunod na batch",
+      "nextNote": "Para sa {start} hanggang {end}"
+    },
+    "tabsLabel": "Mga listahan ng payout",
+    "tabs": {
+      "all": "Lahat",
+      "scheduled": "Nakatakda",
+      "processing": "Pinoproseso",
+      "paid": "Bayad na",
+      "on_hold": "Naka-hold"
+    },
+    "status": {
+      "scheduled": "Nakatakda",
+      "processing": "Pinoproseso",
+      "paid": "Bayad na",
+      "on_hold": "Naka-hold"
+    },
+    "search": "Maghanap ng payout",
+    "searchPlaceholder": "Hanapin ayon sa babayaran o reference",
+    "payeeType": "Uri ng babayaran",
+    "anyPayee": "Mga merchant at rider",
+    "anyMethod": "Anumang paraan",
+    "parties": {
+      "merchant": "Merchant",
+      "rider": "Rider"
+    },
+    "methods": {
+      "gcash": "GCash",
+      "maya": "Maya",
+      "bank": "Bank transfer"
+    },
+    "noAccount": "Walang payout account",
+    "columns": {
+      "payout": "Payout",
+      "payee": "Babayaran",
+      "period": "Panahon",
+      "amount": "Halaga",
+      "method": "Paraan",
+      "status": "Status"
+    },
+    "period": "{start} hanggang {end}",
+    "noun": "payout",
+    "emptyFiltered": "Walang payout na tugma sa mga filter.",
+    "empty": {
+      "all": "Wala pang payout. I-settle ang tapos na linggo para gumawa nito.",
+      "scheduled": "Walang nakatakda.",
+      "processing": "Walang pinoproseso.",
+      "paid": "Wala pang nabayaran.",
+      "on_hold": "Walang naka-hold."
+    },
+    "details": "Detalye ng payout",
+    "type": "Uri",
+    "earnings": "Kita",
+    "cashNetted": "Cash na nakolekta, ibinawas",
+    "accountName": "Pangalan sa account",
+    "accountNumber": "Numero ng account",
+    "reference": "Reference ng transfer",
+    "paidAt": "Nabayaran",
+    "holdReason": "Naka-hold: {reason}",
+    "openWeek": "Buksan ang ulat ng linggong ito",
+    "markPaid": "Markahang bayad",
+    "payTitle": "Markahang bayad ang {code}",
+    "payHint": "Ipadala muna ang {amount} kay {name}, saka ilagay ang reference ng transfer. Hindi na mababago ang bayad na payout.",
+    "paidToast": "Namarkahang bayad ang {code}.",
+    "hold": "I-hold",
+    "holdTitle": "I-hold ang {code}?",
+    "holdBody": "Hindi muna mababayaran ang babayaran para sa panahong ito. Babalik ang pera sa kanilang balanse at babayaran sa susunod na batch. Hindi nagbubura ng payout ang KlikGo.",
+    "holdReasonLabel": "Dahilan (makikita ito ng babayaran)",
+    "heldToast": "Naka-hold na ang {code}.",
+    "settleTitle": "Gumawa ng mga payout",
+    "settleHint": "Ang pag-settle ng tapos na linggo ay gagawa ng isang payout bawat merchant at rider mula sa ledger. Isang beses lang nase-settle ang bawat linggo.",
+    "settle": "I-settle ang linggo",
+    "weekStart": "Simula ng linggo (Lunes)",
+    "settledToast": "Nagawa ang mga payout para sa {start} hanggang {end}."
   }
 }

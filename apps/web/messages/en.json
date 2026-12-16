@@ -2076,5 +2076,93 @@
     "mapLabel": "Map: move it to place the pin on the store",
     "added": "{name} is waiting for review.",
     "addedOutside": "{name} is waiting for review. It is outside every delivery area for now."
+  },
+  "ConsolePayouts": {
+    "title": "Payouts",
+    "lead": "Money owed to merchants and riders. Review each batch, hold anything that looks off, then release.",
+    "create": "Create payout",
+    "weekly": "Weekly view",
+    "kpis": "Payout figures",
+    "kpi": {
+      "due": "Due this week",
+      "payees": "{count, plural, =0 {No payees} one {# payee} other {# payees}}",
+      "released": "Released today",
+      "payouts": "{count, plural, =0 {No payouts yet} one {# payout} other {# payouts}}",
+      "onHold": "On hold",
+      "onHoldNote": "Failed checks, paid next week",
+      "next": "Next batch",
+      "nextNote": "Pays {start} to {end}"
+    },
+    "tabsLabel": "Payout lists",
+    "tabs": {
+      "all": "All",
+      "scheduled": "Scheduled",
+      "processing": "Processing",
+      "paid": "Paid",
+      "on_hold": "On hold"
+    },
+    "status": {
+      "scheduled": "Scheduled",
+      "processing": "Processing",
+      "paid": "Paid",
+      "on_hold": "On hold"
+    },
+    "search": "Search payouts",
+    "searchPlaceholder": "Search by payee or reference",
+    "payeeType": "Payee type",
+    "anyPayee": "Merchants and riders",
+    "anyMethod": "Any method",
+    "parties": {
+      "merchant": "Merchant",
+      "rider": "Rider"
+    },
+    "methods": {
+      "gcash": "GCash",
+      "maya": "Maya",
+      "bank": "Bank transfer"
+    },
+    "noAccount": "No payout account",
+    "columns": {
+      "payout": "Payout",
+      "payee": "Payee",
+      "period": "Period",
+      "amount": "Amount",
+      "method": "Method",
+      "status": "Status"
+    },
+    "period": "{start} to {end}",
+    "noun": "payouts",
+    "emptyFiltered": "No payouts match these filters.",
+    "empty": {
+      "all": "No payouts yet. Settle a finished week to create them.",
+      "scheduled": "Nothing scheduled.",
+      "processing": "Nothing processing.",
+      "paid": "Nothing paid yet.",
+      "on_hold": "Nothing on hold."
+    },
+    "details": "Payout details",
+    "type": "Type",
+    "earnings": "Earnings",
+    "cashNetted": "Cash collected, netted",
+    "accountName": "Account name",
+    "accountNumber": "Account number",
+    "reference": "Transfer reference",
+    "paidAt": "Paid",
+    "holdReason": "On hold: {reason}",
+    "openWeek": "Open this week's report",
+    "markPaid": "Mark paid",
+    "payTitle": "Mark {code} paid",
+    "payHint": "Send {amount} to {name} first, then enter the transfer reference. A paid payout can't be changed.",
+    "paidToast": "{code} marked paid.",
+    "hold": "Put on hold",
+    "holdTitle": "Put {code} on hold?",
+    "holdBody": "The payee isn't paid for this period now. The money goes back to their balance and is paid in the next batch. KlikGo never deletes a payout.",
+    "holdReasonLabel": "Reason (the payee sees this)",
+    "heldToast": "{code} is on hold.",
+    "settleTitle": "Create payouts",
+    "settleHint": "Settling a finished week creates one payout per merchant and rider from the ledger. Each week settles once.",
+    "settle": "Settle week",
+    "weekStart": "Week starting (Monday)",
+    "settledToast": "Payouts created for {start} to {end}."
   }
 }
