@@ -31,12 +31,34 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | R5 | Visual redesign — polish | ✅ Done (merged) | [#39](https://github.com/Klik-Go/delivery-services/pull/39) | Filipino short labels, rider tabs, legal/consent, role-token sweep; see `docs/REDESIGN.md` |
 | 14.1 | Redesign — design system, dark mode, MagicRings | 🟡 In progress (PR open) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
 | 14.2 | Redesign — admin console (every canvas screen, CRUD) | ⬜ Not started | | After 14.1 review |
-| 14.3 | Redesign — customer app (18 screens, every state) | ⬜ Not started | | After 14.2 review |
+| 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, branch `phase-14-customer-app`) | | Built in parallel with 14.2 at the owner's request (2026-12-16); based on `main` after #47. Chat screens wait for 14.4 |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | ⬜ Not started | | After 14.3 review |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.3 — Redesign: customer app (branch `phase-14-customer-app`, parallel session)
+Started 2026-12-16 in a second session at the owner's request, in parallel with 14.2 (admin console, other session). Based on `main` after #47 (14.1). Both sessions mark their own items here; keep the other session's entries when merging.
+Source: the owner-approved customer canvas (18 screens, light default + dark, with their states).
+- [ ] Sign in (phone, code, wrong code; English/Filipino)
+- [ ] Home (live order, new user, offline)
+- [ ] Search (results, recent, no results; dishes/stores, sort, price)
+- [ ] Store menu (open, cart empty, closed)
+- [ ] Cart (filled, empty, price changed)
+- [ ] Checkout (slots, PayMongo methods, ₱10/₱20/₱50 tips, landmark, free cancel until the store accepts)
+- [ ] Payment (waiting, paid, failed)
+- [ ] Tracking (six-step progress: preparing, on the way, delivered)
+- [ ] Orders (with orders, none yet; All/Delivered/Cancelled)
+- [ ] Transactions (history, nothing yet, couldn't load; chart ↔ table; filters)
+- [ ] Notifications (new, all caught up, push off)
+- [ ] Support: in-app web view of the KlikGo support page (loading, page open, offline; URL from env, placeholder until set)
+- [ ] Account (rewards, referrals, appearance Light first)
+- [ ] Add address (in our area, outside our area)
+- [ ] Pabili (with a list, empty list)
+- [ ] Loading, error and offline states on every screen
+- [ ] Evidence: Cucumber, Vitest, Playwright (Pixel 7 + desktop, axe light + dark), screenshots
+- Chats inbox, chat with the store, chat with the rider and masked calls: Phase 14.4 (not in this PR).
+
 ### Phase 14.1 — Redesign: design system, dark mode, MagicRings (branch `phase-14-design-system`)
 Source: the owner-approved admin and customer canvases (2026-12). Plan: docs/REDESIGN.md "Phase 14". Conflicts with the old brand rules and the choices made: OPEN_QUESTIONS Q39.
 - [x] Tokens: purple MagicRings layer (`magic-inner` `#A855F7` → `magic-outer` `#6366F1`, `aura`, `aura-strong`, `aura-wash`, `aura-ring`), chart pair `chart-purple` + `chart-sky`, `link`, `wordmark`, canvas palette for light, full `.dark` restatement; `tokens.ts` mirrors (`DARK_COLORS`, `themeColors()`, `MAGIC_RINGS`).
