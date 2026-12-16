@@ -1,5 +1,6 @@
 import { ConsoleOrdersQuerySchema } from "@klikgo/types";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { parseQuery } from "./parse-query";
 
 describe("parseQuery", () => {
@@ -34,5 +35,15 @@ describe("parseQuery", () => {
     );
 
     expect(result.ok ? null : result.error.issues[0]?.path).toBe("tab");
+  });
+
+  it("reads keys named like object built-ins as plain text, never as the prototype", () => {
+    const schema = z.object({ toString: z.string(), constructor: z.string() }).strict();
+    const result = parseQuery(
+      new URL("https://klikgo.test/x?toString=a&constructor=b&constructor=c"),
+      schema,
+    );
+
+    expect(result.ok && result.value).toEqual({ toString: "a", constructor: "b" });
   });
 });
