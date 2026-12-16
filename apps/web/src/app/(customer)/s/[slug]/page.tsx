@@ -58,7 +58,11 @@ export default async function StorePage({ params }: Params): Promise<JSX.Element
               label: tApp("ratings", { count: card.ratingCount }),
             }
           : { key: "rating", value: t("new"), label: tApp("noRatings") },
-        { key: "eta", value: t("eta", { min: card.eta.min, max: card.eta.max }), label: tApp("arrives") },
+        {
+          key: "eta",
+          value: t("eta", { min: card.eta.min, max: card.eta.max }),
+          label: tApp("arrives"),
+        },
         { key: "fee", value: formatPeso(card.deliveryFeeCentavos), label: tApp("delivery") },
         { key: "away", value: formatDistance(card.distanceMeters), label: tApp("away") },
       ]

@@ -66,6 +66,53 @@ test.describe("Get help", () => {
   });
 });
 
+test.describe("guest screens", () => {
+  test("sign in offers English or Filipino and keeps the choice", async ({ page }, testInfo) => {
+    await page.goto("/auth/sign-in");
+    const language = page.getByRole("radiogroup", { name: /Language|Wika/ });
+    await expect(language).toBeVisible();
+    await page.getByTestId("language-fil").click();
+    await expect(page.getByTestId("language-fil")).toHaveAttribute("aria-checked", "true");
+    await page.reload();
+    await expect(page.getByTestId("language-fil")).toHaveAttribute("aria-checked", "true");
+    await page.getByTestId("language-en").click();
+    await expect(page.getByTestId("language-en")).toHaveAttribute("aria-checked", "true");
+    await inBothThemes(page, "sign-in", testInfo.project.name, async () => {
+      await expect(page.getByLabel("Mobile number")).toBeVisible();
+    });
+  });
+
+  test("search with no match offers to clear, and remembers the search", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/search");
+    const box = page.getByRole("searchbox", { name: "Search dishes or stores" });
+    await box.fill("zzqxnotadish");
+    await expect(page.getByTestId("search-empty")).toBeVisible({ timeout: 15_000 });
+    await inBothThemes(page, "search-empty", testInfo.project.name, async () => {
+      await page.getByRole("searchbox", { name: "Search dishes or stores" }).fill("zzqxnotadish");
+      await expect(page.getByTestId("search-empty")).toBeVisible({ timeout: 15_000 });
+    });
+  });
+
+  test("a store page shows its stats and the empty cart says what to do", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/s/kapet-tinapay");
+    await expect(page.getByRole("heading", { level: 1, name: "Kape't Tinapay" })).toBeVisible();
+    await inBothThemes(page, "store", testInfo.project.name, async () => {
+      await expect(page.getByTestId("store-stats")).toBeVisible();
+    });
+
+    await page.goto("/cart");
+    await expect(page.getByRole("heading", { level: 1, name: "Your cart" })).toBeVisible();
+    await expect(page.getByTestId("cart-empty")).toBeVisible();
+    await inBothThemes(page, "cart-empty", testInfo.project.name, async () => {
+      await expect(page.getByRole("link", { name: "Browse stores" })).toBeVisible();
+    });
+  });
+});
+
 test.describe("signed-in customer screens", () => {
   test.skip(
     !authStackConfigured() || !PLACEHOLDER,
@@ -103,6 +150,25 @@ test.describe("signed-in customer screens", () => {
     );
     await inBothThemes(page, "account-redesign", testInfo.project.name, async () => {
       await expect(page.getByRole("radiogroup", { name: "Theme" })).toBeVisible();
+    });
+  });
+
+  test("a new customer sees an empty orders list and can label a new address", async ({
+    page,
+  }, testInfo) => {
+    await signIn(page, "/orders");
+    await expect(page.getByTestId("orders-empty")).toBeVisible();
+    await inBothThemes(page, "orders-empty", testInfo.project.name, async () => {
+      await expect(page.getByRole("link", { name: "Find something to eat" })).toBeVisible();
+    });
+
+    await page.goto("/address");
+    await expect(page.getByRole("heading", { level: 1, name: "Delivery address" })).toBeVisible();
+    await page.getByTestId("address-label-work").click();
+    await expect(page.getByTestId("address-label-work")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("switch", { name: "Use as my default address" })).toBeChecked();
+    await inBothThemes(page, "address", testInfo.project.name, async () => {
+      await expect(page.getByRole("button", { name: "Deliver here" })).toBeVisible();
     });
   });
 });
