@@ -2465,6 +2465,13 @@
       },
       "makeDefault": "Gawing default kong address",
       "pickAnother": "Pumili ng ibang lugar"
+    },
+    "pabili": {
+      "heroTitle": "Magpabili sa rider",
+      "needAddressLead": "Ilagay kung saan ihahatid para makuha ng malapit na rider ang listahan mo.",
+      "setAddress": "Ilagay ang address",
+      "substitutes": "Kung walang stock, lalaktawan ito ng rider mo, at babayaran mo lang ang nasa resibo.",
+      "quickLimits": "Mabilisang limit ng gastos"
     }
   }
 }

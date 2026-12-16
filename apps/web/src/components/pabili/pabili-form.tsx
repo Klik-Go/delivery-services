@@ -8,9 +8,9 @@ import {
   type PabiliFormInput,
   type PabiliQuoteRequest,
 } from "@klikgo/types";
-import { Button } from "@klikgo/ui";
+import { Button, cn } from "@klikgo/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { MapPin, Plus, ShoppingBasket, Store, Trash2, Wallet } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,6 +23,8 @@ import { TextField } from "@/components/auth/text-field";
 import type { Pin } from "@/components/map/pin-map";
 import { requestJson } from "@/lib/post-json";
 import { trackFunnel } from "@/lib/telemetry";
+import { Chip } from "@/components/customer/chips";
+import { StatePanel } from "@/components/customer/states";
 
 // Leaflet only runs in the browser.
 const PinMap = dynamic(() => import("@/components/map/pin-map").then((m) => m.PinMap), {
@@ -64,6 +66,7 @@ export function PabiliForm({
   const t = useTranslations("Pabili.form");
   const tCheckout = useTranslations("Customer.checkout");
   const tPilot = useTranslations("Pilot.checkout");
+  const tApp = useTranslations("CustomerApp.pabili");
   const router = useRouter();
   const [pickup, setPickup] = useState<Pin | null>(dropoff);
   const [placing, setPlacing] = useState(false);
@@ -114,13 +117,20 @@ export function PabiliForm({
     },
   });
 
-  if (!dropoff) {
+  if (!dropoff)
     return (
-      <Link href="/address" className="text-link font-semibold">
-        {t("needAddress")}
-      </Link>
+      <StatePanel
+        icon={<MapPin />}
+        title={t("needAddress")}
+        lead={tApp("needAddressLead")}
+        testId="pabili-no-address"
+        action={
+          <Button asChild>
+            <Link href="/address">{tApp("setAddress")}</Link>
+          </Button>
+        }
+      />
     );
-  }
 
   const place = async (input: PabiliFormInput): Promise<void> => {
     if (!pickup) return;
@@ -163,15 +173,20 @@ export function PabiliForm({
   const data = quote.data;
   const errors = form.formState.errors;
   const full = lines.fields.length >= options.maxItems;
+  // Quick spending limits that fit under the item cap (canvas: Spending limit chips).
+  const limits = [500, 1000, 2000].filter((pesos) => pesos * 100 <= options.maxItemCentavos);
+  const card = "bg-sheet border-rule rounded-panel shadow-panel flex flex-col gap-3 border p-4";
+  const heading = "text-ink text-body flex items-center gap-2 font-semibold";
 
   return (
     <form
-      className="flex flex-col gap-6 pb-28"
+      className="flex flex-col gap-4 pb-28"
       noValidate
       onSubmit={(event) => void form.handleSubmit(place)(event)}
     >
-      <section aria-labelledby="pabili-where" className="flex flex-col gap-3">
-        <h2 id="pabili-where" className="text-ink text-lg font-bold">
+      <section aria-labelledby="pabili-where" className={card}>
+        <h2 id="pabili-where" className={heading}>
+          <Store aria-hidden className="text-action size-5" />
           {t("where")}
         </h2>
         <TextField
@@ -188,16 +203,19 @@ export function PabiliForm({
           error={errors.storeNotes?.message}
           {...form.register("storeNotes")}
         />
-        <p className="text-ink-muted text-sm">{t("pinHint")}</p>
-        <PinMap value={pickup ?? dropoff} onChange={setPickup} label={t("mapLabel")} />
+        <p className="text-ink-muted text-record">{t("pinHint")}</p>
+        <div className="rounded-control border-rule overflow-hidden border">
+          <PinMap value={pickup ?? dropoff} onChange={setPickup} label={t("mapLabel")} />
+        </div>
       </section>
 
-      <section aria-labelledby="pabili-list" className="flex flex-col gap-3">
+      <section aria-labelledby="pabili-list" className={card}>
         <div className="flex items-center justify-between gap-2">
-          <h2 id="pabili-list" className="text-ink text-lg font-bold">
+          <h2 id="pabili-list" className={heading}>
+            <ShoppingBasket aria-hidden className="text-action size-5" />
             {t("list")}
           </h2>
-          <span className="text-ink-muted text-sm">
+          <span className="text-ink-muted text-record">
             {t("count", { count: lines.fields.length, max: options.maxItems })}
           </span>
         </div>
@@ -205,7 +223,7 @@ export function PabiliForm({
           {lines.fields.map((field, index) => (
             <li
               key={field.id}
-              className="bg-sheet-alt flex flex-col gap-2 rounded-xl p-3"
+              className="bg-sheet-alt border-rule rounded-control flex flex-col gap-2 border p-3"
               data-testid="pabili-item"
             >
               <div className="grid grid-cols-[1fr_5rem] gap-2">
@@ -237,8 +255,9 @@ export function PabiliForm({
               {lines.fields.length > 1 ? (
                 <Button
                   type="button"
-                  variant="secondary"
-                  className="self-start"
+                  variant="destructive"
+                  size="sm"
+                  className="min-h-tap self-start"
                   onClick={() => lines.remove(index)}
                   aria-label={t("remove", { n: index + 1 })}
                 >
@@ -254,18 +273,36 @@ export function PabiliForm({
         <Button
           type="button"
           variant="secondary"
-          className="self-start"
+          className="w-full"
           disabled={full}
           onClick={() => lines.append({ description: "", quantity: 1, note: "" })}
         >
           <Plus aria-hidden className="size-4" /> {t("add")}
         </Button>
+        <p className="text-label text-ink-muted">{tApp("substitutes")}</p>
       </section>
 
-      <section aria-labelledby="pabili-budget" className="flex flex-col gap-2">
-        <h2 id="pabili-budget" className="text-ink text-lg font-bold">
+      <section aria-labelledby="pabili-budget" className={card}>
+        <h2 id="pabili-budget" className={heading}>
+          <Wallet aria-hidden className="text-action size-5" />
           {t("budgetTitle")}
         </h2>
+        {limits.length > 0 ? (
+          <div role="radiogroup" aria-label={tApp("quickLimits")} className="flex flex-wrap gap-2">
+            {limits.map((pesos) => (
+              <Chip
+                key={pesos}
+                selected={watched.budgetPesos === pesos}
+                onClick={() =>
+                  form.setValue("budgetPesos", pesos, { shouldDirty: true, shouldValidate: true })
+                }
+                testId={`pabili-limit-${String(pesos)}`}
+              >
+                {formatPeso(pesos * 100)}
+              </Chip>
+            ))}
+          </div>
+        ) : null}
         <TextField
           id="pabili-budget-input"
           label={t("budget")}
@@ -276,19 +313,20 @@ export function PabiliForm({
           error={errors.budgetPesos?.message}
           {...form.register("budgetPesos", { valueAsNumber: true })}
         />
-        <p className="text-ink-muted text-sm">
+        <p className="text-ink-muted text-record">
           {t("budgetHint", { max: formatPeso(options.maxItemCentavos) })}
         </p>
       </section>
 
-      <section aria-labelledby="pabili-deliver" className="flex flex-col gap-3">
+      <section aria-labelledby="pabili-deliver" className={card}>
         <div className="flex items-center justify-between">
-          <h2 id="pabili-deliver" className="text-ink text-lg font-bold">
+          <h2 id="pabili-deliver" className={heading}>
+            <MapPin aria-hidden className="text-action size-5" />
             {tCheckout("deliverTo")}
           </h2>
           <Link
             href="/address"
-            className="text-link min-h-tap inline-flex items-center font-semibold"
+            className="text-link min-h-tap text-record inline-flex items-center font-semibold"
           >
             {tCheckout("changePin")}
           </Link>
@@ -325,15 +363,15 @@ export function PabiliForm({
 
       <section
         aria-labelledby="pabili-summary"
-        className="bg-sheet-alt flex flex-col gap-2 rounded-xl p-4"
+        className={cn(card, "gap-2")}
         data-testid="pabili-summary"
       >
-        <h2 id="pabili-summary" className="text-ink text-lg font-bold">
+        <h2 id="pabili-summary" className="text-label text-ink-muted">
           {t("summary")}
         </h2>
         {quote.isError ? <FormError message={quote.error.message} /> : null}
         {data ? (
-          <dl className="flex flex-col gap-1">
+          <dl className="text-body flex flex-col gap-2">
             <div className="flex justify-between">
               <dt className="text-ink">{t("deliveryFee")}</dt>
               <dd className="text-ink">{formatPeso(data.deliveryFeeCentavos)}</dd>
@@ -347,18 +385,18 @@ export function PabiliForm({
               <dd className="text-ink">{t("upTo", { amount: formatPeso(data.budgetCentavos) })}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-ink font-bold">{t("maxToPay")}</dt>
-              <dd className="text-ink font-bold" data-testid="pabili-max">
+              <dt className="text-ink font-semibold">{t("maxToPay")}</dt>
+              <dd className="text-ink text-title font-mono font-semibold" data-testid="pabili-max">
                 {formatPeso(data.maxToPayCentavos)}
               </dd>
             </div>
           </dl>
         ) : (
-          <p className="text-ink-muted text-sm">{t("fillIn")}</p>
+          <p className="text-ink-muted text-record">{t("fillIn")}</p>
         )}
-        <p className="text-ink text-sm">{t("cashOnly")}</p>
+        <p className="bg-sheet-alt text-ink text-record rounded-control p-2">{t("cashOnly")}</p>
         {data?.inviteRequired ? (
-          <p className="text-ink text-sm">
+          <p className="text-ink text-record">
             {tPilot("inviteRequired")}{" "}
             <Link href="/join?next=/pabili" className="text-link font-semibold">
               {tPilot("enterCode")}
@@ -368,12 +406,12 @@ export function PabiliForm({
       </section>
 
       {error ? <FormError message={error} /> : null}
-      <div className="bg-sheet fixed inset-x-0 bottom-0 border-t p-4">
+      <div className="bg-sheet border-rule fixed inset-x-0 bottom-0 z-[1000] border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-screen-sm">
           <Button
             type="submit"
-            size="lg"
-            className="w-full"
+            size="tap"
+            className="shadow-overlay w-full"
             disabled={placing || !data || data.inviteRequired}
           >
             {placing

@@ -2465,6 +2465,13 @@
       },
       "makeDefault": "Use as my default address",
       "pickAnother": "Pick another spot"
+    },
+    "pabili": {
+      "heroTitle": "Send a rider to buy it for you",
+      "needAddressLead": "Set where we deliver so a rider near you can take your list.",
+      "setAddress": "Set delivery address",
+      "substitutes": "If something isn't available, your rider skips it, and you only pay for what's on the receipt.",
+      "quickLimits": "Quick spending limits"
     }
   }
 }
