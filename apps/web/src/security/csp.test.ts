@@ -30,6 +30,19 @@ describe("Content-Security-Policy", () => {
     expect(csp.has("upgrade-insecure-requests")).toBe(true);
   });
 
+  it("frames nothing, except the configured support page for the Get help web view", () => {
+    const none = directives(buildContentSecurityPolicy({ nonce: "n", isDev: false }));
+    expect(none.get("frame-src")).toBe("'none'");
+    const support = directives(
+      buildContentSecurityPolicy({
+        nonce: "n",
+        isDev: false,
+        supportOrigin: "https://help.example.com",
+      }),
+    );
+    expect(support.get("frame-src")).toBe("https://help.example.com");
+  });
+
   it("allows map tiles from OpenStreetMap by default, or from the configured provider", () => {
     const osm = directives(buildContentSecurityPolicy({ nonce: "n", isDev: false }));
     const custom = directives(

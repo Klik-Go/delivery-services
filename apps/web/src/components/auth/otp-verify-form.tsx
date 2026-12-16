@@ -19,6 +19,7 @@ export function OtpVerifyForm({
   readonly next: string | null;
 }): JSX.Element {
   const t = useTranslations("Auth");
+  const tApp = useTranslations("CustomerApp.signIn");
   const router = useRouter();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +70,18 @@ export function OtpVerifyForm({
       }}
       className="flex flex-col gap-4"
     >
-      <OtpCodeInput value={code} onChange={setCode} disabled={busy} invalid={Boolean(error)} />
+      <div className="flex flex-col gap-1.5">
+        <span id="otp-label" className="text-record text-ink font-medium">
+          {tApp("codeLabel")}
+        </span>
+        <OtpCodeInput
+          value={code}
+          onChange={setCode}
+          disabled={busy}
+          invalid={Boolean(error)}
+          labelledBy="otp-label"
+        />
+      </div>
       <FormError message={error} />
       {notice ? (
         <p role="status" className="text-ink-muted text-sm">

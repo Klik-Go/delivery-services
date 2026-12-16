@@ -1,9 +1,17 @@
 import { formatPeso, type FeaturedPromo } from "@klikgo/core";
-import { Button, EmptyState, Sheet, SheetSection } from "@klikgo/ui";
-import { MapPin, Search, ShoppingBag, Ticket } from "lucide-react";
+import { Button } from "@klikgo/ui";
+import { MapPin, Store } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
+import {
+  CategoryGrid,
+  LIVE_STATUSES,
+  LiveOrderCard,
+  OffersRail,
+  WelcomeCard,
+} from "@/components/customer/home-sections";
+import { StatePanel } from "@/components/customer/states";
 import { StoreCard } from "@/components/customer/store-card";
 import { getSessionUser } from "@/server/auth/session";
 import { getContainer } from "@/server/container";
@@ -13,58 +21,62 @@ import { readDeliveryLocation } from "@/server/customer/location";
 
 /** Customer home: address chip, search, categories, featured promos and store rails. */
 export default async function HomePage(): Promise<JSX.Element> {
-  const [t, tCart, tHome, tPabili, user, location, pabili] = await Promise.all([
+  const [t, tCart, tHome, tApp, user, location, pabili] = await Promise.all([
     getTranslations("Customer"),
     getTranslations("Customer.cart"),
     getTranslations("Home"),
-    getTranslations("Pabili.home"),
+    getTranslations("CustomerApp.home"),
     getSessionUser(),
     readDeliveryLocation(),
     getContainer().pabili.options(),
   ]);
-  const feed = location
-    ? await getContainer().feed.feed(location.location, user?.id ?? null)
-    : null;
+  const [feed, history] = await Promise.all([
+    location ? getContainer().feed.feed(location.location, user?.id ?? null) : null,
+    user ? getContainer().orderHistory.list(user, null) : null,
+  ]);
+  const live = history?.ok
+    ? history.value.find((order) => LIVE_STATUSES.has(order.status))
+    : undefined;
+  const categories = [
+    ...(feed?.categories ?? []).map((key) => ({
+      key,
+      href: `/search?category=${key}`,
+      name: t(`categories.${key}`),
+    })),
+    ...(pabili.enabled
+      ? [{ key: "pabili" as const, href: "/pabili", name: tApp("pabili"), testId: "pabili-entry" }]
+      : []),
+  ];
 
   return (
     <div className="mx-auto flex w-full max-w-screen-lg flex-col gap-5 px-4 pt-4 pb-6 lg:grid lg:grid-cols-[1fr_20rem] lg:items-start lg:gap-6">
       <FunnelStep name="home_viewed" />
       <div className="flex flex-col gap-5">
         <p className="text-body text-ink-muted">{tHome("tagline")}</p>
-        <Link
-          href="/address"
-          className="border-rule bg-sheet text-body hover:bg-sheet-alt min-h-tap rounded-control shadow-panel flex items-center gap-2 self-start border px-3"
-        >
-          <MapPin aria-hidden className="text-link size-4" />
-          {location ? (
-            <>
-              <span className="text-ink-muted">{t("deliverTo")}</span>
-              <span className="text-ink max-w-48 truncate font-semibold">
-                {location.label ?? t("currentLocation")}
-              </span>
-              <span className="text-link font-semibold">{t("changeAddress")}</span>
-            </>
-          ) : (
-            <span className="text-link font-semibold">{t("setAddress")}</span>
-          )}
-        </Link>
+        <WelcomeCard
+          t={tApp}
+          greeting={tApp(`greeting.${partOfDay(new Date())}`)}
+          searchLabel={t("searchPlaceholder")}
+        />
+        {live ? <LiveOrderCard t={tApp} order={live} /> : null}
 
         {!location ? (
-          <Sheet>
-            <SheetSection first className="bg-action text-white">
-              <h1 className="text-document">{t("welcomeTitle")}</h1>
-              <p className="text-body mt-2 text-white">{t("welcomeLead")}</p>
-              <Button asChild variant="secondary" className="mt-4 border-0">
-                <Link href="/address">
-                  <MapPin aria-hidden className="size-5" />
-                  {t("setAddress")}
-                </Link>
+          <StatePanel
+            icon={<MapPin />}
+            title={t("welcomeTitle")}
+            lead={t("welcomeLead")}
+            action={
+              <Button asChild>
+                <Link href="/address">{t("setAddress")}</Link>
               </Button>
-            </SheetSection>
-          </Sheet>
+            }
+          />
         ) : !feed?.zone ? (
-          <EmptyState
+          <StatePanel
+            icon={<MapPin />}
+            tone="awaiting"
             title={t("notInArea")}
+            lead={tApp("notInAreaLead")}
             action={
               <Button asChild>
                 <Link href="/address?waitlist=1">{t("joinWaitlist")}</Link>
@@ -73,75 +85,21 @@ export default async function HomePage(): Promise<JSX.Element> {
           />
         ) : (
           <>
-            <Link
-              href="/search"
-              className="border-rule-strong bg-sheet text-ink-muted min-h-tap rounded-control flex items-center gap-2 border px-3 shadow-sm"
-            >
-              <Search aria-hidden className="size-5" />
-              {t("searchPlaceholder")}
-            </Link>
-            {pabili.enabled ? (
-              <Link
-                href="/pabili"
-                className="bg-accent text-ink rounded-panel min-h-tap shadow-panel flex items-center gap-3 px-4 py-3"
-                data-testid="pabili-entry"
-              >
-                <ShoppingBag aria-hidden className="size-7 shrink-0" />
-                <span className="flex flex-col">
-                  <span className="text-title">{tPabili("title")}</span>
-                  <span className="text-record">{tPabili("lead")}</span>
-                </span>
-              </Link>
-            ) : null}
-            {feed.categories.length > 1 ? (
-              <nav
-                aria-label={t("search.category")}
-                className="-mx-4 flex gap-2 overflow-x-auto px-4"
-              >
-                {feed.categories.map((category) => (
-                  <Link
-                    key={category}
-                    href={`/search?category=${category}`}
-                    className="bg-sheet text-ink border-rule min-h-tap rounded-control text-body shadow-panel inline-flex shrink-0 items-center border px-3 font-medium"
-                  >
-                    {t(`categories.${category}`)}
-                  </Link>
-                ))}
-              </nav>
+            {categories.length > 1 ? (
+              <CategoryGrid label={t("search.category")} categories={categories} />
             ) : null}
             {feed.promos.length > 0 ? (
-              <section aria-labelledby="promos-heading" className="flex flex-col gap-2">
-                <h2 id="promos-heading" className="text-title text-ink">
-                  {t("promos")}
-                </h2>
-                <ul
-                  tabIndex={0}
-                  aria-labelledby="promos-heading"
-                  className="focus-visible:outline-action -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1"
-                >
-                  {feed.promos.map((promo) => (
-                    <li
-                      key={promo.code}
-                      className="bg-accent text-ink rounded-panel shadow-panel flex w-64 shrink-0 snap-start flex-col gap-1 p-4"
-                    >
-                      <span className="text-title flex items-center gap-2">
-                        <Ticket aria-hidden className="size-5" />
-                        {promoTitle(promo, t)}
-                      </span>
-                      {promo.minSubtotalCentavos > 0 ? (
-                        <span className="text-record">
-                          {t("promoMin", { amount: formatPeso(promo.minSubtotalCentavos) })}
-                        </span>
-                      ) : null}
-                      <span className="text-record font-semibold">
-                        {t("useCode", { code: promo.code })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <OffersRail
+                heading={t("promos")}
+                promos={feed.promos}
+                title={(promo) => promoTitle(promo, t)}
+                minLabel={(amount) => t("promoMin", { amount })}
+                codeLabel={(code) => t("useCode", { code })}
+              />
             ) : null}
-            {feed.rails.length === 0 ? <EmptyState title={t("noStores")} /> : null}
+            {feed.rails.length === 0 ? (
+              <StatePanel icon={<Store />} title={t("noStores")} lead={tApp("noStoresLead")} />
+            ) : null}
             {feed.rails.map((rail) => (
               <section
                 key={rail.key}
@@ -164,7 +122,7 @@ export default async function HomePage(): Promise<JSX.Element> {
         )}
         <LegalFooter signedIn={user !== null} />
       </div>
-      <aside className="border-rule bg-sheet rounded-panel shadow-panel sticky top-4 hidden border p-4 lg:block">
+      <aside className="border-rule bg-sheet rounded-panel shadow-panel sticky top-36 hidden border p-4 lg:block">
         <p className="text-title text-ink">{tCart("title")}</p>
         <p className="text-record text-ink-muted mt-1">{tCart("empty")}</p>
         <Button asChild variant="secondary" className="mt-4 w-full">
@@ -173,6 +131,14 @@ export default async function HomePage(): Promise<JSX.Element> {
       </aside>
     </div>
   );
+}
+
+/** Morning, afternoon or evening in Manila (UTC+8, no daylight saving). */
+function partOfDay(now: Date): "morning" | "afternoon" | "evening" {
+  const hour = (now.getUTCHours() + 8) % 24;
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 18) return "afternoon";
+  return "evening";
 }
 
 function promoTitle(

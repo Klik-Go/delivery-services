@@ -8,6 +8,8 @@ export interface CspOptions {
   readonly supabaseUrl?: string | undefined;
   /** Origin of the map tile provider (src/lib/map-tiles.ts); defaults to OpenStreetMap. */
   readonly tileOrigin?: string | undefined;
+  /** Origin of the KlikGo support page shown in the in-app web view (src/lib/support-page.ts). */
+  readonly supportOrigin?: string | undefined;
 }
 
 function supabaseOrigins(
@@ -32,6 +34,7 @@ export function buildContentSecurityPolicy({
   isDev,
   supabaseUrl,
   tileOrigin = "https://tile.openstreetmap.org",
+  supportOrigin,
 }: CspOptions): string {
   const supabase = supabaseOrigins(supabaseUrl);
   const scriptSrc = [
@@ -62,6 +65,8 @@ export function buildContentSecurityPolicy({
     ["base-uri", ["'self'"]],
     ["form-action", ["'self'"]],
     ["frame-ancestors", ["'none'"]],
+    // Only the support page may be framed ("Get help" web view); nothing else, not even 'self'.
+    ["frame-src", supportOrigin ? [supportOrigin] : ["'none'"]],
   ];
 
   const policy = directives.map(([name, values]) => `${name} ${values.join(" ")}`);

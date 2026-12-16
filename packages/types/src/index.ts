@@ -8,6 +8,7 @@ export * from "./checkout";
 export * from "./lifecycle";
 export * from "./rider";
 export * from "./ops";
+export * from "./activity";
 export * from "./retention";
 export * from "./finance";
 export * from "./hardening";
