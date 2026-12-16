@@ -52,7 +52,7 @@ Two canvases from the owner (Jha) replace the remaining R-phase defaults: an **a
 | 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | In review (stacked on 14.2a) |
 | 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (map) | Next (stacked on 14.2b) |
 | 14.2d | `phase-14-admin-access` | Users, Roles and permissions, Activity logs, Reports with scheduled reports | Planned (stacked on 14.2c) |
-| 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | In progress: data, app bar, Home, Notifications, Transactions, Get help, Tracking, Account done; Sign in, Search, Store, Cart, Checkout, Payment, Orders list, Address, Pabili next (PROGRESS.md) |
+| 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Built, in review (PR #51): all 18 screens with their states; choices in OPEN_QUESTIONS Q42 (PROGRESS.md) |
 | 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Planned |
 
 Design rules added in 14.1:
