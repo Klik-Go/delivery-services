@@ -2416,6 +2416,22 @@
       "storeLine": "{store} · {count, plural, one {# item} other {# na item}}",
       "offline": "Offline ka. Naka-save ang mga pinili mo, at puwede mong i-order ito kapag online ka na ulit.",
       "cancelNote": "Puwede mong i-cancel ang order hangga't hindi pa ito tinatanggap ng {store}. Pagkatapos noon, kontakin ang support para sa tulong."
+    },
+    "payment": {
+      "waiting": "Hinihintay ang {method}",
+      "waitingLead": "Bayaran ang {total} gamit ang {method} sa secure na page ng PayMongo. Huwag isara ang screen na ito; ibabalik ka namin dito pagkatapos.",
+      "openPage": "Buksan ulit ang payment page",
+      "confirming": "Kinukumpirma ang bayad mo",
+      "confirmingLead": "Sinasabi ng PayMongo na pumasok na ang bayad mo. Karaniwang ilang segundo lang ito.",
+      "received": "Natanggap ang bayad",
+      "receivedLead": "Nasa {store} na ang order mo. Sasabihan ka namin agad kapag tinanggap nila.",
+      "order": "Order",
+      "paidWith": "Ibinayad gamit ang",
+      "date": "Petsa",
+      "failedTitle": "Hindi natuloy ang bayad",
+      "failedLead": "Walang nakuhang pera, at naka-save ang order mo nang 15 minuto. Puwede kang magbayad ulit o i-cancel ito sa ibaba.",
+      "tryAgain": "Subukan ulit ang {method}",
+      "trust": "Hindi nakikita ng Klik Go ang detalye ng card o wallet mo. Ang PayMongo ang humahawak ng bayad, at doon din ibinabalik ang refund."
     }
   }
 }

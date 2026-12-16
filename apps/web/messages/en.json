@@ -2416,6 +2416,22 @@
       "storeLine": "{store} · {count, plural, one {# item} other {# items}}",
       "offline": "You're offline. Your choices are kept, and you can place the order once you're back online.",
       "cancelNote": "You can cancel this order until {store} accepts it. After that, contact support for help."
+    },
+    "payment": {
+      "waiting": "Waiting for {method}",
+      "waitingLead": "Pay {total} with {method} on PayMongo's secure page. Keep this screen open; we'll bring you back when it's done.",
+      "openPage": "Open payment page again",
+      "confirming": "Confirming your payment",
+      "confirmingLead": "PayMongo is telling us your payment went through. This usually takes a few seconds.",
+      "received": "Payment received",
+      "receivedLead": "{store} has your order. We'll tell you the moment they accept it.",
+      "order": "Order",
+      "paidWith": "Paid with",
+      "date": "Date",
+      "failedTitle": "Payment didn't go through",
+      "failedLead": "No money was taken, and your order is saved for 15 minutes. You can pay again or cancel it below.",
+      "tryAgain": "Try {method} again",
+      "trust": "Klik Go never sees your card or wallet details. Payments are handled by PayMongo, and refunds go back to the same method."
     }
   }
 }

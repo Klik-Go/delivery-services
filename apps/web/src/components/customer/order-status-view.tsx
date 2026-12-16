@@ -15,6 +15,7 @@ import { RatingSheet } from "@/components/retention/rating-sheet";
 import { ReorderButton } from "@/components/retention/reorder-button";
 import { FunnelStep } from "@/components/hardening/telemetry";
 import { PabiliOrderPanel } from "@/components/pabili/pabili-order-panel";
+import { PaymentPanel, paymentStage } from "./payment-panel";
 import { TrackingMap } from "./tracking-map";
 
 /** Statuses that still change without the customer doing anything (keep listening). */
@@ -100,6 +101,7 @@ export function OrderStatusView({
       ? tPabili(`step.${key}`)
       : t(`step.${key}`);
   const waiting = o.status === "awaiting_payment";
+  const stage = paymentStage(o, returned);
   const ended = o.status === "rejected" || o.status === "cancelled";
   const time = new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", {
     timeZone: "Asia/Manila",
@@ -162,9 +164,8 @@ export function OrderStatusView({
       ) : null}
       {pabili ? <PabiliOrderPanel orderId={orderId} status={o.status} /> : null}
       {ON_MAP.has(o.status) ? <TrackingMap orderId={orderId} /> : null}
-      {waiting && returned === "paid" ? <p className="text-ink-muted">{t("confirming")}</p> : null}
-      {waiting && returned === "cancelled" ? (
-        <p className="text-ink-muted">{t("paymentCancelled")}</p>
+      {stage ? (
+        <PaymentPanel order={o} stage={stage} methodLabel={tMethod(o.paymentMethod)} />
       ) : null}
 
       {!ended && !waiting ? (
@@ -216,11 +217,6 @@ export function OrderStatusView({
           </p>
         ) : null}
       </dl>
-      {waiting && o.checkoutUrl ? (
-        <Button size="lg" asChild>
-          <a href={o.checkoutUrl}>{t("payNow", { total: formatPeso(o.totalCentavos) })}</a>
-        </Button>
-      ) : null}
       {o.status === "delivered" ? (
         <>
           <RatingSheet orderId={orderId} />
