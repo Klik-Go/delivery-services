@@ -206,6 +206,27 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     );
   }
 
+  // Order chats: store and rider conversations on order1 (zone A), a store chat on order2 (zone B),
+  // what customer1 has read, and one private-line call request on the active delivery.
+  await db.query(
+    `insert into public.chat_messages (order_id, channel, rider_id, sender_id, sender_side, body)
+     values ($1, 'store', null, $2, 'customer', 'Less rice please'),
+            ($1, 'store', null, $3, 'store', 'Noted!'),
+            ($1, 'rider', $4, $5, 'rider', 'I am at the gate'),
+            ($6, 'store', null, $7, 'customer', 'Extra sauce please')`,
+    [order1, customer1, ownerA, riderA1, riderA1User, order2, customer2],
+  );
+  await db.query(
+    `insert into public.chat_reads (order_id, channel, user_id, last_read_at)
+     values ($1, 'store', $2, now()), ($3, 'store', $4, now())`,
+    [order1, customer1, order2, customer2],
+  );
+  await db.query(
+    `insert into public.call_requests (order_id, caller_id, caller_side, callee_side, status)
+     values ($1, $2, 'customer', 'rider', 'unavailable')`,
+    [order4, customer1],
+  );
+
   const ledger = `insert into public.ledger_entries (txn_id, account, party_type, party_id, debit_centavos, credit_centavos, order_id)
     values ($1, 'rider_cash_on_hand', 'rider', $2, 23900, 0, $4),
            ($1, 'merchant_payable', 'merchant', $3, 0, 20000, $4),

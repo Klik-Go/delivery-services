@@ -301,6 +301,66 @@ describeDb("row-level security: who can see which rows", () => {
     expect(await seen("customer1", q)).toEqual([]);
   });
 
+  /** Like `seen`, with the sign-in strength staff need (aal2) or a single factor (aal1). */
+  async function seenAt(
+    viewer: keyof World["users"],
+    aal: "aal1" | "aal2",
+    sql: string,
+    params: unknown[] = [],
+  ): Promise<string[]> {
+    await db().query("select set_config('request.jwt.claims', $1, true)", [
+      JSON.stringify({ sub: w.users[viewer], role: "authenticated", aal }),
+    ]);
+    await db().query("set local role authenticated");
+    try {
+      return await ids(db(), sql, params);
+    } finally {
+      await db().query("reset role");
+    }
+  }
+
+  it("order chats: the customer sees both, the store its own chat, the rider only theirs", async () => {
+    const q = `select distinct order_id || ':' || channel as id from public.chat_messages
+                where order_id = any($1)`;
+    const both = [[w.order1, w.order2]];
+    expect(await seenAt("customer1", "aal1", q, both)).toEqual(
+      sorted(`${w.order1}:rider`, `${w.order1}:store`),
+    );
+    expect(await seenAt("customer2", "aal1", q, both)).toEqual([`${w.order2}:store`]);
+    // Store staff need a second factor, and never see the rider chat.
+    expect(await seenAt("ownerA", "aal2", q, both)).toEqual([`${w.order1}:store`]);
+    expect(await seenAt("staffA", "aal2", q, both)).toEqual([`${w.order1}:store`]);
+    expect(await seenAt("ownerA", "aal1", q, both)).toEqual([]);
+    expect(await seenAt("ownerB", "aal2", q, both)).toEqual([`${w.order2}:store`]);
+    // The rider sees the chat they are part of, and no store chat.
+    expect(await seenAt("riderA1", "aal1", q, both)).toEqual([`${w.order1}:rider`]);
+    for (const viewer of ["riderA2", "riderB"] as const)
+      expect(await seenAt(viewer, "aal1", q, both), viewer).toEqual([]);
+    expect(await seenAt("coordA", "aal2", q, both)).toEqual(
+      sorted(`${w.order1}:rider`, `${w.order1}:store`),
+    );
+    expect(await seenAt("coordB", "aal2", q, both)).toEqual([`${w.order2}:store`]);
+    expect(await seenAt("admin", "aal2", q, both)).toHaveLength(3);
+    // Anonymous visitors have no grant on chats at all.
+    const anon = await asUser(db(), null, () => failureOf(db(), () => db().query(q, both)));
+    expect(anon).toMatch(/permission denied/);
+  });
+
+  it("chat read marks belong to one person; call requests to the caller and support", async () => {
+    const reads = `select user_id as id from public.chat_reads where order_id = any($1)`;
+    const both = [[w.order1, w.order2]];
+    expect(await seenAt("customer1", "aal1", reads, both)).toEqual([w.users.customer1]);
+    expect(await seenAt("customer2", "aal1", reads, both)).toEqual([w.users.customer2]);
+    expect(await seenAt("admin", "aal2", reads, both)).toEqual([]);
+
+    const calls = `select order_id as id from public.call_requests where order_id = $1`;
+    expect(await seenAt("customer1", "aal1", calls, [w.order4])).toEqual([w.order4]);
+    expect(await seenAt("coordA", "aal2", calls, [w.order4])).toEqual([w.order4]);
+    expect(await seenAt("admin", "aal2", calls, [w.order4])).toEqual([w.order4]);
+    for (const viewer of ["customer2", "riderA1", "ownerA", "coordB"] as const)
+      expect(await seenAt(viewer, "aal2", calls, [w.order4]), viewer).toEqual([]);
+  });
+
   it("ratings: the author and the rated store see a rating; others do not", async () => {
     const q = `select order_id as id from public.ratings where order_id = $1 and target_type = 'merchant'`;
     expect(await seen("customer1", q, [w.order1])).toEqual([w.order1]);

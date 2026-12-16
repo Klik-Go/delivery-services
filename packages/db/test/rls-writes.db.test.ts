@@ -187,6 +187,37 @@ describeDb("row-level security: what each role may change", () => {
     }
   });
 
+  it("chats, read marks and call requests are written by the server only", async () => {
+    for (const user of [w.users.customer1, w.users.ownerA, w.users.riderA1, w.users.admin]) {
+      const attempts = [
+        () =>
+          db().query(
+            `insert into public.chat_messages (order_id, channel, sender_id, sender_side, body)
+             values ($1, 'store', $2, 'customer', 'Sneaky')`,
+            [w.order1, user],
+          ),
+        () => db().query(`update public.chat_messages set body = 'Edited'`),
+        () => db().query(`delete from public.chat_messages`),
+        () =>
+          db().query(
+            `insert into public.chat_reads (order_id, channel, user_id, last_read_at)
+             values ($1, 'rider', $2, now())`,
+            [w.order1, user],
+          ),
+        () =>
+          db().query(
+            `insert into public.call_requests (order_id, caller_id, caller_side, callee_side, status)
+             values ($1, $2, 'customer', 'rider', 'connecting')`,
+            [w.order4, user],
+          ),
+      ];
+      for (const attempt of attempts) {
+        const error = await asUser(db(), user, () => failureOf(db(), attempt));
+        expect(error).toMatch(/permission denied/);
+      }
+    }
+  });
+
   it("ratings and support tickets are written by the server only, never by a client", async () => {
     for (const user of [w.users.customer1, w.users.riderA1, w.users.admin]) {
       const rating = await asUser(db(), user, () =>

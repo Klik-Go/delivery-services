@@ -12,6 +12,9 @@ Cardinality: `||` exactly one, `|o` zero or one, `o{` zero or many. `auth_users`
 ```mermaid
 erDiagram
   profiles ||--o{ addresses : "user_id"
+  profiles |o--o{ call_requests : "caller_id"
+  profiles |o--o{ chat_messages : "sender_id"
+  profiles ||--o{ chat_reads : "user_id"
   profiles |o--o{ cod_remittances : "received_by"
   zones ||--o{ cod_remittances : "zone_id"
   profiles ||--o{ consents : "user_id"
@@ -248,6 +251,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+  riders |o--o{ chat_messages : "rider_id"
   riders ||--o{ cod_remittances : "rider_id"
   riders ||--o{ dispatch_offers : "rider_id"
   riders |o--o{ orders : "rider_id"
@@ -315,6 +319,9 @@ erDiagram
 
 ```mermaid
 erDiagram
+  orders ||--o{ call_requests : "order_id"
+  orders ||--o{ chat_messages : "order_id"
+  orders ||--o{ chat_reads : "order_id"
   orders ||--o{ dispatch_offers : "order_id"
   riders ||--o{ dispatch_offers : "rider_id"
   orders |o--o{ ledger_adjustments : "order_id"
@@ -474,6 +481,45 @@ erDiagram
     timestamptz resolved_at
     uuid resolved_by FK
     text resolution
+  }
+```
+
+## Chats and calls
+
+```mermaid
+erDiagram
+  profiles |o--o{ call_requests : "caller_id"
+  orders ||--o{ call_requests : "order_id"
+  orders ||--o{ chat_messages : "order_id"
+  riders |o--o{ chat_messages : "rider_id"
+  profiles |o--o{ chat_messages : "sender_id"
+  orders ||--o{ chat_reads : "order_id"
+  profiles ||--o{ chat_reads : "user_id"
+  chat_messages {
+    uuid id PK
+    uuid order_id FK
+    chat_channel channel
+    uuid rider_id FK
+    uuid sender_id FK
+    chat_side sender_side
+    text body
+    timestamptz created_at
+  }
+  chat_reads {
+    uuid order_id PK, FK
+    chat_channel channel PK
+    uuid user_id PK, FK
+    timestamptz last_read_at
+  }
+  call_requests {
+    uuid id PK
+    uuid order_id FK
+    uuid caller_id FK
+    chat_side caller_side
+    chat_side callee_side
+    call_request_status status
+    text provider_ref
+    timestamptz created_at
   }
 ```
 
@@ -836,6 +882,9 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 |---|---|---|
 | `addresses` | on | `addresses_admin_select` (select · authenticated)<br>`addresses_owner_all` (all · authenticated) |
 | `audit_logs` | on | `audit_logs_select_admin` (select · authenticated) |
+| `call_requests` | on | `call_requests_select` (select · authenticated) |
+| `chat_messages` | on | `chat_messages_select` (select · authenticated) |
+| `chat_reads` | on | `chat_reads_select` (select · authenticated) |
 | `cod_remittances` | on | `cod_remittances_select` (select · authenticated) |
 | `consents` | on | `consents_select` (select · authenticated) |
 | `device_push_subscriptions` | on | `device_push_subscriptions_own` (all · authenticated) |
