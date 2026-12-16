@@ -16,3 +16,8 @@ export function manilaTime(iso: string | null, locale: string): string {
     minute: "2-digit",
   }).format(new Date(iso));
 }
+
+/** What a server component hands a client one: the value exactly as the API would send it. */
+export function toWire<T>(value: T): Wire<T> {
+  return JSON.parse(JSON.stringify(value)) as Wire<T>;
+}

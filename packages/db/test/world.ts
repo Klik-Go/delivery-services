@@ -212,6 +212,25 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
            ($1, 'rider_payable', 'rider', $2, 0, 3900, $4)`;
   await db.query(ledger, [crypto.randomUUID(), riderA1, merchantA, order1]);
   await db.query(ledger, [crypto.randomUUID(), riderB, merchantB, order2]);
+  // A manual adjustment for each store and rider (with its balanced ledger txn).
+  for (const [type, id, account] of [
+    ["merchant", merchantA, "merchant_payable"],
+    ["merchant", merchantB, "merchant_payable"],
+    ["rider", riderA1, "rider_payable"],
+    ["rider", riderB, "rider_payable"],
+  ] as const) {
+    const txn = crypto.randomUUID();
+    await db.query(
+      `insert into public.ledger_entries (txn_id, account, party_type, party_id, debit_centavos, credit_centavos)
+       values ($1, 'manual_adjustments', 'platform', null, 5000, 0), ($1, $4, $2, $3, 0, 5000)`,
+      [txn, type, id, account],
+    );
+    await db.query(
+      `insert into public.ledger_adjustments (party_type, party_id, amount_centavos, reason, txn_id, created_by)
+       values ($1, $2, 5000, 'Goodwill credit', $3, $4)`,
+      [type, id, txn, admin],
+    );
+  }
   const payouts = await db.query<{ id: string }>(
     `insert into public.payouts (party_type, party_id, period_start, period_end, amount_centavos, earnings_centavos)
      values ('merchant', $1, current_date - 7, current_date - 1, 20000, 20000),

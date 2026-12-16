@@ -116,6 +116,13 @@ export interface OpsScenario {
   link?: string;
 }
 
+/** State for the console records steps (Phase 14.2b). */
+export interface ConsoleRecordsScenario {
+  adjustmentId?: string;
+  /** Run after the scenario (demo stores put back as they were). */
+  cleanups: (() => Promise<void>)[];
+}
+
 /** State for the hardening steps (Phase 11): privacy rights, resilience, security, observability. */
 export interface HardeningScenario {
   person?: { client: ApiClient; userId: string; phone: string };
@@ -152,6 +159,7 @@ export class KlikWorld extends World {
   readonly dispatch: DispatchScenario = { riders: new Map() };
   readonly ops: OpsScenario = {};
   readonly finance: FinanceScenario = {};
+  readonly consoleRecords: ConsoleRecordsScenario = { cleanups: [] };
   readonly hardening: HardeningScenario = { cleanups: [] };
   readonly retention: RetentionScenario = {
     customers: new Map(),

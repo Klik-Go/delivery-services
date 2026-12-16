@@ -20,11 +20,18 @@ export interface ApplicationCardData {
   readonly receivedAt: string;
 }
 
-/** Approve (with commission and founding-partner terms) or reject one application. */
+/**
+ * Approve (with commission and founding-partner terms) or reject one application. `compact`
+ * leaves out the contact lines when the surrounding drawer already shows them.
+ */
 export function ApplicationReview({
   application,
+  compact = false,
+  onDecided,
 }: {
   readonly application: ApplicationCardData;
+  readonly compact?: boolean;
+  readonly onDecided?: () => void;
 }): JSX.Element {
   const t = useTranslations("AdminMerchants");
   const [percent, setPercent] = useState("20");
@@ -46,8 +53,10 @@ export function ApplicationReview({
       t("failed"),
     );
     setBusy(null);
-    if (result.ok) setOutcome({ kind: "approved", ...result.data });
-    else setError(result.message);
+    if (result.ok) {
+      setOutcome({ kind: "approved", ...result.data });
+      onDecided?.();
+    } else setError(result.message);
   }
 
   async function reject(): Promise<void> {
@@ -55,8 +64,10 @@ export function ApplicationReview({
     setError(null);
     const result = await postJson(`${base}/reject`, { reason }, t("failed"));
     setBusy(null);
-    if (result.ok) setOutcome({ kind: "rejected" });
-    else setError(result.message);
+    if (result.ok) {
+      setOutcome({ kind: "rejected" });
+      onDecided?.();
+    } else setError(result.message);
   }
 
   const heading = `application-${application.id}`;
@@ -69,13 +80,17 @@ export function ApplicationReview({
         <h2 id={heading} className="text-ink text-xl font-bold">
           {application.businessName}
         </h2>
-        <p className="text-ink-muted text-sm">
-          {application.ownerName} · {application.phone} · {application.email}
-        </p>
-        <p className="text-ink-muted text-sm">
-          {application.barangay}, {application.city} · {application.zoneName ?? t("outsideZones")} ·{" "}
-          {application.receivedAt}
-        </p>
+        {compact ? null : (
+          <>
+            <p className="text-ink-muted text-sm">
+              {application.ownerName} · {application.phone} · {application.email}
+            </p>
+            <p className="text-ink-muted text-sm">
+              {application.barangay}, {application.city} ·{" "}
+              {application.zoneName ?? t("outsideZones")} · {application.receivedAt}
+            </p>
+          </>
+        )}
       </header>
       {outcome?.kind === "approved" ? (
         <div aria-live="polite" className="flex flex-col gap-2">

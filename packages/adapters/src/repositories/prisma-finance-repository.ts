@@ -26,7 +26,7 @@ const num = (value: number | bigint | Prisma.Decimal | null | undefined): number
   value === null || value === undefined ? 0 : Number(value);
 
 /** Books one balanced transaction (the deferred trigger checks debits = credits at commit). */
-async function post(tx: Tx, txn: FinanceTxn): Promise<string> {
+export async function post(tx: Tx, txn: FinanceTxn): Promise<string> {
   const txnId = randomUUID();
   await tx.ledger_entries.createMany({
     data: txn.lines.map((line) => ({
@@ -60,13 +60,13 @@ function toAccount(row: AccountColumns): PayoutAccount | null {
 }
 
 /** The display name of a store or rider. */
-const partyName = Prisma.sql`
+export const partyName = Prisma.sql`
   case when p.party_type = 'merchant'
        then (select m.name from public.merchants m where m.id = p.party_id)
        else (select coalesce(pr.full_name, pr.phone, 'Rider') from public.riders r
                join public.profiles pr on pr.id = r.user_id where r.id = p.party_id) end`;
 
-interface PayoutRow extends AccountColumns {
+export interface PayoutRow extends AccountColumns {
   id: string;
   party_type: PayoutParty;
   party_id: string;
@@ -84,7 +84,7 @@ interface PayoutRow extends AccountColumns {
 
 const isoDate = (d: Date): string => d.toISOString().slice(0, 10);
 
-function toPayout(row: PayoutRow): PayoutRecord {
+export function toPayout(row: PayoutRow): PayoutRecord {
   return {
     id: row.id,
     partyType: row.party_type,

@@ -123,6 +123,8 @@ export const LEDGER_ACCOUNTS = [
   // Phase 10: payouts approved but not yet sent, and Klik Go's own cash (bank and e-wallet).
   "payouts_due",
   "platform_cash",
+  // Phase 14: hand-made credits and charges to stores and riders (console Sales screen).
+  "manual_adjustments",
 ] as const;
 export const LedgerAccountSchema = z.enum(LEDGER_ACCOUNTS);
 export type LedgerAccount = z.infer<typeof LedgerAccountSchema>;

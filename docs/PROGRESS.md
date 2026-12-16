@@ -29,35 +29,42 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | R1 | Visual redesign — customer + public | ✅ Done (merged) | [#36](https://github.com/Klik-Go/delivery-services/pull/36) | Masthead + bottom nav, photo cards, auth/public sheets; merged to `main` |
 | R2–R4 | Visual redesign — rider, merchant, admin desk | ✅ Done (merged) | [#38](https://github.com/Klik-Go/delivery-services/pull/38) | SurfaceShell, DeskShell index rail, SLA status marks, mono earnings; merged to `main` |
 | R5 | Visual redesign — polish | ✅ Done (merged) | [#39](https://github.com/Klik-Go/delivery-services/pull/39) | Filipino short labels, rider tabs, legal/consent, role-token sweep; see `docs/REDESIGN.md` |
-| 14.1 | Redesign — design system, dark mode, MagicRings | 🟡 In progress (PR open) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
-| 14.2 | Redesign — admin console (every canvas screen, CRUD) | ⬜ Not started | | After 14.1 review |
-| 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, branch `phase-14-customer-app`) | | Built in parallel with 14.2 at the owner's request (2026-12-16); based on `main` after #47. Chat screens wait for 14.4 |
+| 14.1 | Redesign — design system, dark mode, MagicRings | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
+| 14.2a | Redesign — admin console shell + dashboard overview | 🟡 In review (PR open against `main`, now also carries 14.2b) | [Klik-Go/delivery-services#48](https://github.com/Klik-Go/delivery-services/pull/48) | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
+| 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | 🟡 Merged into the 14.2a branch; ships to `main` with #48 | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
+| 14.2c–d | Redesign — catalog and coverage, access and insight | ⬜ Not started | | Stacked on `phase-14-admin-console` (#48), one PR each |
+| 14.3 | Redesign — customer app (18 screens, every state) | ⬜ Not started | | After 14.2 review |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | ⬜ Not started | | After 14.3 review |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
-### Phase 14.3 — Redesign: customer app (branch `phase-14-customer-app`, parallel session)
-Started 2026-12-16 in a second session at the owner's request, in parallel with 14.2 (admin console, other session). Based on `main` after #47 (14.1). Both sessions mark their own items here; keep the other session's entries when merging.
-Source: the owner-approved customer canvas (18 screens, light default + dark, with their states).
-- [ ] Sign in (phone, code, wrong code; English/Filipino)
-- [ ] Home (live order, new user, offline)
-- [ ] Search (results, recent, no results; dishes/stores, sort, price)
-- [ ] Store menu (open, cart empty, closed)
-- [ ] Cart (filled, empty, price changed)
-- [ ] Checkout (slots, PayMongo methods, ₱10/₱20/₱50 tips, landmark, free cancel until the store accepts)
-- [ ] Payment (waiting, paid, failed)
-- [ ] Tracking (six-step progress: preparing, on the way, delivered)
-- [ ] Orders (with orders, none yet; All/Delivered/Cancelled)
-- [ ] Transactions (history, nothing yet, couldn't load; chart ↔ table; filters)
-- [ ] Notifications (new, all caught up, push off)
-- [ ] Support: in-app web view of the KlikGo support page (loading, page open, offline; URL from env, placeholder until set)
-- [ ] Account (rewards, referrals, appearance Light first)
-- [ ] Add address (in our area, outside our area)
-- [ ] Pabili (with a list, empty list)
-- [ ] Loading, error and offline states on every screen
-- [ ] Evidence: Cucumber, Vitest, Playwright (Pixel 7 + desktop, axe light + dark), screenshots
-- Chats inbox, chat with the store, chat with the rider and masked calls: Phase 14.4 (not in this PR).
+### Phase 14.2b — Redesign: admin operations (branch `phase-14-admin-operations`, stacked on 14.2a)
+Source: admin canvas screens "Orders", "Sales", "Riders", "Merchants", "Payouts" (desktop + phone, light + dark). How each Create / Edit / Delete maps to the business rules: OPEN_QUESTIONS Q41.
+- [x] Core console services (`ConsoleOrdersService`, `ManualOrderService`, `ConsoleSalesService`, `LedgerAdjustmentService`, `ConsoleRidersService`, `ConsoleMerchantsService`, `ConsolePayoutsService`) on ports with in-memory fakes and unit tests; shared paging, scope narrowing and audited CSV exports (`klikgo-<list>-<Manila date>.csv`, no phone or account numbers).
+- [x] Migrations: `manual_adjustments` ledger account and the `ledger_adjustments` table (RLS: admins read all, store owners and riders read their own, only the server writes; each adjustment can be reversed once), RLS visibility/write tests, Prisma schema and ERD regenerated, `LATEST_MIGRATION` bumped.
+- [x] Prisma read models for the five lists with DB tests against the seeded database.
+- [x] BFF: `GET /api/admin/console/{orders,sales,riders,merchants,payouts}` (+ `/export`), `POST /api/admin/orders` (manual order), `GET /api/admin/orders/customer`, `POST /api/admin/sales/adjustments` (+ `/[id]/reverse`), `GET /api/admin/sales/parties`, `PATCH /api/admin/stores/[id]`, `POST`/`PATCH` on riders, `POST /api/admin/merchant-applications`.
+- [x] Records kit (`components/console/records/`): header with Export CSV and Create, KPI grid, stage strip, tabs with counts, debounced search, filters, table (desktop) / cards (phone) with View / Edit / Delete, pagination, side drawer / bottom sheet, form and confirm dialogs with reasons, toasts.
+- [x] Screens: `/admin/orders` (live board → `/admin/orders/live`), `/admin/sales` (new rail item, admins), `/admin/riders` (KYC queue → `/admin/riders/review`), `/admin/stores` (applications in "Pending review"; `/admin/merchants` redirects there), `/admin/finance` (admins: payouts list; coordinators: cash hand-in; weekly console → `/admin/finance/weekly`).
+- [x] Evidence: Cucumber `features/admin/console-records.feature` (5 scenarios); Playwright `e2e/console-records.spec.ts` (Pixel 7 + desktop, axe on list, drawer, create form, dark; adjust-and-reverse and suspend-and-reactivate flows); screenshots `docs/screenshots/phase-14-{orders,sales,riders,merchants,payouts}-*.png`.
+- [ ] Owner: confirm Q41; native-speaker check of the new `fil` strings (`Records`, `ConsoleOrders`, `ConsoleSales`, `ConsoleRiders`, `ConsoleMerchants`, `ConsolePayouts`).
+
+Next: 14.2c catalog and coverage (Product tags, Promo codes, Allowed areas), stacked on this branch.
+
+### Phase 14.2a — Redesign: admin console shell and dashboard overview (branch `phase-14-admin-console`, stacked on 14.1)
+Source: admin canvas screens "Dashboard overview" (desktop + phone, light + dark). Choices and canvas items with no data source: OPEN_QUESTIONS Q40.
+- [x] Core `ConsoleOverviewService` (+ `IConsoleOverviewQuery` port, fake, 10 unit tests): today vs the same hours of the same weekday last week (Manila days), delivery time vs the 30-min target, cancellation rate in points, lunch and dinner peaks, rider fleet split, areas where demand outruns riders (> 3 live orders per online rider, or orders with no rider), attention list; coordinators see only their zones and no payouts or promo codes.
+- [x] Core `ConsoleSearchService` (+ port, fake, 5 unit tests) and `ConsoleSearchQuerySchema` (2–64 chars, no control characters): orders by code, merchants and riders by name, staff and promo codes for admins only; never matches or returns phone numbers or emails.
+- [x] Prisma read models `PrismaConsoleOverview` and `PrismaConsoleSearch` with DB tests against the seeded database (scope narrowing, literal `%`/`_`, no contact details in results).
+- [x] BFF: `GET /api/admin/overview`, `GET /api/admin/search?q=`.
+- [x] `<ConsoleShell />`: 248px rail (logo + ADMIN chip, canvas groups with icons, user card with sign-out), top bar (breadcrumb, global search, theme toggle, attention bell); phone top bar, bottom tabs Home / Orders / Riders / Merchants / More, and a More sheet (native `<dialog>`) with the user card and every section. Replaces `DeskShell` + `ConsoleNav`.
+- [x] `/admin` is the canvas overview (MagicRings hero, live counts, four KPI cards with sparklines, orders by hour, rider fleet, live orders table/cards, needs your attention); the live board moved to `/admin/orders`.
+- [x] MagicRings hides its canvas when WebGL is off (Chrome drew a broken-canvas glyph).
+- [x] Evidence: Cucumber `features/admin/console-overview.feature` (4 scenarios); Playwright `e2e/admin-console.spec.ts` (Pixel 7 + desktop, axe in light and dark); screenshots `docs/screenshots/phase-14-console-*.png`.
+- [ ] Owner: confirm Q40; native-speaker check of the new `fil` strings (`Console`, `Overview`).
+
+Next: 14.2b operations (Orders, Sales, Riders, Merchants, Payouts), stacked on this branch.
 
 ### Phase 14.1 — Redesign: design system, dark mode, MagicRings (branch `phase-14-design-system`)
 Source: the owner-approved admin and customer canvases (2026-12). Plan: docs/REDESIGN.md "Phase 14". Conflicts with the old brand rules and the choices made: OPEN_QUESTIONS Q39.

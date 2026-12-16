@@ -4,6 +4,32 @@ Agents add items here when a decision is blocked, docs conflict, or the plan cou
 
 ## Open
 
+### Q41. Admin operations 14.2b: canvas actions mapped to the business rules (please confirm)
+The canvas gives every list Create / Edit / Delete. KlikGo keeps money and order history, so **nothing is hard-deleted**; each Delete became the reversible action below, always with a reason in the activity log.
+- **Orders.** Delete → **cancel with a reason** (the state machine decides which statuses can still be cancelled). Edit → **reassign the rider and add a note**: prices, items and addresses are snapshotted when the order is placed, so they are not editable. Create → **manual phone order** for a customer who already has an account and a saved address, **cash on delivery only** (online payment needs the customer's own device). Tell us if you need orders for walk-in people with no account.
+- **Orders stage strip.** The canvas's "Picked up" stage is built as **"Ready for pickup"** (food ready, rider not there yet) and **"On the way"** is our `picked_up`. "Finding rider" = accepted, preparing or ready with no rider.
+- **Orders live board** moved from `/admin/orders` to **`/admin/orders/live`** (linked from the Orders header); `/admin/orders` is the canvas list.
+- **Sales.** No edit (payments are facts). Create = a **ledger adjustment** (credit or charge to a store or rider, ₱1 to ₱100,000, paid or netted with the next weekly payout) or a **refund** through the payment partner for an order paid online. Delete = **reverse** an adjustment (books the opposite adjustment once); sale rows cannot be deleted. The canvas's merchant filter is an **area** filter plus search by store name.
+- **Sales figures.** Gross = order total for orders that were not rejected, cancelled or left unpaid; **KlikGo commission** = the store's commission once delivery settled the order (pending orders show "—"); **take rate** = commission ÷ gross.
+- **Riders.** Add rider = **someone who already signed in to the rider app** with that number; they join as an applicant and still upload KYC documents (staff never create rider logins). Edit = vehicle, plate and home area (not while carrying an order). Delete → **suspend**. "Documents expiring" → **"Documents to review"** (as in Q40). The KYC queue moved to **`/admin/riders/review`**.
+- **Merchants.** Add merchant = a **partner application** entered by an admin, so review, commission and the owner's invite still happen; the **Pending review** tab lists applications (`/admin/merchants` now opens it). Edit = name, category, phone, address and a **commission change with a start date** (orders already placed keep their rate; the commission range is 0–50%). Delete → **suspend** (reactivate from the drawer). The canvas's "Closed today" status = an active store that is not open right now. Owner email shows for applications only (store owners' emails live in Auth, not on the store).
+- **Payouts.** Statuses: draft → **Scheduled**, approved → **Processing** (no step sets "approved" yet, so the tab stays empty until a bank-file export exists), paid → **Paid**, failed → **On hold**. Create = **settle a finished week** (one payout per payee, once per week). Edit = **mark paid with the transfer reference** (a paid payout never changes). Delete → **put on hold**: the money goes back to the payee's balance and is paid in the next batch. Only the last four digits of account numbers are shown, and CSV downloads leave them out. "Next batch" = the day after the current Manila week ends.
+- **Coordinators** see Orders, Riders and Merchants for their areas (read-only for merchants) and the cash hand-in on `/admin/finance`; Sales and Payouts are admin-only. The week-by-week finance console moved to **`/admin/finance/weekly`** (linked as "Weekly view").
+- **Canvas buttons in purple** ("Edit order" and friends) are built in **action blue**, as the brief says purple is never a button fill.
+
+### Q40. Admin console 14.2a: canvas items without a data source, and other choices (please confirm)
+- **"Rider documents expiring"** → **"Rider documents to review"** (pending KYC documents). KYC documents have no expiry date today; if licences should expire, that needs a new column and a reminder job (a follow-up).
+- **"Payouts on hold"** = payouts in `failed` state (the payout flow has no separate "hold" yet; 14.2b maps the canvas's "On hold" to it).
+- **"Area paused"** = an inactive zone. Zones that never went live count too until 14.2c adds the canvas's "Coming soon" state.
+- **Avg. delivery time** = placed → delivered for orders delivered today; **target 30 min** (BUSINESS §13.2's pilot target is 35 min; the canvas says 30). Tell us which one.
+- **Gross sales** = subtotal + delivery, service and small-order fees for orders placed today that were not rejected, cancelled or left unpaid (the KPI dashboard's GMV, before tips and discounts).
+- **"Short of riders"** (amber) = more than 3 live orders per online rider in an area, or live orders with nobody online.
+- **Comparison** is the same hours of the same weekday last week ("vs last Wednesday" at 13:30 means Wednesday 00:00–13:30).
+- **"Today's report"** opens the KPI dashboard (admins only) until 14.2d builds Reports. **"Open sales"** on the hour chart comes with the Sales page in 14.2b (done, Q41).
+- **Sections that come later** (Sales, Product tags, Roles and permissions, Activity logs) are left out of the rail until their PR. Existing pages the canvas has no slot for (merchant applications, low ratings, settings, pilot invites, system) sit under **"More tools"**; 14.2b–d fold applications into Merchants and the rest into Reports or Settings. Tell us if any of them should go.
+- **Global search** finds orders by code, stores and riders by name, and (admins only) staff and promo codes. It never searches customers or phone numbers, to keep personal data out of a box anyone at a desk can type into. Say if coordinators need customer look-up.
+- **"Sample data" chip** on the canvas top bar is a canvas artefact and is not built.
+
 ### Q39. Phase 14 redesign: canvas vs BRAND.md conflicts (decisions taken, please confirm)
 The owner-approved admin and customer canvases (Jha, 2026-12) go beyond BRAND.md. The brief says the canvases win and BRAND.md is updated; each conflict and the choice made:
 - **Radii** 6px controls / 10px panels → **12px / 16px** (canvas cards and inputs).

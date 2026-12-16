@@ -54,7 +54,17 @@ export function RiderReviewQueue(): JSX.Element {
   );
 }
 
-function RiderCard({ rider }: { readonly rider: Wire<RiderReview> }): JSX.Element {
+/**
+ * One rider's KYC checklist and status actions. The console's rider drawer reuses it, and
+ * `onChanged` lets that drawer refresh its own list after an action.
+ */
+export function RiderCard({
+  rider,
+  onChanged,
+}: {
+  readonly rider: Wire<RiderReview>;
+  readonly onChanged?: (() => void) | undefined;
+}): JSX.Element {
   const t = useTranslations("Ops.riders");
   const tOps = useTranslations("Ops");
   const queryClient = useQueryClient();
@@ -72,6 +82,7 @@ function RiderCard({ rider }: { readonly rider: Wire<RiderReview> }): JSX.Elemen
       return null;
     }
     void queryClient.invalidateQueries({ queryKey: ["ops-riders"] });
+    onChanged?.();
     return result.data;
   };
 

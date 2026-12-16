@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-/** Public page: stores apply to join Klik Go (approved by an admin in /admin/merchants). */
+/** Public page: stores apply to join Klik Go (approved by an admin in /admin/stores, Pending review tab). */
 export default async function PartnersPage(): Promise<JSX.Element> {
   const t = await getTranslations("Partners");
   return (

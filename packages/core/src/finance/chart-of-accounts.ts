@@ -36,4 +36,9 @@ export const CHART_OF_ACCOUNTS: Readonly<Record<LedgerAccount, ChartAccount>> = 
     name: "Customer refunds after delivery",
     group: "Cost of revenue",
   },
+  manual_adjustments: {
+    code: "5400",
+    name: "Manual adjustments to stores and riders",
+    group: "Cost of revenue",
+  },
 };
