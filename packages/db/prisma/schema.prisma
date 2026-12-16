@@ -440,6 +440,7 @@ model orders {
   rewards_processed_at                                    DateTime?                    @db.Timestamptz(6)
   kind                                                    order_kind                   @default(store)
   dispatch_offers                                         dispatch_offers[]
+  ledger_adjustments                                      ledger_adjustments[]
   ledger_entries                                          ledger_entries[]
   loyalty_stamps_loyalty_stamps_order_idToorders          loyalty_stamps?              @relation("loyalty_stamps_order_idToorders")
   loyalty_stamps_loyalty_stamps_redeemed_order_idToorders loyalty_stamps[]             @relation("loyalty_stamps_redeemed_order_idToorders")
@@ -548,6 +549,7 @@ model profiles {
   feature_flags                                     feature_flags[]
   invites_invites_accepted_byToprofiles             invites[]                   @relation("invites_accepted_byToprofiles")
   invites_invites_invited_byToprofiles              invites[]                   @relation("invites_invited_byToprofiles")
+  ledger_adjustments                                ledger_adjustments[]
   loyalty_stamps                                    loyalty_stamps[]
   merchant_applications                             merchant_applications[]
   merchants                                         merchants[]
@@ -1141,6 +1143,31 @@ model pabili_requests {
   @@schema("public")
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ledger_adjustments {
+  id                       String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                   Int                 @unique @default(autoincrement())
+  party_type               ledger_party
+  party_id                 String              @db.Uuid
+  order_id                 String?             @db.Uuid
+  amount_centavos          Int
+  reason                   String
+  txn_id                   String              @unique @db.Uuid
+  reverses_id              String?             @unique @db.Uuid
+  created_by               String?             @db.Uuid
+  created_at               DateTime            @default(now()) @db.Timestamptz(6)
+  profiles                 profiles?           @relation(fields: [created_by], references: [id], onUpdate: NoAction)
+  orders                   orders?             @relation(fields: [order_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledger_adjustments       ledger_adjustments? @relation("ledger_adjustmentsToledger_adjustments", fields: [reverses_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  other_ledger_adjustments ledger_adjustments? @relation("ledger_adjustmentsToledger_adjustments")
+
+  @@index([created_at(sort: Desc)], map: "ledger_adjustments_created_idx")
+  @@index([party_type, party_id, created_at(sort: Desc)], map: "ledger_adjustments_party_idx")
+  @@schema("public")
+}
+
 enum app_role {
   customer
   rider
@@ -1209,6 +1236,7 @@ enum ledger_account {
   customer_deposits
   payouts_due
   platform_cash
+  manual_adjustments
 
   @@schema("public")
 }

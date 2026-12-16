@@ -154,7 +154,7 @@ describeDb("row-level security: what each role may change", () => {
     expect(theirs).toMatch(/row-level security/);
   });
 
-  it("payout accounts, payouts and cash hand-ins are written by the server only", async () => {
+  it("payout accounts, payouts, ledger adjustments and cash hand-ins are written by the server only", async () => {
     for (const user of [w.users.ownerA, w.users.riderA1, w.users.admin, w.users.coordA]) {
       const attempts = [
         () =>
@@ -166,6 +166,13 @@ describeDb("row-level security: what each role may change", () => {
           ),
         () =>
           db().query(`update public.payouts set status = 'paid', reference = 'X', paid_at = now()`),
+        () =>
+          db().query(
+            `insert into public.ledger_adjustments (party_type, party_id, amount_centavos, reason, txn_id)
+           values ('merchant', $1, 100000, 'Sneaky credit', gen_random_uuid())`,
+            [w.merchantA],
+          ),
+        () => db().query(`update public.ledger_adjustments set amount_centavos = 99999999`),
         () =>
           db().query(
             `insert into public.cod_remittances (rider_id, zone_id, amount_centavos, reference, ledger_txn_id)

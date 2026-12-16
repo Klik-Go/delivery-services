@@ -75,6 +75,15 @@ import {
   UnconfiguredAccountAuthAdmin,
   parseSentryDsn,
   PrismaKpiRepository,
+  PrismaConsoleOverview,
+  PrismaConsoleSearch,
+  PrismaConsoleMerchants,
+  PrismaConsoleOrders,
+  PrismaConsolePayouts,
+  PrismaConsoleRiders,
+  PrismaConsoleSales,
+  PrismaLedgerAdjustments,
+  PrismaManualOrderLookup,
   PrismaPilotInviteRepository,
   PrismaPilotSettings,
   PrismaPabiliRepository,
@@ -161,6 +170,15 @@ import {
   KycRetentionService,
   SystemStatusService,
   KpiService,
+  ConsoleOverviewService,
+  ConsoleSearchService,
+  ConsoleMerchantsService,
+  ConsoleOrdersService,
+  ConsolePayoutsService,
+  ConsoleRidersService,
+  ConsoleSalesService,
+  LedgerAdjustmentService,
+  ManualOrderService,
   PilotInviteService,
   type Result,
 } from "@klikgo/core";
@@ -252,6 +270,16 @@ export interface Container {
   /** Phase 12: the invite-only pilot and the KPI dashboard. */
   readonly pilotInvites: PilotInviteService;
   readonly kpis: KpiService;
+  readonly consoleOverview: ConsoleOverviewService;
+  readonly consoleSearch: ConsoleSearchService;
+  /** Phase 14.2b: the console's operations lists and their create/edit actions. */
+  readonly consoleOrders: ConsoleOrdersService;
+  readonly manualOrders: ManualOrderService;
+  readonly consoleSales: ConsoleSalesService;
+  readonly ledgerAdjustments: LedgerAdjustmentService;
+  readonly consoleRiders: ConsoleRidersService;
+  readonly consoleMerchants: ConsoleMerchantsService;
+  readonly consolePayouts: ConsolePayoutsService;
   readonly pabili: PabiliService;
   /** Services bound to one request's Supabase session (cookies). */
   forRequest(supabase: SupabaseClient): RequestServices;
@@ -421,6 +449,36 @@ export function createContainer(env: ServerEnv): Container {
     logger,
   });
 
+  const merchantOnboarding = (): Result<MerchantOnboardingService, AppError> => {
+    if (onboarding) return { ok: true, value: onboarding };
+    if (!admin) return err(notConfigured("Merchant approvals"));
+    onboarding = new MerchantOnboardingService({
+      applications: new PrismaMerchantApplicationRepository(prisma),
+      zones: new PrismaZoneLocator(prisma),
+      accounts: new SupabaseStaffAccountGateway(admin, logger),
+      rateLimiter,
+      authz,
+      clock,
+      logger,
+    });
+    return { ok: true, value: onboarding };
+  };
+  const orders = new OrderService({
+    pricing,
+    promos: new PromoService({ promos: new PrismaPromoRepository(prisma), clock }),
+    orders: orderStore,
+    gateways,
+    hasher,
+    authz,
+    clock,
+    logger,
+    notifier: notifications,
+    switches,
+    access: pilotInvites,
+    pilot,
+  });
+  const riderOnboardingStore = new PrismaRiderOnboarding(prisma);
+
   return {
     logger,
     healthService: new HealthService({ clock, version: env.APP_VERSION }),
@@ -465,20 +523,7 @@ export function createContainer(env: ServerEnv): Container {
       rateLimiter,
     }),
     placesConfigured: Boolean(env.GOOGLE_MAPS_API_KEY),
-    merchantOnboarding() {
-      if (onboarding) return { ok: true, value: onboarding };
-      if (!admin) return err(notConfigured("Merchant approvals"));
-      onboarding = new MerchantOnboardingService({
-        applications: new PrismaMerchantApplicationRepository(prisma),
-        zones: new PrismaZoneLocator(prisma),
-        accounts: new SupabaseStaffAccountGateway(admin, logger),
-        rateLimiter,
-        authz,
-        clock,
-        logger,
-      });
-      return { ok: true, value: onboarding };
-    },
+    merchantOnboarding,
     inviteService() {
       if (invite) return { ok: true, value: invite };
       if (!admin) return err(notConfigured("Staff invitations"));
@@ -492,20 +537,7 @@ export function createContainer(env: ServerEnv): Container {
       });
       return { ok: true, value: invite };
     },
-    orders: new OrderService({
-      pricing,
-      promos: new PromoService({ promos: new PrismaPromoRepository(prisma), clock }),
-      orders: orderStore,
-      gateways,
-      hasher,
-      authz,
-      clock,
-      logger,
-      notifier: notifications,
-      switches,
-      access: pilotInvites,
-      pilot,
-    }),
+    orders,
     paymentWebhooks,
     lifecycle,
     dispatch,
@@ -545,7 +577,7 @@ export function createContainer(env: ServerEnv): Container {
     }),
     staffAdmin: new StaffAdminService({ access: consoleAccess, staff: new PrismaStaff(prisma) }),
     riderOnboarding: new RiderOnboardingService({
-      onboarding: new PrismaRiderOnboarding(prisma),
+      onboarding: riderOnboardingStore,
       storage: kycStorage,
       logger,
     }),
@@ -641,6 +673,61 @@ export function createContainer(env: ServerEnv): Container {
     analytics: new AnalyticsService({ analytics: analytics(env, logger), clock, logger }),
     pilotInvites,
     kpis: new KpiService({ access: consoleAccess, kpis: new PrismaKpiRepository(prisma), clock }),
+    consoleOverview: new ConsoleOverviewService({
+      access: consoleAccess,
+      query: new PrismaConsoleOverview(prisma),
+      clock,
+    }),
+    consoleSearch: new ConsoleSearchService({
+      access: consoleAccess,
+      query: new PrismaConsoleSearch(prisma),
+    }),
+    consoleOrders: new ConsoleOrdersService({
+      access: consoleAccess,
+      query: new PrismaConsoleOrders(prisma),
+      clock,
+    }),
+    manualOrders: new ManualOrderService({
+      access: consoleAccess,
+      lookup: new PrismaManualOrderLookup(prisma),
+      orders,
+      // One key per console submission; a double click is caught by the form, not the key.
+      newKey: () => `console-${randomUUID()}`,
+    }),
+    consoleSales: new ConsoleSalesService({
+      access: consoleAccess,
+      query: new PrismaConsoleSales(prisma),
+      clock,
+    }),
+    ledgerAdjustments: new LedgerAdjustmentService({
+      access: consoleAccess,
+      adjustments: new PrismaLedgerAdjustments(prisma),
+      logger,
+    }),
+    consoleRiders: new ConsoleRidersService({
+      access: consoleAccess,
+      query: new PrismaConsoleRiders(prisma),
+      onboarding: riderOnboardingStore,
+      clock,
+    }),
+    consoleMerchants: new ConsoleMerchantsService({
+      access: consoleAccess,
+      query: new PrismaConsoleMerchants(prisma),
+      // Approvals need the service-role key, an admin-entered application does not; without the
+      // key the form explains what to configure, like the public partner form.
+      onboarding: {
+        apply: (input, context) => {
+          const service = merchantOnboarding();
+          return service.ok ? service.value.apply(input, context) : Promise.resolve(service);
+        },
+      },
+      clock,
+    }),
+    consolePayouts: new ConsolePayoutsService({
+      access: consoleAccess,
+      query: new PrismaConsolePayouts(prisma),
+      clock,
+    }),
     pabili: (() => {
       const store = new PrismaPabiliRepository(prisma);
       return new PabiliService({

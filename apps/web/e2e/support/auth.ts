@@ -140,7 +140,7 @@ export async function signedInMerchant(
 export async function signedInStaff(
   baseURL: string,
   role: "merchant_owner" | "merchant_staff" | "coordinator" | "admin",
-  scope: { merchantId?: string; zoneId?: string } = {},
+  scope: { merchantId?: string; zoneId?: string; fullName?: string } = {},
 ): Promise<APIRequestContext> {
   const email = `e2e-${role}-${randomBytes(4).toString("hex")}@example.test`;
   const password = `Pw-${randomBytes(12).toString("base64url")}`;
@@ -159,6 +159,11 @@ export async function signedInStaff(
     `insert into public.user_roles (user_id, role, merchant_id, zone_id) values ($1, $2, $3, $4)`,
     [data.user.id, role, scope.merchantId ?? null, scope.zoneId ?? null],
   );
+  if (scope.fullName)
+    await sql(`update public.profiles set full_name = $1 where id = $2`, [
+      scope.fullName,
+      data.user.id,
+    ]);
   const api = await apiSession(baseURL);
   await expectOk(api.post("/api/auth/password", { data: { email, password } }));
   const enrolment = (await (

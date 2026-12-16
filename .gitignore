@@ -34,3 +34,4 @@ supabase/.temp/
 .vercel
 load/.sessions.json
 load/summary.json
+apps/web/e2e/scratch/
