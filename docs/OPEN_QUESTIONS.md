@@ -4,6 +4,14 @@ Agents add items here when a decision is blocked, docs conflict, or the plan cou
 
 ## Open
 
+### Q42. Customer app 14.3: canvas items without a data source, and other choices (please confirm)
+- **Support page URL.** Every "Get help" opens `/support`, an in-app web view of `NEXT_PUBLIC_SUPPORT_PAGE_URL`. It is not set yet, so the app shows "Support page coming soon". Set it in Vercel (https only); its origin is then the only one the CSP lets the app frame. Nothing about the customer or the order is passed to the page.
+- **Transactions.** Built from orders, payments and refunds: a **payment** per placed order (pending until paid; a cash order counts as paid once it is delivered), a **refund** per successful refund, and a **reward savings** line when a delivered order had a discount. "Tips" shows payments with a rider tip. Months are Manila months; only completed movements count in the chart. **No statement download** yet (the canvas has "Receipts and statements"): tell us the format you want (PDF per month?).
+- **Points, tiers and "Worth ₱124 off".** The canvas shows Klik Go points, Silver/Gold tiers and saved payment methods. KlikGo has **stamps, vouchers and referrals** (Phase 9) and **no saved cards** (PayMongo checkout each time), so Account shows stamps and the referral code instead. Tell us if points/tiers are wanted; that is a new rewards rule in BUSINESS.md.
+- **Notifications filters.** "Orders" = every order update; "Account" = everything else (deals are not sent yet). Chat messages join the inbox in 14.4.
+- **Chats tab.** The canvas's Chats tab and the rider "Chat" / "Call" buttons wait for 14.4; until then the tab bar keeps Home, Search, Cart, Orders, Account.
+- **Language switch.** Account → Preferences has Appearance but no language switch yet (the app follows the browser language and the `NEXT_LOCALE` cookie). It comes with the Sign in screen redesign.
+
 ### Q41. Admin operations 14.2b: canvas actions mapped to the business rules (please confirm)
 The canvas gives every list Create / Edit / Delete. KlikGo keeps money and order history, so **nothing is hard-deleted**; each Delete became the reversible action below, always with a reason in the activity log.
 - **Orders.** Delete → **cancel with a reason** (the state machine decides which statuses can still be cancelled). Edit → **reassign the rider and add a note**: prices, items and addresses are snapshotted when the order is placed, so they are not editable. Create → **manual phone order** for a customer who already has an account and a saved address, **cash on delivery only** (online payment needs the customer's own device). Tell us if you need orders for walk-in people with no account.

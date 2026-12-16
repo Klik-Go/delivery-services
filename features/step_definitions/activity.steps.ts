@@ -13,6 +13,7 @@ interface History {
     readonly kind: string;
     readonly orderId: string;
     readonly amountCentavos: number;
+    readonly state: string;
   }[];
   readonly months: readonly { readonly month: string }[];
 }
@@ -64,7 +65,7 @@ When("{string} marks every update as read", async function (this: KlikWorld, nam
 });
 
 Then(
-  "{string}'s transactions list a payment of {int} centavos for that order",
+  "{string}'s transactions list a completed payment of {int} centavos for that order",
   async function (this: KlikWorld, name: string, amount: number) {
     const orderId = this.retention.orders.get(name);
     assert.ok(orderId, `No order for ${name}`);
@@ -76,6 +77,8 @@ Then(
     );
     assert.ok(payment, "No payment for the delivered order");
     assert.equal(payment.amountCentavos, amount);
+    // Cash is paid to the rider at the door, so a delivered cash order is a completed payment.
+    assert.equal(payment.state, "done");
     assert.ok(Number.isInteger(payment.amountCentavos));
   },
 );

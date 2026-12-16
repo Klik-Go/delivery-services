@@ -20,6 +20,6 @@ Feature: Notifications inbox and transaction history
   Scenario: A delivered order shows up as a payment in the transaction history
     Given a new customer "Mika" signs in on their phone
     And "Mika" has had an order delivered
-    Then "Mika"'s transactions list a payment of 23900 centavos for that order
+    Then "Mika"'s transactions list a completed payment of 23900 centavos for that order
     And "Mika"'s refunds list is empty
     And "Mika"'s spending covers the last 6 months

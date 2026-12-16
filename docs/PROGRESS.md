@@ -33,12 +33,36 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.2a | Redesign — admin console shell + dashboard overview | 🟡 In review (PR open against `main`, now also carries 14.2b) | [Klik-Go/delivery-services#48](https://github.com/Klik-Go/delivery-services/pull/48) | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
 | 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | 🟡 Merged into the 14.2a branch; ships to `main` with #48 | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
 | 14.2c–d | Redesign — catalog and coverage, access and insight | ⬜ Not started | | Stacked on `phase-14-admin-console` (#48), one PR each |
-| 14.3 | Redesign — customer app (18 screens, every state) | ⬜ Not started | | After 14.2 review |
+| 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | branch `phase-14-customer-app` | Built in parallel with 14.2 at the owner's request (2026-12-16). First PR: data + Home, Notifications, Transactions, Get help, Tracking, Account; the remaining screens are listed below. Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | ⬜ Not started | | After 14.3 review |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.3 — Redesign: customer app (branch `phase-14-customer-app`, parallel session)
+Started 2026-12-16 in a second session at the owner's request, in parallel with 14.2 (admin console, other session). Based on `main`; both sessions mark their own items here and keep the other session's entries when merging.
+Source: the owner-approved customer canvas (18 screens, light default + dark, with their states). Choices and gaps: OPEN_QUESTIONS Q42.
+- [x] Data for the new screens: `InboxService` (in-app notifications, unread count, mark read) and `TransactionService` (payments, refunds and reward savings; six months of spending in Manila months, integer centavos) with Prisma repositories, fakes and `GET /api/notifications`, `POST /api/notifications/read`, `GET /api/transactions`
+- [x] App bar: logo + wordmark, "Deliver to" address row, inbox bell with unread dot, cart badge; bottom tabs with the purple pill (Orders tab also covers Transactions, Account covers Rewards)
+- [x] Home: greeting card on MagicRings (text never on the rings), live order card with the six-step bar, categories (+ Pabili), offers rail; no-address, outside-our-area and no-stores states
+- [x] Notifications: All / Orders / Account filters, unread marks, mark all as read, older pages, push opt-in; loading, empty ("All caught up") and couldn't-load states
+- [x] Transactions: this month's spent / saved / refunded / tips (count-up), spending as a purple + sky bar chart ↔ table (same numbers), All / Payments / Refunds / Rewards / Tips, detail sheet with a link to the order; loading, nothing-yet and couldn't-load states; Orders ↔ Transactions tabs
+- [x] Support: every "Get help" opens `/support`, the KlikGo support page in an in-app web view with Done, "Open in your browser" and a "Call 911 first" line; loading, offline and not-set-up states; `NEXT_PUBLIC_SUPPORT_PAGE_URL` (https only; placeholder until set); CSP `frame-src` allows only that origin. No support forms, tickets or prefill (none existed in the customer app)
+- [x] Tracking: status card with live pulse, six-step progress in a panel, delivery PIN, free-cancel note, Get help, loading and error states (rider chat and masked call buttons are 14.4)
+- [x] Account: profile (masked number), rewards and referral code, Ordering (addresses, Pabili, Orders and transactions, Rewards), Preferences (Appearance, Light first; Notifications), Support and legal (Help opens the support page), data download and delete
+- [x] Route error boundary and floating offline notice for every customer screen
+- [ ] Sign in (phone, code, wrong code; English/Filipino): still the 14.1 look
+- [ ] Search (recent searches, dishes/stores, sort, price): still the 14.1 look
+- [ ] Store menu (closed state, cart bar): still the 14.1 look
+- [ ] Cart (price changed state): still the 14.1 look
+- [ ] Checkout and Payment (slot picker, saved methods; ₱10/₱20/₱50 tips and landmark already exist): still the 14.1 look
+- [ ] Orders (In progress / Past sections, All / Delivered / Cancelled filter): tabs added, list still the 14.1 look
+- [ ] Add address and Pabili: still the 14.1 look
+- [x] Evidence: Vitest (core 603, web 93, ui 23 passing locally), Cucumber `features/customer/inbox-and-transactions.feature` (3 scenarios passing locally), Playwright `e2e/customer-app.spec.ts` (Pixel 7 + desktop, axe light + dark, screenshots via `E2E_SCREENSHOT_DIR`; runs in CI)
+- Chats inbox, chat with the store, chat with the rider and masked calls: Phase 14.4 (not in this PR).
+
+Next: the remaining screens above (same branch or a follow-up PR, as the owner prefers), then 14.4 chats and masked calls.
+
 ### Phase 14.2b — Redesign: admin operations (branch `phase-14-admin-operations`, stacked on 14.2a)
 Source: admin canvas screens "Orders", "Sales", "Riders", "Merchants", "Payouts" (desktop + phone, light + dark). How each Create / Edit / Delete maps to the business rules: OPEN_QUESTIONS Q41.
 - [x] Core console services (`ConsoleOrdersService`, `ManualOrderService`, `ConsoleSalesService`, `LedgerAdjustmentService`, `ConsoleRidersService`, `ConsoleMerchantsService`, `ConsolePayoutsService`) on ports with in-memory fakes and unit tests; shared paging, scope narrowing and audited CSV exports (`klikgo-<list>-<Manila date>.csv`, no phone or account numbers).

@@ -143,7 +143,9 @@ export class PrismaTransactionRepository implements ITransactionRepository {
     const records: TransactionRecord[] = [];
     for (const order of orders) {
       const storeName = order.merchants?.name ?? null;
-      const state = paymentState(order.payment_status);
+      // Cash is handed to the rider at the door, so a delivered cash order is paid.
+      const cashDelivered = order.payment_method === "cod" && order.status === "delivered";
+      const state = cashDelivered ? "done" : paymentState(order.payment_status);
       // A cancelled order that was never paid moved no money.
       if (!(state === "pending" && ENDED_UNPAID.includes(order.status))) {
         records.push({
@@ -156,7 +158,11 @@ export class PrismaTransactionRepository implements ITransactionRepository {
           amountCentavos: order.total_centavos,
           tipCentavos: order.tip_centavos,
           state,
-          at: order.payments?.paid_at ?? order.placed_at ?? order.created_at,
+          at:
+            order.payments?.paid_at ??
+            (cashDelivered ? order.delivered_at : null) ??
+            order.placed_at ??
+            order.created_at,
         });
       }
       if (order.discount_centavos > 0 && order.status === "delivered") {
