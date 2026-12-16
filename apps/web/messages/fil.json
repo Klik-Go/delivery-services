@@ -2432,6 +2432,24 @@
       "failedLead": "Walang nakuhang pera, at naka-save ang order mo nang 15 minuto. Puwede kang magbayad ulit o i-cancel ito sa ibaba.",
       "tryAgain": "Subukan ulit ang {method}",
       "trust": "Hindi nakikita ng Klik Go ang detalye ng card o wallet mo. Ang PayMongo ang humahawak ng bayad, at doon din ibinabalik ang refund."
+    },
+    "orders": {
+      "failedLead": "Tingnan ang koneksyon mo, saka subukan ulit.",
+      "retry": "Subukan ulit",
+      "emptyTitle": "Wala ka pang order",
+      "emptyLead": "Kapag umorder ka, masusundan mo ito nang live dito at mauulit mo ang paborito mo sa isang tap.",
+      "browse": "Maghanap ng makakain",
+      "inProgress": "Kasalukuyan",
+      "track": "I-track",
+      "past": "Mga nakaraang order",
+      "filter": "I-filter ang mga nakaraang order",
+      "filters": {
+        "all": "Lahat",
+        "delivered": "Naihatid",
+        "cancelled": "Kinansela"
+      },
+      "noneForFilter": "Wala pang order dito.",
+      "rated": "Na-rate na"
     }
   }
 }

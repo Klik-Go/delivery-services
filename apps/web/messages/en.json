@@ -2432,6 +2432,24 @@
       "failedLead": "No money was taken, and your order is saved for 15 minutes. You can pay again or cancel it below.",
       "tryAgain": "Try {method} again",
       "trust": "Klik Go never sees your card or wallet details. Payments are handled by PayMongo, and refunds go back to the same method."
+    },
+    "orders": {
+      "failedLead": "Check your connection, then try again.",
+      "retry": "Try again",
+      "emptyTitle": "No orders yet",
+      "emptyLead": "When you order, you'll follow it live here and reorder favourites in one tap.",
+      "browse": "Find something to eat",
+      "inProgress": "In progress",
+      "track": "Track",
+      "past": "Past orders",
+      "filter": "Filter past orders",
+      "filters": {
+        "all": "All",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "noneForFilter": "No orders here yet.",
+      "rated": "Rated"
     }
   }
 }
