@@ -59,8 +59,8 @@ function liveClient(): Promise<SupabaseClient | null> {
   return pending;
 }
 
-/** Broadcast events: order changes, offers to a rider, and the assigned rider moving. */
-export type LiveEvent = "status" | "offer" | "location";
+/** Broadcast events: order changes, offers to a rider, the assigned rider moving, new chat messages. */
+export type LiveEvent = "status" | "offer" | "location" | "chat";
 
 const STATUS_ONLY: readonly LiveEvent[] = ["status"];
 

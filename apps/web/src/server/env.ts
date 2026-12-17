@@ -88,6 +88,11 @@ const ServerEnvSchema = z
       (value) => (value === "" ? undefined : value),
       z.enum(["gemini", "fake"]).optional(),
     ),
+    // "fake" pretends private rider calls connect (local dev, Cucumber, Playwright only).
+    CALL_BRIDGE: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.enum(["fake"]).optional(),
+    ),
   })
   .transform((env) => ({
     ...env,

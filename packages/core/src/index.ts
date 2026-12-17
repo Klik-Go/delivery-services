@@ -23,3 +23,4 @@ export * from "./shared/file-type";
 export * from "./pilot";
 export * from "./pabili";
 export * from "./console";
+export * from "./chat";

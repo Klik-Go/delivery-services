@@ -20,6 +20,7 @@ import { fetchData, requestJson } from "@/lib/post-json";
 import { useLiveTopic } from "@/lib/realtime";
 import { googleMapsLink, secondsLeft, wazeLink } from "@/lib/rider-location";
 import { RateCustomers } from "@/components/retention/rate-customers";
+import { CustomerContact } from "@/components/chat/customer-contact";
 import { PabiliFloat } from "./pabili-float";
 import { PabiliShopping } from "./pabili-job";
 import { SwipeConfirm } from "./swipe-confirm";
@@ -373,6 +374,7 @@ function JobCard({
             <Phone className="size-4" aria-hidden /> {job.contactPhone} · {t("callSoon")}
           </p>
         ) : null}
+        <CustomerContact orderId={job.orderId} />
       </div>
       <NavLinks to={toStore ? job.store.location : job.dropoff.location} />
 

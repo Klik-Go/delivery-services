@@ -16,5 +16,6 @@ export * from "./pabili";
 export * from "./appearance";
 export * from "./console";
 export * from "./console-records";
+export * from "./chat";
 export * from "./console-catalog";
 export * from "./console-access";

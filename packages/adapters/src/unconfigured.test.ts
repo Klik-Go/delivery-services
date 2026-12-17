@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  UnconfiguredCallBridge,
   UnconfiguredDeliveryProofStorage,
   UnconfiguredKycStorage,
   UnconfiguredMenuParser,
@@ -17,6 +18,11 @@ describe("unconfigured adapters", () => {
     const kyc = new UnconfiguredKycStorage();
     expect((await kyc.signedUrl()).ok).toBe(false);
     expect((await kyc.upload()).ok).toBe(false);
+  });
+
+  it("says private calls are not switched on yet instead of calling anyone", async () => {
+    const call = await new UnconfiguredCallBridge().connect();
+    expect(!call.ok && call.error.code).toBe("UNAVAILABLE");
   });
 
   it("still builds public photo URLs from the project URL", () => {
