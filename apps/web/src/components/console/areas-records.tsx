@@ -331,6 +331,7 @@ export function AreasRecords({ isAdmin }: { readonly isAdmin: boolean }): JSX.El
                 onEdit: isAdmin ? setEditing : undefined,
                 onDelete: isAdmin ? setSwitching : undefined,
                 deleteLabel: t("pause"),
+                deleteIcon: Pause,
                 can: (action, row) => action === "edit" || row.status === "live",
               }}
             />

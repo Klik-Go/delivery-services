@@ -233,6 +233,7 @@ export function TagsRecords(): JSX.Element {
                 onEdit: setEditing,
                 onDelete: setArchiving,
                 deleteLabel: t("archive"),
+                deleteIcon: Archive,
                 can: (_action, row) => row.archivedAt === null,
               }}
             />
@@ -371,12 +372,7 @@ function TagName({ row }: { readonly row: Row }): JSX.Element {
   return (
     <span className="flex items-center gap-2.5">
       <Swatch color={row.color} />
-      <span className="flex min-w-0 flex-col">
-        <span className="font-semibold">{row.name}</span>
-        {row.description ? (
-          <span className="text-label text-ink-muted line-clamp-1">{row.description}</span>
-        ) : null}
-      </span>
+      <span className="font-semibold">{row.name}</span>
     </span>
   );
 }

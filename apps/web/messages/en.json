@@ -2337,7 +2337,10 @@
     "pauseTitle": "Pause {code}?",
     "pauseBody": "Customers can't use the code until you resume it. Orders that already used it keep their discount.",
     "resumeTitle": "Resume {code}?",
-    "resumeBody": "Customers can use the code again until it ends or runs out."
+    "resumeBody": "Customers can use the code again until it ends or runs out.",
+    "minSpendShort": "Minimum spend",
+    "budgetShort": "Budget",
+    "eligibility": "Eligible orders"
   },
   "ConsoleAreas": {
     "title": "Allowed areas",

@@ -271,6 +271,7 @@ export function PromosRecords({ zones }: { readonly zones: readonly ZoneOption[]
                 onEdit: setEditing,
                 onDelete: setSwitching,
                 deleteLabel: t("pause"),
+                deleteIcon: Pause,
                 can: (action, row) =>
                   action === "edit" || row.status === "active" || row.status === "scheduled",
               }}
@@ -331,11 +332,11 @@ export function PromosRecords({ zones }: { readonly zones: readonly ZoneOption[]
               items={[
                 { label: t("columns.status"), value: statusPill(viewing) },
                 { label: t("columns.discount"), value: discountText(viewing) },
-                { label: t("minSpend"), value: formatPeso(viewing.minSubtotalCentavos) },
+                { label: t("minSpendShort"), value: formatPeso(viewing.minSubtotalCentavos) },
                 { label: t("columns.usage"), value: usageText(viewing) },
                 { label: t("perCustomer"), value: count(viewing.perUserLimit) },
                 {
-                  label: t("budget"),
+                  label: t("budgetShort"),
                   value:
                     viewing.budgetCentavos === null
                       ? t("noBudget")
@@ -347,7 +348,7 @@ export function PromosRecords({ zones }: { readonly zones: readonly ZoneOption[]
                 { label: t("columns.valid"), value: validText(viewing) },
                 { label: t("columns.scope"), value: scopeText(viewing) },
                 {
-                  label: t("firstOrders"),
+                  label: t("eligibility"),
                   value:
                     viewing.firstOrders === null
                       ? t("anyOrder")

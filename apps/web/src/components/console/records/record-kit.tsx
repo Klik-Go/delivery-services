@@ -355,6 +355,8 @@ export interface RowActionsSpec<Row> {
   /** Hide an action for a row (a delivered order cannot be cancelled). */
   readonly can?: ((action: "edit" | "delete", row: Row) => boolean) | undefined;
   readonly deleteLabel?: string | undefined;
+  /** The icon for the hold action when it isn't a delete (pause, archive); defaults to a bin. */
+  readonly deleteIcon?: LucideIcon | undefined;
 }
 
 /**
@@ -493,7 +495,7 @@ function IconActions<Row>({
   if (spec.onDelete && allowed(spec, "delete", row))
     items.push({
       key: "delete",
-      icon: Trash2,
+      icon: spec.deleteIcon ?? Trash2,
       label: spec.deleteLabel ?? t("delete"),
       run: () => spec.onDelete?.(row),
       danger: true,
@@ -525,6 +527,7 @@ function CardActions<Row>({
 }): JSX.Element {
   const t = useTranslations("Records");
   const name = spec.name(row);
+  const DeleteIcon = spec.deleteIcon ?? Trash2;
   return (
     <div className="border-rule flex gap-2 border-t pt-3">
       {spec.onView ? (
@@ -556,7 +559,7 @@ function CardActions<Row>({
           onClick={() => spec.onDelete?.(row)}
           className={cn(ICON_BUTTON, "text-seal hover:border-seal hover:text-seal")}
         >
-          <Trash2 aria-hidden className="size-4" />
+          <DeleteIcon aria-hidden className="size-4" />
         </button>
       ) : null}
     </div>

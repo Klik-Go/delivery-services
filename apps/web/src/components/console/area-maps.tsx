@@ -87,7 +87,7 @@ export function CoverageMap({
       ref={container}
       role="img"
       aria-label={t("mapLabel", { count: outlines.length })}
-      className="h-64 w-full lg:h-80"
+      className="isolate h-64 w-full lg:h-80"
     />
   );
 }
@@ -184,7 +184,7 @@ export function OutlineInput({
       <div
         ref={container}
         aria-describedby={describedBy}
-        className="rounded-control border-rule-strong h-64 w-full overflow-hidden border"
+        className="rounded-control border-rule-strong isolate h-64 w-full overflow-hidden border"
       />
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-label text-ink-muted mr-auto">

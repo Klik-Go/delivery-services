@@ -2337,7 +2337,10 @@
     "pauseTitle": "I-pause ang {code}?",
     "pauseBody": "Hindi magagamit ng customer ang code hangga't hindi mo itinutuloy. Hindi mababago ang diskuwento ng mga order na gumamit na nito.",
     "resumeTitle": "Ituloy ang {code}?",
-    "resumeBody": "Magagamit ulit ng customer ang code hanggang matapos o maubos ito."
+    "resumeBody": "Magagamit ulit ng customer ang code hanggang matapos o maubos ito.",
+    "minSpendShort": "Minimum na gastos",
+    "budgetShort": "Budget",
+    "eligibility": "Mga order na puwede"
   },
   "ConsoleAreas": {
     "title": "Mga pinapayagang lugar",

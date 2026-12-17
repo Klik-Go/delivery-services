@@ -89,7 +89,7 @@ export function OpsMap({
     <div>
       <div
         ref={container}
-        className="border-border h-72 w-full overflow-hidden rounded-xl border"
+        className="border-border isolate h-72 w-full overflow-hidden rounded-xl border"
         aria-describedby="ops-map-label"
       />
       <p id="ops-map-label" className="sr-only">
