@@ -1,4 +1,5 @@
 import "server-only";
+import { requestMemo } from "@klikgo/adapters";
 import type { SessionUser } from "@klikgo/core";
 import { cache } from "react";
 import { getContainer } from "../container";
@@ -11,7 +12,11 @@ import { createSupabaseServerClient } from "../supabase/server-client";
  * (getUser on the cookie's token, not the unverified cookie contents); roles come from user_roles in the database, never from the
  * browser or JWT claims. Cached per request.
  */
-export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+export const getSessionUser = cache(
+  (): Promise<SessionUser | null> => requestMemo("session-user", loadSessionUser),
+);
+
+async function loadSessionUser(): Promise<SessionUser | null> {
   if (!supabaseSettings()) return null;
   const supabase = await createSupabaseServerClient();
   // Only the raw token is read from the cookie session; getUser(token) then verifies that exact
@@ -31,4 +36,4 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     roles,
     aal: assuranceLevelOf(session.access_token),
   };
-});
+}

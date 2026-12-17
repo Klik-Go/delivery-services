@@ -46,6 +46,8 @@ export interface World {
   readonly items: Record<"A" | "B" | "pending", string>;
   /** Product tags: a live one, a hidden one and an archived one; each is on store A's item. */
   readonly tags: Record<"live" | "hidden" | "archived", string>;
+  /** A custom console role ("World marketing", built on admin) that nobody holds yet. */
+  readonly consoleRole: string;
 }
 
 export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<World> {
@@ -417,6 +419,12 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
      on conflict (key) do nothing`,
   );
 
+  const consoleRole = await db.query<{ id: string }>(
+    `insert into public.console_roles (name, base_role, permissions, created_by)
+     values ('World marketing', 'admin', array['promos.view', 'tags.view'], $1) returning id`,
+    [admin],
+  );
+
   return {
     users: {
       customer1,
@@ -446,5 +454,6 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     pabili1,
     items: { A: itemA, B: items.B ?? "", pending: items.pending ?? "" },
     tags,
+    consoleRole: consoleRole.rows[0]?.id ?? "",
   };
 }

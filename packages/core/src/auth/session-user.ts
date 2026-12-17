@@ -1,10 +1,20 @@
-import type { AppRole } from "@klikgo/types";
+import type { AppRole, ConsolePermission } from "@klikgo/types";
+
+/** A custom console role narrowing an admin or coordinator grant (Phase 14.2d). */
+export interface ConsoleRoleGrant {
+  readonly id: string;
+  readonly name: string;
+  /** The console permissions the person keeps; never more than the base role's. */
+  readonly permissions: readonly ConsolePermission[];
+}
 
 /** A role the user holds, with the merchant or zone it is scoped to. */
 export interface RoleGrant {
   readonly role: AppRole;
   readonly merchantId: string | null;
   readonly zoneId: string | null;
+  /** Present when a custom console role narrows this admin or coordinator grant. */
+  readonly consoleRole?: ConsoleRoleGrant;
 }
 
 /** Supabase Auth assurance level: aal2 means the second factor (TOTP) was verified this session. */

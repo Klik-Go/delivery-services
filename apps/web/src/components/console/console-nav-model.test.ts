@@ -1,9 +1,15 @@
+import { BUILT_IN_CONSOLE_PERMISSIONS } from "@klikgo/core";
 import { describe, expect, it } from "vitest";
 import { consoleNav, initials, isCurrent } from "./console-nav-model";
 
+const ADMIN = { fullAdmin: true, permissions: BUILT_IN_CONSOLE_PERMISSIONS.admin };
+const COORDINATOR = { fullAdmin: false, permissions: BUILT_IN_CONSOLE_PERMISSIONS.coordinator };
+const keysOf = (groups: ReturnType<typeof consoleNav>): string[] =>
+  groups.flatMap((g) => g.entries.map((e) => e.key));
+
 describe("console navigation", () => {
   it("gives admins every section in the canvas order", () => {
-    const groups = consoleNav(true);
+    const groups = consoleNav(ADMIN);
     expect(groups.map((g) => g.key)).toEqual([
       "overview",
       "operations",
@@ -14,20 +20,27 @@ describe("console navigation", () => {
       "insight",
       "tools",
     ]);
-    expect(groups.flatMap((g) => g.entries.map((e) => e.key))).toContain("users");
+    expect(groups.find((g) => g.key === "people")?.entries.map((e) => [e.key, e.href])).toEqual([
+      ["users", "/admin/users"],
+      ["roles", "/admin/roles"],
+    ]);
+    expect(groups.find((g) => g.key === "insight")?.entries.map((e) => e.key)).toEqual([
+      "reports",
+      "logs",
+    ]);
   });
 
   it("lists Product tags before Promo codes under catalog and marketing, for admins only", () => {
-    const catalog = consoleNav(true).find((g) => g.key === "catalog");
+    const catalog = consoleNav(ADMIN).find((g) => g.key === "catalog");
     expect(catalog?.entries.map((e) => [e.key, e.href])).toEqual([
       ["tags", "/admin/tags"],
       ["promos", "/admin/promos"],
     ]);
-    expect(consoleNav(false).map((g) => g.key)).not.toContain("catalog");
+    expect(consoleNav(COORDINATOR).map((g) => g.key)).not.toContain("catalog");
   });
 
   it("hides platform-wide sections from area coordinators", () => {
-    const keys = consoleNav(false).flatMap((g) => g.entries.map((e) => e.key));
+    const keys = keysOf(consoleNav(COORDINATOR));
     expect(keys).toEqual([
       "dashboard",
       "orders",
@@ -37,7 +50,17 @@ describe("console navigation", () => {
       "payouts",
       "tickets",
     ]);
-    expect(consoleNav(false).map((g) => g.key)).not.toContain("people");
+    expect(consoleNav(COORDINATOR).map((g) => g.key)).not.toContain("people");
+  });
+
+  it("lists only what a custom console role keeps, plus the dashboard", () => {
+    const marketing = { fullAdmin: false, permissions: ["promos.view", "tags.view", "logs.view"] as const };
+    expect(keysOf(consoleNav({ ...marketing, permissions: [...marketing.permissions] }))).toEqual([
+      "dashboard",
+      "tags",
+      "promos",
+      "logs",
+    ]);
   });
 
   it("marks the dashboard only on its own page and sections on their sub-pages", () => {

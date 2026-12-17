@@ -11,7 +11,7 @@ const check = process.argv.includes("--check");
 
 /** Domain groups, in reading order. Every public table must appear exactly once. */
 const DOMAINS = [
-  ["People, roles and zones", ["profiles", "user_roles", "invites", "zones", "addresses"]],
+  ["People, roles and zones", ["profiles", "user_roles", "console_roles", "invites", "zones", "addresses"]],
   [
     "Merchants and menus",
     [

@@ -17,3 +17,4 @@ export * from "./appearance";
 export * from "./console";
 export * from "./console-records";
 export * from "./console-catalog";
+export * from "./console-access";

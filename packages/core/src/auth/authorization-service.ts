@@ -1,4 +1,5 @@
-import type { AppRole } from "@klikgo/types";
+import type { AppRole, ConsolePermission } from "@klikgo/types";
+import { consolePermissionsOf, isFullAdmin } from "./console-permissions";
 import { STAFF_ROLES, type SessionUser } from "./session-user";
 
 /** The four app surfaces (route groups) of docs/ARCHITECTURE.md §5. */
@@ -18,6 +19,10 @@ export type Action =
   | { readonly type: "ops.zone"; readonly zoneId: string }
   /** Platform-wide settings, zones, stores and staff (admins only). */
   | { readonly type: "ops.platform" }
+  /** One console permission (module.operation), after any custom console role narrows it. */
+  | { readonly type: "console.permission"; readonly permission: ConsolePermission }
+  /** Console tools outside the permission matrix (settings, system): a full admin only. */
+  | { readonly type: "console.full_admin" }
   | {
       readonly type: "order.view";
       readonly customerId: string;
@@ -90,6 +95,14 @@ export class AuthorizationService {
         );
       case "ops.platform":
         return this.check(user, { roles: ["admin"], requiresMfa: true }, () => true);
+      case "console.permission":
+        return this.check(
+          user,
+          { roles: ["admin", "coordinator"], requiresMfa: true },
+          () => consolePermissionsOf(user).has(action.permission),
+        );
+      case "console.full_admin":
+        return this.check(user, { roles: ["admin"], requiresMfa: true }, () => isFullAdmin(user));
       case "order.view":
         // The customer sees their own order; staff see their store's or zone's (with TOTP).
         if (user.id === action.customerId) return ALLOWED;

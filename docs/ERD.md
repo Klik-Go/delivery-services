@@ -15,6 +15,7 @@ erDiagram
   profiles |o--o{ cod_remittances : "received_by"
   zones ||--o{ cod_remittances : "zone_id"
   profiles ||--o{ consents : "user_id"
+  profiles |o--o{ console_roles : "created_by"
   profiles ||--o{ device_push_subscriptions : "user_id"
   profiles |o--o{ feature_flags : "updated_by"
   zones ||--o{ fee_rules : "zone_id"
@@ -52,6 +53,7 @@ erDiagram
   profiles |o--o{ settlement_runs : "started_by"
   profiles |o--o{ support_tickets : "resolved_by"
   zones ||--o{ support_tickets : "zone_id"
+  console_roles |o--o{ user_roles : "console_role_id"
   profiles |o--o{ user_roles : "granted_by"
   merchants |o--o{ user_roles : "merchant_id"
   profiles ||--o{ user_roles : "user_id"
@@ -78,6 +80,18 @@ erDiagram
     uuid zone_id FK, UK
     uuid granted_by FK
     timestamptz created_at
+    uuid console_role_id FK
+  }
+  console_roles {
+    uuid id PK
+    text name
+    text description
+    app_role base_role
+    text_array permissions
+    timestamptz archived_at
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
   }
   invites {
     uuid id PK
@@ -863,6 +877,7 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 | `audit_logs` | on | `audit_logs_select_admin` (select · authenticated) |
 | `cod_remittances` | on | `cod_remittances_select` (select · authenticated) |
 | `consents` | on | `consents_select` (select · authenticated) |
+| `console_roles` | on | `console_roles_select_admin` (select · authenticated) |
 | `device_push_subscriptions` | on | `device_push_subscriptions_own` (all · authenticated) |
 | `dispatch_offers` | on | `dispatch_offers_select` (select · authenticated) |
 | `feature_flags` | on | `feature_flags_select` (select · authenticated) |

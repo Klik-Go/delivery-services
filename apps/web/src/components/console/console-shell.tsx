@@ -7,8 +7,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type JSX, type ReactNode } from "react";
 import { ThemeToggleButton } from "@/components/theme/theme-switch";
+import type { ConsoleAccessView } from "@/lib/console-rules";
 import { postJson } from "@/lib/post-json";
 import { AttentionBell } from "./attention-bell";
+import { ConsoleAccessProvider } from "./console-access";
 import {
   MOBILE_TABS,
   consoleNav,
@@ -35,18 +37,19 @@ const ICON_BUTTON =
  */
 export function ConsoleShell({
   title,
-  isAdmin,
+  access,
   viewer,
   children,
 }: {
   readonly title: string;
-  readonly isAdmin: boolean;
+  /** What the viewer may open and change (sections, buttons). */
+  readonly access: ConsoleAccessView;
   readonly viewer: ConsoleViewer;
   readonly children: ReactNode;
 }): JSX.Element {
   const t = useTranslations("Console");
   const pathname = usePathname() ?? "/admin";
-  const groups = consoleNav(isAdmin);
+  const groups = consoleNav(access);
   const more = useRef<HTMLDialogElement>(null);
   const entries = groups.flatMap((group) => group.entries);
   const tabs = MOBILE_TABS.map((key) => entries.find((entry) => entry.key === key)).filter(
@@ -119,7 +122,7 @@ export function ConsoleShell({
         </header>
 
         <main id="main" className="min-w-0 flex-1 px-4 pt-4 pb-28 lg:px-8 lg:pt-6 lg:pb-10">
-          {children}
+          <ConsoleAccessProvider access={access}>{children}</ConsoleAccessProvider>
         </main>
       </div>
 
