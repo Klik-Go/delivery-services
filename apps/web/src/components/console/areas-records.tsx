@@ -148,12 +148,7 @@ export function AreasRecords({ isAdmin }: { readonly isAdmin: boolean }): JSX.El
     {
       key: "area",
       header: t("columns.area"),
-      cell: (row) => (
-        <span className="flex min-w-0 flex-col">
-          <span className="font-semibold">{row.name}</span>
-          <span className="text-label text-ink-muted">{place(row)}</span>
-        </span>
-      ),
+      cell: (row) => <AreaName name={row.name} place={place(row)} />,
     },
     {
       key: "boundary",
@@ -322,7 +317,7 @@ export function AreasRecords({ isAdmin }: { readonly isAdmin: boolean }): JSX.El
               columns={columns}
               rows={data.rows}
               rowKey={(row) => row.id}
-              title={(row) => <span className="font-semibold">{row.name}</span>}
+              title={(row) => <AreaName name={row.name} place={place(row)} />}
               status={statusPill}
               empty={q || region || zoneType ? t("emptyFiltered") : t(`empty.${tab}`)}
               actions={{
@@ -464,6 +459,15 @@ export function AreasRecords({ isAdmin }: { readonly isAdmin: boolean }): JSX.El
         </>
       ) : null}
     </div>
+  );
+}
+
+function AreaName({ name, place }: { readonly name: string; readonly place: string }): JSX.Element {
+  return (
+    <span className="flex min-w-0 flex-col">
+      <span className="font-semibold">{name}</span>
+      <span className="text-label text-ink-muted">{place}</span>
+    </span>
   );
 }
 
