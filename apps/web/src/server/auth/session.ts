@@ -12,8 +12,8 @@ import { createSupabaseServerClient } from "../supabase/server-client";
  * (getUser on the cookie's token, not the unverified cookie contents); roles come from user_roles in the database, never from the
  * browser or JWT claims. Cached per request.
  */
-export const getSessionUser = cache(
-  (): Promise<SessionUser | null> => requestMemo("session-user", loadSessionUser),
+export const getSessionUser = cache((): Promise<SessionUser | null> =>
+  requestMemo("session-user", loadSessionUser),
 );
 
 async function loadSessionUser(): Promise<SessionUser | null> {

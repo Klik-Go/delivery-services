@@ -80,6 +80,18 @@ export interface IStaffAccountGateway {
   createInvite(
     email: string,
   ): Promise<Result<{ readonly userId: string; readonly tokenHash: string }, AppError>>;
+  /** A fresh one-time link for an existing account to choose its password (invite resend). */
+  passwordLink(email: string): Promise<Result<{ readonly tokenHash: string }, AppError>>;
+  /** Removes the account's authenticator (TOTP) factors, so it sets one up again. */
+  removeTotp(userId: string): Promise<Result<{ readonly removed: number }, AppError>>;
+}
+
+/** Writes staff sign-ins to the activity log (never the typed email or password). */
+export interface ISignInAudit {
+  /** The second factor passed: the person is fully signed in. */
+  signedIn(userId: string): Promise<void>;
+  /** A wrong password for an existing account (unknown emails leave no trace). */
+  failed(email: string): Promise<void>;
 }
 
 /** Reads and grants roles in user_roles. */

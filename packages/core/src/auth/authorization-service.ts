@@ -96,10 +96,8 @@ export class AuthorizationService {
       case "ops.platform":
         return this.check(user, { roles: ["admin"], requiresMfa: true }, () => true);
       case "console.permission":
-        return this.check(
-          user,
-          { roles: ["admin", "coordinator"], requiresMfa: true },
-          () => consolePermissionsOf(user).has(action.permission),
+        return this.check(user, { roles: ["admin", "coordinator"], requiresMfa: true }, () =>
+          consolePermissionsOf(user).has(action.permission),
         );
       case "console.full_admin":
         return this.check(user, { roles: ["admin"], requiresMfa: true }, () => isFullAdmin(user));

@@ -223,7 +223,9 @@ describeDb("row-level security: who can see which rows", () => {
     await db().query(`update public.profiles set status = 'suspended' where id = any($1)`, [
       [w.users.admin, w.users.ownerA],
     ]);
-    expect(await seen("admin", `select id from public.console_roles where id = $1`, [w.consoleRole])).toEqual([]);
+    expect(
+      await seen("admin", `select id from public.console_roles where id = $1`, [w.consoleRole]),
+    ).toEqual([]);
     const orders = `select id from public.orders where id = any($1)`;
     expect(await seen("admin", orders, [[w.order1, w.order2]])).toEqual([]);
     expect(await seen("ownerA", orders, [[w.order1, w.order3]])).toEqual([]);

@@ -20,7 +20,9 @@ function adminRouteKeys(): string[] {
   return filesNamed(join(APP, "api", "admin"), "route.ts").flatMap((file) => {
     const path = `/${relative(APP, file).split(sep).slice(0, -1).join("/")}`;
     const methods = [
-      ...readFileSync(file, "utf8").matchAll(/export async function (GET|POST|PATCH|PUT|DELETE)\b/g),
+      ...readFileSync(file, "utf8").matchAll(
+        /export async function (GET|POST|PATCH|PUT|DELETE)\b/g,
+      ),
     ].map((match) => match[1]);
     return methods.map((method) => `${method} ${path}`);
   });

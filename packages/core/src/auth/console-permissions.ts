@@ -8,9 +8,7 @@ import {
 import type { SessionUser } from "./session-user";
 
 const all = (module: ConsoleModule): ConsolePermission[] =>
-  (["view", "create", "edit", "delete"] as const).map(
-    (op): ConsolePermission => `${module}.${op}`,
-  );
+  (["view", "create", "edit", "delete"] as const).map((op): ConsolePermission => `${module}.${op}`);
 
 /**
  * What each built-in role may do in the admin console. This mirrors the services' own checks

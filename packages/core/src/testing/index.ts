@@ -19,3 +19,4 @@ export * from "./activity-fakes";
 export * from "./console-fakes";
 export * from "./console-records-fakes";
 export * from "./console-catalog-fakes";
+export * from "./console-access-fakes";

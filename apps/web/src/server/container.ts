@@ -85,6 +85,10 @@ import {
   PrismaConsolePayouts,
   PrismaConsolePromos,
   PrismaConsoleTags,
+  PrismaConsoleRoles,
+  PrismaConsoleUsers,
+  PrismaConsoleLogs,
+  PrismaSignInAudit,
   PrismaEntityActivity,
   PrismaConsoleRiders,
   PrismaConsoleSales,
@@ -186,6 +190,10 @@ import {
   ConsolePayoutsService,
   ConsolePromosService,
   ConsoleTagsService,
+  ConsoleRolesService,
+  ConsoleUsersService,
+  ConsoleLogsService,
+  type IStaffAccountGateway,
   ConsoleRidersService,
   ConsoleSalesService,
   LedgerAdjustmentService,
@@ -297,6 +305,10 @@ export interface Container {
   readonly consoleTags: ConsoleTagsService;
   readonly consolePromos: ConsolePromosService;
   readonly consoleAreas: ConsoleAreasService;
+  readonly consoleRoles: ConsoleRolesService;
+  /** Invites, resends and two-step resets need the service-role key; listing does not. */
+  readonly consoleUsers: ConsoleUsersService;
+  readonly consoleLogs: ConsoleLogsService;
   readonly pabili: PabiliService;
   /** Services bound to one request's Supabase session (cookies). */
   forRequest(supabase: SupabaseClient): RequestServices;
@@ -496,6 +508,15 @@ export function createContainer(env: ServerEnv): Container {
     pilot,
   });
   const riderOnboardingStore = new PrismaRiderOnboarding(prisma);
+  const consoleRolesQuery = new PrismaConsoleRoles(prisma);
+  const staffAccounts: IStaffAccountGateway = admin
+    ? new SupabaseStaffAccountGateway(admin, logger)
+    : {
+        createInvite: () => Promise.resolve(err(notConfigured("Staff invitations"))),
+        passwordLink: () => Promise.resolve(err(notConfigured("Staff invitations"))),
+        removeTotp: () => Promise.resolve(err(notConfigured("Two-step resets"))),
+      };
+  const signIns = new PrismaSignInAudit(prisma);
 
   return {
     logger,
@@ -768,6 +789,34 @@ export function createContainer(env: ServerEnv): Container {
       activity: entityActivity,
       clock,
     }),
+    consoleRoles: new ConsoleRolesService({
+      access: consoleAccess,
+      query: consoleRolesQuery,
+      activity: entityActivity,
+      clock,
+    }),
+    consoleUsers: new ConsoleUsersService({
+      access: consoleAccess,
+      query: new PrismaConsoleUsers(prisma),
+      roles: consoleRolesQuery,
+      inviter: new InviteService({
+        accounts: staffAccounts,
+        roles: userRoles,
+        invites,
+        authz,
+        clock,
+        logger,
+      }),
+      invites,
+      accounts: staffAccounts,
+      activity: entityActivity,
+      clock,
+    }),
+    consoleLogs: new ConsoleLogsService({
+      access: consoleAccess,
+      query: new PrismaConsoleLogs(prisma),
+      clock,
+    }),
     pabili: (() => {
       const store = new PrismaPabiliRepository(prisma);
       return new PabiliService({
@@ -807,8 +856,8 @@ export function createContainer(env: ServerEnv): Container {
           : undefined;
       return {
         phoneOtp: new PhoneOtpService({ gateway, rateLimiter, logger, placeholder }),
-        staffAuth: new StaffAuthService({ gateway, invites, rateLimiter, logger }),
-        mfa: new MfaService({ gateway, rateLimiter }),
+        staffAuth: new StaffAuthService({ gateway, invites, rateLimiter, logger, signIns }),
+        mfa: new MfaService({ gateway, rateLimiter, signIns }),
         signOut: () => gateway.signOut(),
       };
     },

@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { INVITABLE_ROLES } from "./auth";
 import { ConsoleReasonSchema } from "./console-catalog";
-import { optionalEnum, OptionalIdSchema, RecordPageSchema, RecordSearchSchema } from "./console-records";
+import {
+  optionalEnum,
+  OptionalIdSchema,
+  RecordPageSchema,
+  RecordSearchSchema,
+} from "./console-records";
 import type { AppRole } from "./domain";
 import { OpsReasonSchema } from "./ops";
 
@@ -47,12 +52,13 @@ export type ConsolePermission = `${ConsoleModule}.${ConsoleOperation}`;
  * Every console permission, in module order. Mirrors private.console_permissions() in
  * supabase/migrations/20261218100000_console_roles.sql (a DB test checks they match).
  */
-export const CONSOLE_PERMISSIONS: readonly ConsolePermission[] = CONSOLE_MODULES.flatMap(
-  (module) => operationsOf(module).map((op): ConsolePermission => `${module}.${op}`),
+export const CONSOLE_PERMISSIONS: readonly ConsolePermission[] = CONSOLE_MODULES.flatMap((module) =>
+  operationsOf(module).map((op): ConsolePermission => `${module}.${op}`),
 );
 
 export const ConsolePermissionSchema = z.custom<ConsolePermission>(
-  (value) => typeof value === "string" && (CONSOLE_PERMISSIONS as readonly string[]).includes(value),
+  (value) =>
+    typeof value === "string" && (CONSOLE_PERMISSIONS as readonly string[]).includes(value),
   "Unknown permission.",
 );
 
@@ -68,7 +74,12 @@ export const CONSOLE_ROLE_TABS = ["all", "built_in", "custom", "archived"] as co
 export type ConsoleRoleTab = (typeof CONSOLE_ROLE_TABS)[number];
 
 /** Where a role works: every area, one area, the person's own store, their own deliveries. */
-export const CONSOLE_ROLE_SCOPES = ["all_areas", "one_area", "own_store", "own_deliveries"] as const;
+export const CONSOLE_ROLE_SCOPES = [
+  "all_areas",
+  "one_area",
+  "own_store",
+  "own_deliveries",
+] as const;
 export type ConsoleRoleScope = (typeof CONSOLE_ROLE_SCOPES)[number];
 
 /** GET /api/admin/console/roles */
@@ -96,7 +107,10 @@ export const ConsoleRoleCreateSchema = z.object({
     .max(200)
     .optional()
     .transform((value) => (value ? value : undefined)),
-  permissions: PermissionListSchema.refine((list) => list.length > 0, "Turn on at least one permission."),
+  permissions: PermissionListSchema.refine(
+    (list) => list.length > 0,
+    "Turn on at least one permission.",
+  ),
 });
 export type ConsoleRoleCreateInput = z.infer<typeof ConsoleRoleCreateSchema>;
 
@@ -114,7 +128,9 @@ export const ConsoleRoleUpdateSchema = z
   })
   .refine(
     (patch) =>
-      patch.name !== undefined || patch.description !== undefined || patch.permissions !== undefined,
+      patch.name !== undefined ||
+      patch.description !== undefined ||
+      patch.permissions !== undefined,
     "Nothing to change.",
   );
 export type ConsoleRoleUpdateInput = z.infer<typeof ConsoleRoleUpdateSchema>;
@@ -123,7 +139,14 @@ export type ConsoleRoleUpdateInput = z.infer<typeof ConsoleRoleUpdateSchema>;
 // Users
 // ---------------------------------------------------------------------------
 
-export const CONSOLE_USER_TABS = ["all", "admins", "merchant_staff", "riders", "invited", "disabled"] as const;
+export const CONSOLE_USER_TABS = [
+  "all",
+  "admins",
+  "merchant_staff",
+  "riders",
+  "invited",
+  "disabled",
+] as const;
 export type ConsoleUserTab = (typeof CONSOLE_USER_TABS)[number];
 
 /** Account states on the Users list. */
@@ -220,8 +243,8 @@ export const ConsoleLogsQuerySchema = z
     (query) => query.range !== "custom" || query.from !== undefined || query.to !== undefined,
     { message: "Choose a start or end date.", path: ["from"] },
   )
-  .refine(
-    (query) => query.from === undefined || query.to === undefined || query.from <= query.to,
-    { message: "The start date is after the end date.", path: ["to"] },
-  );
+  .refine((query) => query.from === undefined || query.to === undefined || query.from <= query.to, {
+    message: "The start date is after the end date.",
+    path: ["to"],
+  });
 export type ConsoleLogsQuery = z.infer<typeof ConsoleLogsQuerySchema>;

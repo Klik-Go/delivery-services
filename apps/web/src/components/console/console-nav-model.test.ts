@@ -54,7 +54,10 @@ describe("console navigation", () => {
   });
 
   it("lists only what a custom console role keeps, plus the dashboard", () => {
-    const marketing = { fullAdmin: false, permissions: ["promos.view", "tags.view", "logs.view"] as const };
+    const marketing = {
+      fullAdmin: false,
+      permissions: ["promos.view", "tags.view", "logs.view"] as const,
+    };
     expect(keysOf(consoleNav({ ...marketing, permissions: [...marketing.permissions] }))).toEqual([
       "dashboard",
       "tags",

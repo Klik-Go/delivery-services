@@ -2,11 +2,14 @@ import type { CsvFile } from "../finance/payout-service";
 import { toCsv, type CsvCell } from "../shared/csv";
 import { formatManilaDateTime, manilaDate } from "../shared/time";
 import type { ConsoleAreaRow } from "./areas";
+import type { ConsoleLogRow } from "./logs";
 import type { ConsoleMerchantRow } from "./merchants";
 import type { ConsoleOrderRow } from "./orders";
 import type { ConsolePayoutRow } from "./payouts";
 import type { ConsolePromoRow } from "./promos";
 import type { ConsoleRiderRow } from "./riders";
+import type { ConsoleRoleRow } from "./roles";
+import type { ConsoleUserRow } from "./users";
 import type { ConsoleSalesRow } from "./sales";
 import type { ConsoleTagRow } from "./tags";
 
@@ -315,6 +318,60 @@ export function areasCsv(rows: readonly ConsoleAreaRow[], now: Date): CsvFile {
       r.riders,
       r.merchants,
       r.coordinatorName,
+    ]),
+  );
+}
+
+/** Roles with who holds them and what they may do. */
+export function rolesCsv(rows: readonly ConsoleRoleRow[], now: Date): CsvFile {
+  return file(
+    "roles",
+    now,
+    ["Role", "Type", "Base role", "Scope", "People", "Permissions", "Updated (Manila)"],
+    rows.map((r) => [
+      r.name,
+      r.builtIn ? "built-in" : r.archivedAt ? "custom (archived)" : "custom",
+      r.baseRole,
+      r.scope,
+      r.users,
+      r.permissions.join(" "),
+      when(r.updatedAt),
+    ]),
+  );
+}
+
+/** People who can sign in to staff tools: roles, two-step sign-in and status (no phone numbers). */
+export function usersCsv(rows: readonly ConsoleUserRow[], now: Date): CsvFile {
+  return file(
+    "users",
+    now,
+    ["Name", "Email", "Roles", "Two-step sign-in", "Last active (Manila)", "Status"],
+    rows.map((r) => [
+      r.name,
+      r.email,
+      r.grants.map((g) => g.consoleRoleName ?? g.role).join("; "),
+      r.twoStep === null ? "not used" : r.twoStep ? "on" : "off",
+      when(r.lastActiveAt),
+      r.status,
+    ]),
+  );
+}
+
+/** The activity log: who did what to which record, from where. */
+export function logsCsv(rows: readonly ConsoleLogRow[], now: Date): CsvFile {
+  return file(
+    "activity-log",
+    now,
+    ["Time (Manila)", "Person", "Role", "Action", "Record", "IP address", "Level", "Reason"],
+    rows.map((r) => [
+      when(r.at),
+      r.actorName ?? (r.actorId ? null : "System"),
+      r.actorRole,
+      r.action,
+      r.entityLabel ?? r.entityType,
+      r.ip,
+      r.level,
+      typeof r.meta["reason"] === "string" ? r.meta["reason"] : null,
     ]),
   );
 }

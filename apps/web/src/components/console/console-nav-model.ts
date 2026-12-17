@@ -108,7 +108,9 @@ const GROUPS: readonly ConsoleNavGroup[] = [
 export function consoleNav(access: ConsoleAccessView): ConsoleNavGroup[] {
   return GROUPS.map((group) => ({
     ...group,
-    entries: group.entries.filter((entry) => allows(access, pageRuleFor(entry.href) ?? "full_admin")),
+    entries: group.entries.filter((entry) =>
+      allows(access, pageRuleFor(entry.href) ?? "full_admin"),
+    ),
   })).filter((group) => group.entries.length > 0);
 }
 

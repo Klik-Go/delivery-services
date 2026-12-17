@@ -20,7 +20,11 @@ const coordinator: RoleGrant = { role: "coordinator", merchantId: null, zoneId: 
 const owner: RoleGrant = { role: "merchant_owner", merchantId: "m-1", zoneId: null };
 const marketing: RoleGrant = {
   ...admin,
-  consoleRole: { id: "cr-1", name: "Marketing", permissions: ["promos.view", "promos.edit", "tags.view"] },
+  consoleRole: {
+    id: "cr-1",
+    name: "Marketing",
+    permissions: ["promos.view", "promos.edit", "tags.view"],
+  },
 };
 
 describe("console permissions", () => {
@@ -76,12 +80,18 @@ describe("console permissions", () => {
     const promosEdit = { type: "console.permission", permission: "promos.edit" } as const;
     const ordersView = { type: "console.permission", permission: "orders.view" } as const;
     expect(authz.can(user([marketing]), promosEdit)).toBe(true);
-    expect(authz.decide(user([marketing]), ordersView)).toEqual({ allowed: false, reason: "forbidden" });
+    expect(authz.decide(user([marketing]), ordersView)).toEqual({
+      allowed: false,
+      reason: "forbidden",
+    });
     expect(authz.decide(user([marketing], "aal1"), promosEdit)).toEqual({
       allowed: false,
       reason: "mfa_required",
     });
-    expect(authz.decide(user([owner]), ordersView)).toEqual({ allowed: false, reason: "forbidden" });
+    expect(authz.decide(user([owner]), ordersView)).toEqual({
+      allowed: false,
+      reason: "forbidden",
+    });
     expect(authz.decide(null, ordersView)).toEqual({ allowed: false, reason: "unauthenticated" });
   });
 
