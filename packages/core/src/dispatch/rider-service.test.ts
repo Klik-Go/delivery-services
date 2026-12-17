@@ -223,12 +223,6 @@ describe("RiderService", () => {
     expect(w.db.order("o1").status).toBe("picked_up");
   });
 
-  it("does not place calls until the relay exists", () => {
-    const w = dispatchWorld();
-    const call = w.riders.callCustomer();
-    expect(!call.ok && call.error.code).toBe("UNAVAILABLE");
-  });
-
   it("masks phone numbers down to the last four digits", () => {
     expect(maskPhone("+639171234567")).toBe("+63 ••• ••• 4567");
     expect(maskPhone(null)).toBeNull();

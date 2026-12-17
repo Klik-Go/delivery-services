@@ -37,6 +37,12 @@ export const DEFAULT_NOTIFICATION_POLICY: NotificationPolicy = {
   rider_job_assigned: ["push", "in_app"],
   // New riders may not have the app open yet: a text tells them they can start.
   rider_approved: ["sms", "push", "in_app"],
+  // Chat alerts carry the order code, never the message. Customers also get them in the inbox;
+  // stores and riders read chats on the order itself.
+  order_chat_store: ["push", "in_app"],
+  order_chat_rider: ["push", "in_app"],
+  chat_store_message: ["push"],
+  chat_rider_message: ["push"],
 };
 
 /** The order facts a status message needs. */

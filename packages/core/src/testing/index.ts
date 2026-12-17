@@ -18,3 +18,4 @@ export * from "./pabili-fakes";
 export * from "./activity-fakes";
 export * from "./console-fakes";
 export * from "./console-records-fakes";
+export * from "./chat-fakes";
