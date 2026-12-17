@@ -148,7 +148,9 @@ describeDb("console catalog and coverage (local Supabase, seed data)", () => {
         redemptions: 0,
       });
       expect(scheduled.map((row) => row.code)).toContain(`TEST${suffix.toUpperCase()}`);
-      expect(free.map((row) => row.code)).toEqual(["LIBREHATID"]);
+      // Other suites (BDD, demo data) may add free-delivery codes; the filter must keep only them.
+      expect(free.map((row) => row.code)).toContain("LIBREHATID");
+      expect(new Set(free.map((row) => row.type))).toEqual(new Set(["free_delivery"]));
       const counts = await promos.counts(filter);
       expect(counts.all).toBe(counts.active + counts.scheduled + counts.paused + counts.expired);
     });

@@ -26,7 +26,9 @@ export const OptionalIdSchema = z
   .optional()
   .transform((value) => (value ? value : undefined));
 /** A query-string enum filter: an empty string (an "All" select) means no filter. */
-export const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
+export const optionalEnum = <T extends readonly [string, ...string[]]>(
+  values: T,
+): z.ZodType<T[number] | undefined, T[number] | "" | undefined> =>
   z
     .union([z.enum(values), z.literal("")])
     .optional()
