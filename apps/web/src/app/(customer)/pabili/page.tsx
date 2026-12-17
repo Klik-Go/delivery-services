@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft, ShoppingBasket } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -20,8 +20,9 @@ export default async function PabiliPage(): Promise<JSX.Element> {
   const user = await getSessionUser();
   if (!user) redirect("/auth/sign-in?next=/pabili");
   const container = getContainer();
-  const [t, options, location, saved] = await Promise.all([
+  const [t, tApp, options, location, saved] = await Promise.all([
     getTranslations("Pabili.form"),
+    getTranslations("CustomerApp.pabili"),
     container.pabili.options(),
     readDeliveryLocation(),
     container.addresses.list(user),
@@ -43,13 +44,21 @@ export default async function PabiliPage(): Promise<JSX.Element> {
         <Link
           href="/"
           aria-label={t("back")}
-          className="text-link min-h-tap min-w-tap grid place-items-center"
+          className="text-ink hover:bg-sheet-alt rounded-control size-tap inline-flex shrink-0 items-center justify-center"
         >
-          <ChevronLeft aria-hidden className="size-6" />
+          <ArrowLeft aria-hidden className="size-5" />
         </Link>
-        <h1 className="text-ink text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-title text-ink">{t("title")}</h1>
       </div>
-      <p className="text-ink-muted">{t("lead")}</p>
+      <section className="bg-aura-wash border-aura-ring rounded-panel flex items-start gap-3 border p-4">
+        <span className="bg-sheet text-aura rounded-control inline-flex size-10 shrink-0 items-center justify-center">
+          <ShoppingBasket aria-hidden className="size-5" />
+        </span>
+        <div className="flex flex-col gap-1">
+          <p className="text-body text-ink font-semibold">{tApp("heroTitle")}</p>
+          <p className="text-record text-ink">{t("lead")}</p>
+        </div>
+      </section>
       {options.enabled ? (
         <PabiliForm
           options={options}
@@ -57,7 +66,10 @@ export default async function PabiliPage(): Promise<JSX.Element> {
           initialAddress={address}
         />
       ) : (
-        <p className="text-ink" data-testid="pabili-off">
+        <p
+          className="bg-sheet border-rule rounded-panel text-ink text-body border p-4"
+          data-testid="pabili-off"
+        >
           {t("off")}
         </p>
       )}

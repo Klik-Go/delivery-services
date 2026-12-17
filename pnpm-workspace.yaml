@@ -28,3 +28,6 @@ overrides:
   cross-spawn: 7.1.2
   # GHSA (high, memory exhaustion via unbounded pong replies) via lighthouse > puppeteer-core > ws.
   ws: 8.23.2
+  # GHSA-p4f5-76q4-ffq7 (critical, network-exposed dev server allows remote code execution) via
+  # vitest > vite.
+  vite: 8.3.8

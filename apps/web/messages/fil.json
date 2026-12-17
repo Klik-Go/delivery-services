@@ -2457,5 +2457,313 @@
     "pauseBody": "Hindi makaka-order ang mga customer doon hangga't hindi mo binubuksan. Tuloy ang mga order na nasa daan na.",
     "resumeTitle": "Buksan ang {name}?",
     "resumeBody": "Makaka-order agad ulit ang mga customer sa lugar na ito."
+  },
+  "CustomerApp": {
+    "chrome": {
+      "deliverTo": "Ihatid sa",
+      "setAddress": "Ilagay ang address mo",
+      "inbox": "Mga abiso",
+      "inboxUnread": "Mga abiso, {count, plural, one {# hindi pa nababasa} other {# hindi pa nababasa}}"
+    },
+    "home": {
+      "greeting": {
+        "morning": "Magandang umaga",
+        "afternoon": "Magandang hapon",
+        "evening": "Magandang gabi"
+      },
+      "craving": "Ano ang gusto mong kainin ngayon?",
+      "pabili": "Pabili",
+      "notInAreaLead": "Iwan ang numero mo at ite-text ka namin kapag nagbukas na kami malapit sa iyo.",
+      "noStoresLead": "Subukan ang ibang address, o tingnan ulit mamaya.",
+      "live": {
+        "awaitingPayment": "Hinihintay ang bayad",
+        "placed": "Naipadala ang order",
+        "accepted": "Tinanggap ng tindahan",
+        "preparing": "Inihahanda",
+        "ready": "Handa nang kunin",
+        "picked_up": "Papunta na",
+        "progress": "Takbo ng order",
+        "track": "Subaybayan ang order"
+      }
+    },
+    "inbox": {
+      "title": "Mga abiso",
+      "loading": "Kinukuha ang mga abiso mo…",
+      "failed": "Hindi namin makuha ang mga abiso mo.",
+      "failedLead": "Tingnan ang koneksyon mo, saka subukan ulit.",
+      "retry": "Subukan ulit",
+      "filter": "Ipakita",
+      "filters": {
+        "all": "Lahat",
+        "order": "Mga order",
+        "account": "Account"
+      },
+      "markAll": "Markahang nabasa lahat",
+      "unread": "{count, plural, =0 {Wala ka nang hindi nababasa.} one {# hindi pa nababasa} other {# hindi pa nababasa}}",
+      "unreadMark": "Hindi pa nababasa:",
+      "emptyTitle": "Wala nang bago",
+      "emptyLead": "Dito lalabas ang mga update ng order mo, at sa phone mo kapag naka-on ang alerts.",
+      "more": "Ipakita ang mas luma",
+      "pushTitle": "Alerts sa phone na ito",
+      "pushLead": "Mag-vibrate kapag tinanggap ng tindahan, kinuha ng rider at dumating ang order mo."
+    },
+    "ordersTabs": {
+      "label": "Mga order at transaksyon",
+      "orders": "Mga order",
+      "transactions": "Mga transaksyon"
+    },
+    "money": {
+      "title": "Mga transaksyon",
+      "loading": "Kinukuha ang iyong mga transaksyon…",
+      "failed": "Hindi makuha ang iyong mga transaksyon",
+      "failedLead": "Tingnan ang iyong koneksyon, saka subukan ulit.",
+      "retry": "Subukan ulit",
+      "emptyTitle": "Wala pa",
+      "emptyLead": "Lalabas dito ang iyong mga bayad, refund at reward pagkatapos ng una mong order.",
+      "browse": "Maghanap ng oorderin",
+      "thisMonth": "Ngayong buwan · {month}",
+      "spentOn": "{count, plural, =0 {wala pang order} one {nagastos sa # order} other {nagastos sa # na order}}",
+      "facts": {
+        "saved": "Natipid",
+        "refunded": "Na-refund",
+        "tips": "Tip"
+      },
+      "spending": "Gastos",
+      "viewAs": "Ipakita ang gastos bilang",
+      "views": {
+        "chart": "Chart",
+        "table": "Talahanayan"
+      },
+      "chartLabel": "Gastos at refund sa nakaraang anim na buwan",
+      "barTip": "{month}: nagastos {spent}, na-refund {refunded}",
+      "legendSpent": "Nagastos",
+      "legendRefunded": "Na-refund",
+      "table": {
+        "month": "Buwan",
+        "spent": "Nagastos",
+        "refunded": "Na-refund",
+        "saved": "Natipid"
+      },
+      "filter": "Ipakita",
+      "filters": {
+        "all": "Lahat",
+        "payments": "Mga bayad",
+        "refunds": "Mga refund",
+        "rewards": "Mga reward",
+        "tips": "Mga tip"
+      },
+      "noneForFilter": "Wala pa rito para sa filter na ito.",
+      "list": "Mga transaksyon",
+      "pabili": "Pabili",
+      "kinds": {
+        "payment": "Bayad",
+        "refund": "Refund",
+        "reward": "Natipid sa reward"
+      },
+      "states": {
+        "pending": "Hinihintay",
+        "done": "Tapos na",
+        "failed": "Hindi natuloy"
+      },
+      "close": "Isara",
+      "openOrder": "Tingnan ang order",
+      "detail": {
+        "kind": "Uri",
+        "amount": "Halaga",
+        "tip": "Tip sa rider",
+        "method": "Ibinayad gamit ang",
+        "status": "Katayuan",
+        "when": "Kailan",
+        "order": "Order"
+      }
+    },
+    "support": {
+      "title": "KlikGo Support",
+      "done": "Tapos na",
+      "back": "Bumalik",
+      "openOutside": "Buksan sa iyong browser",
+      "danger": "Nasa panganib ka ba ngayon?",
+      "call911": "Tumawag muna sa 911.",
+      "loading": "Binubuksan ang KlikGo Support…",
+      "frameTitle": "Pahina ng KlikGo Support",
+      "notSetTitle": "Malapit na ang support page",
+      "notSetLead": "Hindi pa handa ang aming help page. Pakisilip ulit sa lalong madaling panahon.",
+      "offlineTitle": "Offline ka",
+      "offlineLead": "Kailangan ng koneksyon ang support page. Kumonekta, saka subukan ulit.",
+      "retry": "Subukan ulit",
+      "getHelp": "Humingi ng tulong"
+    },
+    "tracking": {
+      "failedLead": "Tingnan ang iyong koneksyon, saka subukan ulit.",
+      "retry": "Subukan ulit",
+      "freeCancel": "Libre ang pag-cancel hangga't hindi pa tinatanggap ng tindahan ang order mo.",
+      "getHelp": "Humingi ng tulong sa order na ito"
+    },
+    "account": {
+      "you": "Naka-sign in",
+      "profile": "Profile",
+      "customer": "Customer ng Klik Go",
+      "rewards": "Mga reward",
+      "stamps": "{count} sa {goal} na stamp para sa susunod mong reward",
+      "referral": "Bigyan ang mga kaibigan ng {amount} na bawas gamit ang code mo",
+      "ordering": "Pag-order",
+      "addresses": "Mga naka-save na address",
+      "addressesDetail": "Kung saan kami maghahatid",
+      "pabili": "Pabili",
+      "pabiliDetail": "Magpabili ng kahit ano sa rider",
+      "money": "Mga order at transaksyon",
+      "moneyDetail": "Mga resibo, refund at gastos",
+      "rewardsRow": "Mga reward at referral",
+      "rewardsDetail": "Mga stamp, voucher at ang code mo",
+      "preferences": "Mga setting",
+      "notifications": "Mga notification",
+      "notificationsDetail": "Mga update sa order at alerto sa device na ito",
+      "supportLegal": "Tulong at legal",
+      "help": "Tulong at suporta",
+      "helpDetail": "Binubuksan ang support page ng KlikGo",
+      "terms": "Mga tuntunin ng serbisyo",
+      "termsDetail": "Paano gumagana ang Klik Go",
+      "privacy": "Abiso sa privacy",
+      "privacyDetail": "Paano namin ginagamit ang iyong data"
+    },
+    "signIn": {
+      "language": "Wika",
+      "english": "English",
+      "filipino": "Filipino",
+      "tagline": "Hatid sa pinto mo, nasaan ka man.",
+      "mobilePlaceholder": "917 123 4567",
+      "agree": "Sa pagpapatuloy, sumasang-ayon ka sa <terms>Terms of Service</terms> at <privacy>Privacy Policy</privacy> ng Klik Go.",
+      "sentTo": "Ipinadala sa {phone}.",
+      "codeLabel": "6-digit na code",
+      "or": "o"
+    },
+    "search": {
+      "back": "Bumalik sa Home",
+      "placeholder": "Maghanap ng pagkain, tindahan, o item",
+      "filtersActive": "Filters, {count} naka-on",
+      "needAddressLead": "Ipinapakita namin ang mga tindahang naghahatid sa pin mo.",
+      "setAddress": "I-set ang delivery address",
+      "offlineTitle": "Offline ka",
+      "offlineLead": "Gagana ulit ang search pag naka-online ka na.",
+      "removeRecent": "Alisin ang {term} sa mga hinanap",
+      "browse": "Hanapin sa",
+      "results": "Mga resulta",
+      "resultType": "Uri ng resulta",
+      "type": {
+        "all": "Lahat",
+        "dishes": "Pagkain",
+        "stores": "Tindahan"
+      },
+      "countLine": "{stores, plural, one {# tindahan} other {# tindahan}} · {dishes, plural, one {# pagkain} other {# pagkain}}",
+      "failed": "Hindi kami makapaghanap ngayon",
+      "failedLead": "Tingnan ang koneksyon mo, tapos subukan ulit.",
+      "retry": "Subukan ulit",
+      "loading": "Naghahanap",
+      "noResultsLead": "Walang tindahan malapit sa iyo na may nito ngayon. Tingnan ang spelling o subukan ang ibang salita.",
+      "noResultsLeadPabili": "Walang tindahan malapit sa iyo na may nito ngayon. Tingnan ang spelling, o ipabili mo sa rider sa kahit anong tindahan.",
+      "askRider": "Ipabili sa rider (Pabili)",
+      "clear": "I-clear ang search",
+      "noDishes": "Walang tugmang pagkain. Subukan ang Tindahan.",
+      "reset": "I-reset",
+      "showCount": "Ipakita ang {count, plural, one {# resulta} other {# resulta}}",
+      "freeDelivery": "Libreng delivery lang",
+      "closed": "Sarado ngayon",
+      "typeIn": "Mag-type ng pagkain o tindahan para maghanap sa {category}.",
+      "typeAnything": "Mag-type ng pagkain, tindahan o item, gaya ng “tapsilog” o “Skyflakes”."
+    },
+    "store": {
+      "back": "Bumalik sa Home",
+      "searchMenu": "Maghanap",
+      "info": "Impormasyon ng tindahan",
+      "ratings": "{count, plural, one {# rating} other {# rating}}",
+      "noRatings": "Wala pang rating",
+      "arrives": "Darating",
+      "delivery": "Delivery",
+      "away": "Layo",
+      "readyIn": "Handa sa",
+      "openNow": "Bukas ngayon"
+    },
+    "cart": {
+      "back": "Bumalik sa tindahan",
+      "emptyTitle": "Wala pang laman ang cart mo",
+      "emptyLead": "Magdagdag ng pagkain mula sa kahit anong tindahan at lalabas ito rito.",
+      "browse": "Tingnan ang mga tindahan",
+      "orderAgain": "Umorder ulit",
+      "clear": "Burahin lahat",
+      "needAddressLead": "Ilagay kung saan ihahatid para makita ang bayad at kung abot ka ng tindahan.",
+      "setAddress": "Ilagay ang address",
+      "issuesLead": "May nagbago sa ilang item mula nang idagdag mo. Alisin o ayusin ang mga ito para makapag-checkout.",
+      "items": "Mga item",
+      "quantityOf": "Dami ng {name}",
+      "removeItem": "Alisin ang {name}",
+      "addMore": "Magdagdag pa mula sa {store}",
+      "quoteFailed": "Hindi namin ma-check ang presyo",
+      "retry": "Subukan ulit",
+      "summary": "Buod",
+      "notDeliverableLead": "Pumili ng ibang address na abot ng tindahang ito.",
+      "changeAddress": "Palitan ang address",
+      "goToCheckout": "Mag-checkout"
+    },
+    "checkout": {
+      "storeLine": "{store} · {count, plural, one {# item} other {# na item}}",
+      "offline": "Offline ka. Naka-save ang mga pinili mo, at puwede mong i-order ito kapag online ka na ulit.",
+      "cancelNote": "Puwede mong i-cancel ang order hangga't hindi pa ito tinatanggap ng {store}. Pagkatapos noon, kontakin ang support para sa tulong."
+    },
+    "payment": {
+      "waiting": "Hinihintay ang {method}",
+      "waitingLead": "Bayaran ang {total} gamit ang {method} sa secure na page ng PayMongo. Huwag isara ang screen na ito; ibabalik ka namin dito pagkatapos.",
+      "openPage": "Buksan ulit ang payment page",
+      "confirming": "Kinukumpirma ang bayad mo",
+      "confirmingLead": "Sinasabi ng PayMongo na pumasok na ang bayad mo. Karaniwang ilang segundo lang ito.",
+      "received": "Natanggap ang bayad",
+      "receivedLead": "Nasa {store} na ang order mo. Sasabihan ka namin agad kapag tinanggap nila.",
+      "order": "Order",
+      "paidWith": "Ibinayad gamit ang",
+      "date": "Petsa",
+      "failedTitle": "Hindi natuloy ang bayad",
+      "failedLead": "Walang nakuhang pera, at naka-save ang order mo nang 15 minuto. Puwede kang magbayad ulit o i-cancel ito sa ibaba.",
+      "tryAgain": "Subukan ulit ang {method}",
+      "trust": "Hindi nakikita ng Klik Go ang detalye ng card o wallet mo. Ang PayMongo ang humahawak ng bayad, at doon din ibinabalik ang refund."
+    },
+    "orders": {
+      "failedLead": "Tingnan ang koneksyon mo, saka subukan ulit.",
+      "retry": "Subukan ulit",
+      "emptyTitle": "Wala ka pang order",
+      "emptyLead": "Kapag umorder ka, masusundan mo ito nang live dito at mauulit mo ang paborito mo sa isang tap.",
+      "browse": "Maghanap ng makakain",
+      "inProgress": "Kasalukuyan",
+      "track": "I-track",
+      "past": "Mga nakaraang order",
+      "filter": "I-filter ang mga nakaraang order",
+      "filters": {
+        "all": "Lahat",
+        "delivered": "Naihatid",
+        "cancelled": "Kinansela"
+      },
+      "noneForFilter": "Wala pang order dito.",
+      "rated": "Na-rate na"
+    },
+    "address": {
+      "back": "Bumalik sa home",
+      "searchPlaceholder": "Hanapin ang kalye, gusali o barangay",
+      "useCurrent": "Gamitin ang kasalukuyang lokasyon ko",
+      "dragHint": "I-drag ang mapa para ilipat ang pin",
+      "details": "Detalye ng address",
+      "labelGroup": "Label",
+      "labels": {
+        "home": "Bahay",
+        "work": "Trabaho",
+        "other": "Iba pa"
+      },
+      "makeDefault": "Gawing default kong address",
+      "pickAnother": "Pumili ng ibang lugar"
+    },
+    "pabili": {
+      "heroTitle": "Magpabili sa rider",
+      "needAddressLead": "Ilagay kung saan ihahatid para makuha ng malapit na rider ang listahan mo.",
+      "setAddress": "Ilagay ang address",
+      "substitutes": "Kung walang stock, lalaktawan ito ng rider mo, at babayaran mo lang ang nasa resibo.",
+      "quickLimits": "Mabilisang limit ng gastos"
+    }
   }
 }

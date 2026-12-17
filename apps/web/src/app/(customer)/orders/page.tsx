@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
+import { OrdersTabs } from "@/components/customer/orders-tabs";
 import { OrderHistory } from "@/components/retention/order-history";
 import { getSessionUser } from "@/server/auth/session";
 
@@ -26,6 +27,7 @@ export default async function OrdersPage(): Promise<JSX.Element> {
           <Link href="/rewards">{t("rewards")}</Link>
         </Button>
       </div>
+      <OrdersTabs current="orders" />
       <OrderHistory />
     </main>
   );
