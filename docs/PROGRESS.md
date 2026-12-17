@@ -34,7 +34,7 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | 🟡 Merged into the 14.2a branch; ships to `main` with #48 | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
 | 14.2c–d | Redesign — catalog and coverage, access and insight | ⬜ Not started | | Stacked on `phase-14-admin-console` (#48), one PR each |
 | 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
-| 14.4 | Chats and masked calls (customer, merchant, rider) | 🟡 In progress (PR open against `main`) | Branch `phase-14-chats-calls` | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q43); fil strings need a native-speaker check |
+| 14.4 | Chats and masked calls (customer, merchant, rider) | 🟡 In progress (PR open against `main`) | [Klik-Go/delivery-services#52](https://github.com/Klik-Go/delivery-services/pull/52) | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q43); fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
