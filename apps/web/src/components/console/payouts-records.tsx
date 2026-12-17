@@ -41,6 +41,7 @@ import {
   type Column,
 } from "./records/record-kit";
 import { recordsUrl, useRecords } from "./records/records-query";
+import { useConsoleCan } from "./console-access";
 
 type Page = Wire<RecordPage<ConsolePayoutRow, ConsolePayoutTab, ConsolePayoutStats>>;
 type Row = Page["rows"][number];
@@ -91,6 +92,7 @@ export function PayoutsRecords(): JSX.Element {
   const day = useDay();
   const queryClient = useQueryClient();
   const { toast, show } = useToast();
+  const can = useConsoleCan();
 
   const [tab, setTab] = useState<ConsolePayoutTab>("all");
   const [q, setQ] = useState("");
@@ -149,8 +151,8 @@ export function PayoutsRecords(): JSX.Element {
         title={t("title")}
         lead={t("lead")}
         exportHref={recordsUrl("/api/admin/console/payouts/export", params)}
-        createLabel={t("create")}
-        onCreate={() => setSettling(true)}
+        createLabel={can("payouts.create") ? t("create") : undefined}
+        onCreate={can("payouts.create") ? () => setSettling(true) : undefined}
         extra={
           <Link
             href="/admin/finance/weekly"
@@ -256,8 +258,8 @@ export function PayoutsRecords(): JSX.Element {
               actions={{
                 name: (row) => row.code,
                 onView: setViewing,
-                onEdit: setPaying,
-                onDelete: setHolding,
+                onEdit: can("payouts.edit") ? setPaying : undefined,
+                onDelete: can("payouts.edit") ? setHolding : undefined,
                 deleteLabel: t("hold"),
                 can: (_action, row) => row.status === "draft",
               }}

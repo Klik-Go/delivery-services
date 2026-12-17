@@ -262,9 +262,10 @@ test.describe("Feature: coordinator and admin console", () => {
     await consoleTab.goto("/admin/settings");
     await expect(consoleTab.locator('[data-flag="dispatch"]')).toBeVisible();
     expect(await seriousViolations(consoleTab)).toEqual([]);
+    // The old Staff page now lives in Users.
     await consoleTab.goto("/admin/staff");
-    await expect(consoleTab.getByRole("heading", { name: "Invite staff" })).toBeVisible();
-    await expect(consoleTab.getByTestId("ops-staff")).toBeVisible();
+    await expect(consoleTab).toHaveURL(/\/admin\/users$/);
+    await expect(consoleTab.getByTestId("console-users")).toBeVisible();
     expect(await seriousViolations(consoleTab)).toEqual([]);
     await consoleTab.context().close();
     await admin.dispose();

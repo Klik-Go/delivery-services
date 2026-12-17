@@ -44,6 +44,7 @@ import {
 } from "./records/record-kit";
 import { OrderStatusPill, useMethodLabel } from "./records/labels";
 import { recordsUrl, useRecords } from "./records/records-query";
+import { useConsoleCan } from "./console-access";
 
 type Page = Wire<RecordPage<ConsoleOrderRow, ConsoleOrderTab, ConsoleOrderStats>>;
 type Row = Page["rows"][number];
@@ -71,6 +72,7 @@ export function OrdersRecords({ zones }: { readonly zones: readonly ZoneOption[]
   const stamp = useStamp();
   const method = useMethodLabel();
   const locale = useLocale();
+  const can = useConsoleCan();
   const queryClient = useQueryClient();
   const { toast, show } = useToast();
 
@@ -157,8 +159,8 @@ export function OrdersRecords({ zones }: { readonly zones: readonly ZoneOption[]
         title={t("title")}
         lead={t("lead")}
         exportHref={recordsUrl("/api/admin/console/orders/export", params)}
-        createLabel={t("create")}
-        onCreate={() => setCreating(true)}
+        createLabel={can("orders.create") ? t("create") : undefined}
+        onCreate={can("orders.create") ? () => setCreating(true) : undefined}
         extra={
           <Link
             href="/admin/orders/live"
@@ -299,8 +301,8 @@ export function OrdersRecords({ zones }: { readonly zones: readonly ZoneOption[]
               actions={{
                 name: (row) => row.code,
                 onView: setViewing,
-                onEdit: setEditing,
-                onDelete: setCancelling,
+                onEdit: can("orders.edit") ? setEditing : undefined,
+                onDelete: can("orders.delete") ? setCancelling : undefined,
                 deleteLabel: t("cancel"),
                 can: (action, row) =>
                   action === "delete"
