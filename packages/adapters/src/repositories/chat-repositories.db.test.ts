@@ -17,6 +17,7 @@ const describeDb = describe.skipIf(!process.env.DATABASE_URL);
 const CARMEN = "5eed0000-0000-4000-8000-0000000000e1";
 const DIEGO = "5eed0000-0000-4000-8000-0000000000e2";
 const KAPE = "5eed0000-0000-4000-8000-000000000102";
+const KAPE_OWNER = "5eed0000-0000-4000-8000-0000000000b2";
 const RICO = "5eed0000-0000-4000-8000-0000000000d1";
 const RICO_RIDER = "5eed0000-0000-4000-8000-000000000201";
 
@@ -107,7 +108,7 @@ describeDb("chat and call repositories (local Supabase, seed data)", () => {
       orderId,
       channel: "store",
       riderId: null,
-      senderId: null,
+      senderId: KAPE_OWNER,
       senderSide: "store",
       body: "Noted!",
     });
@@ -182,10 +183,9 @@ describeDb("chat and call repositories (local Supabase, seed data)", () => {
   });
 
   it("finds the two numbers for a private call and records the request without them", async () => {
-    expect(await new PrismaCallDirectory(prisma).numbers(orderId)).toEqual({
-      customer: "+639170000077",
-      rider: expect.stringContaining("639170000021"),
-    });
+    const numbers = await new PrismaCallDirectory(prisma).numbers(orderId);
+    expect(numbers.customer).toBe("+639170000077");
+    expect(numbers.rider).toMatch(/639170000021$/);
     expect(await new PrismaCallDirectory(prisma).numbers(randomUUID())).toEqual({
       customer: null,
       rider: null,
