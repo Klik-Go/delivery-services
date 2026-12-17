@@ -111,7 +111,7 @@ export function AreaEditor({
     <div className="flex flex-col gap-2">
       <div
         ref={container}
-        className="border-border h-80 w-full overflow-hidden rounded-xl border"
+        className="border-border isolate h-80 w-full overflow-hidden rounded-xl border"
         aria-describedby="area-help"
       />
       <p id="area-help" className="text-ink-muted text-sm">

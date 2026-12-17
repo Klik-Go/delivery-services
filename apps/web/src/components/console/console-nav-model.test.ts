@@ -17,6 +17,15 @@ describe("console navigation", () => {
     expect(groups.flatMap((g) => g.entries.map((e) => e.key))).toContain("users");
   });
 
+  it("lists Product tags before Promo codes under catalog and marketing, for admins only", () => {
+    const catalog = consoleNav(true).find((g) => g.key === "catalog");
+    expect(catalog?.entries.map((e) => [e.key, e.href])).toEqual([
+      ["tags", "/admin/tags"],
+      ["promos", "/admin/promos"],
+    ]);
+    expect(consoleNav(false).map((g) => g.key)).not.toContain("catalog");
+  });
+
   it("hides platform-wide sections from area coordinators", () => {
     const keys = consoleNav(false).flatMap((g) => g.entries.map((e) => e.key));
     expect(keys).toEqual([

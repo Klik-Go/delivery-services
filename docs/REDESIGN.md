@@ -47,13 +47,13 @@ Two canvases from the owner (Jha) replace the remaining R-phase defaults: an **a
 
 | PR | Branch | Scope | Status |
 |---|---|---|---|
-| 14.1 | `phase-14-design-system` | Tokens (purple aura layer, chart purple + sky, light/dark roles, wordmark), Space Grotesk headings, 12/16 radii, dark mode (`kg_theme` cookie, server-rendered, Account → Appearance and app-bar toggles), `<MagicRings />`, `<CountUp />`, spotlight and lift utilities, dark-mode sweep of existing screens | In review |
-| 14.2a | `phase-14-admin-console` | Console shell (rail, top bar with global search and bell, phone tabs + More sheet), dashboard overview | In review (stacked on 14.1) |
-| 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | In review (stacked on 14.2a) |
-| 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (map) | Next (stacked on 14.2b) |
-| 14.2d | `phase-14-admin-access` | Users, Roles and permissions, Activity logs, Reports with scheduled reports | Planned (stacked on 14.2c) |
+| 14.1 | `phase-14-design-system` | Tokens (purple aura layer, chart purple + sky, light/dark roles, wordmark), Space Grotesk headings, 12/16 radii, dark mode (`kg_theme` cookie, server-rendered, Account → Appearance and app-bar toggles), `<MagicRings />`, `<CountUp />`, spotlight and lift utilities, dark-mode sweep of existing screens | Merged (#47) |
+| 14.2a | `phase-14-admin-console` | Console shell (rail, top bar with global search and bell, phone tabs + More sheet), dashboard overview | Merged (#48) |
+| 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | Merged (with #48) |
+| 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (coverage map) | In review (from `main`); choices in OPEN_QUESTIONS Q43 |
+| 14.2d | `phase-14-admin-access` | Users, Roles and permissions, Activity logs, Reports with scheduled reports | Planned (after 14.2c) |
 | 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Built, in review (PR #51): all 18 screens with their states; choices in OPEN_QUESTIONS Q42 (PROGRESS.md) |
-| 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Built, in review: chats end to end; calls wait for a provider (OPEN_QUESTIONS Q43) |
+| 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Built, in review: chats end to end; calls wait for a provider (OPEN_QUESTIONS Q44) |
 
 Design rules added in 14.1:
 - Purple (`magic-*`, `aura-*`) is for backgrounds, rings, labels, selected chips, focus and chart accents. **Never a button fill.** Buttons, switches and the chat send button stay action blue in both themes.
@@ -71,3 +71,9 @@ Records rules added in 14.2b:
 - **No hard deletes.** The Delete slot is the reversible action (cancel, suspend, reverse, hold) and always asks for a reason, which lands in the activity log. Rows that cannot take an action hide its button.
 - Lists are a table from `lg` up and cards below; codes, references and amounts never wrap. Drawers are a side panel on desktop and a bottom sheet on phones, with a keyboard-scrollable body.
 - CSV downloads go through the service (audited) and leave out phone and account numbers.
+
+Catalog rules added in 14.2c:
+- Holds that are not deletes use their own icon and words: a tag is **archived** (archive box), a promo code or an area is **paused** (pause). Undoing a hold (restore, resume, open) uses the confirm dialog's **safe** tone: action blue, never the red delete look.
+- Tag colours are the eight `tag-*` swatch tokens. A swatch is a dot beside the tag's name, never text on its own, so it needs 3:1 against the surface (tested in `tokens.test.ts`).
+- Drawers for records with history show **Recent activity** (`ActivityList`): the last ten audited changes, who made them and the reason.
+- Maps in the console sit in an `isolate` box so Leaflet's panes stay under the phone tab bar; map colours come from `fill-*` / `stroke-*` token classes; axe skips `.leaflet-container` (decorative tiles).

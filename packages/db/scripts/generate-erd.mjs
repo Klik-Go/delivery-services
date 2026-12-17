@@ -20,6 +20,8 @@ const DOMAINS = [
       "merchant_closures",
       "menu_categories",
       "menu_items",
+      "menu_item_tags",
+      "product_tags",
       "modifier_groups",
       "modifier_options",
     ],

@@ -42,6 +42,10 @@ export interface World {
   readonly order4: string;
   /** pabili1: customer1 @ A, a Pabili order Klik Go has taken (accepted), no rider yet. */
   readonly pabili1: string;
+  /** The "Adobo rice" menu item of each store. */
+  readonly items: Record<"A" | "B" | "pending", string>;
+  /** Product tags: a live one, a hidden one and an archived one; each is on store A's item. */
+  readonly tags: Record<"live" | "hidden" | "archived", string>;
 }
 
 export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<World> {
@@ -85,8 +89,14 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     location: offsetLatLng(CENTRE_A, 200),
   });
   await db.query(`update public.merchants set status = 'pending' where id = $1`, [pendingMerchant]);
-  for (const merchantId of [merchantA, merchantB, pendingMerchant]) {
+  const items: Partial<Record<"A" | "B" | "pending", string>> = {};
+  for (const [key, merchantId] of [
+    ["A", merchantA],
+    ["B", merchantB],
+    ["pending", pendingMerchant],
+  ] as const) {
     const item = await fx.menuItem({ merchantId, name: "Adobo rice", priceCentavos: 12000 });
+    items[key] = item;
     const group = await db.query<{ id: string }>(
       `insert into public.modifier_groups (menu_item_id, name, min_select, max_select, is_required)
        values ($1, 'Size', 1, 1, true) returning id`,
@@ -96,6 +106,27 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
       `insert into public.modifier_options (modifier_group_id, name, price_delta_centavos) values ($1, 'Large', 2000)`,
       [group.rows[0]?.id],
     );
+  }
+  const itemA = items.A ?? "";
+  const tagRows = await db.query<{ id: string; slug: string }>(
+    `insert into public.product_tags (name, slug, type, color, is_visible, archived_at, created_by)
+     values ('World filipino', 'world-filipino', 'cuisine', 'amber', true, null, $1),
+            ('World hidden', 'world-hidden', 'badge', 'red', false, null, $1),
+            ('World archived', 'world-archived', 'dietary', 'green', true, now(), $1)
+     returning id, slug`,
+    [admin],
+  );
+  const tag = (slug: string): string => tagRows.rows.find((r) => r.slug === slug)?.id ?? "";
+  const tags = {
+    live: tag("world-filipino"),
+    hidden: tag("world-hidden"),
+    archived: tag("world-archived"),
+  };
+  for (const tagId of Object.values(tags)) {
+    await db.query(`insert into public.menu_item_tags (menu_item_id, tag_id) values ($1, $2)`, [
+      itemA,
+      tagId,
+    ]);
   }
 
   const riderA1 = await fx.rider({
@@ -434,5 +465,7 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     order3,
     order4,
     pabili1,
+    items: { A: itemA, B: items.B ?? "", pending: items.pending ?? "" },
+    tags,
   };
 }

@@ -40,6 +40,7 @@ erDiagram
   profiles |o--o{ payouts : "paid_by"
   profiles |o--o{ pilot_invites : "created_by"
   profiles |o--o| pilot_invites : "redeemed_by"
+  profiles |o--o{ product_tags : "created_by"
   auth_users ||--o| profiles : "id"
   profiles ||--o{ promo_redemptions : "user_id"
   profiles |o--o{ promos : "owner_id"
@@ -109,6 +110,9 @@ erDiagram
     uuid coordinator_id FK
     timestamptz created_at
     timestamptz updated_at
+    text city
+    text region
+    date launches_on
   }
   addresses {
     uuid id PK
@@ -133,6 +137,8 @@ erDiagram
 erDiagram
   merchants |o--o{ invites : "merchant_id"
   merchants ||--o{ menu_categories : "merchant_id"
+  menu_items ||--o{ menu_item_tags : "menu_item_id"
+  product_tags ||--o{ menu_item_tags : "tag_id"
   menu_categories ||--o{ menu_items : "category_id, merchant_id"
   merchants ||--o{ menu_items : "merchant_id"
   merchants |o--o{ merchant_applications : "merchant_id"
@@ -145,6 +151,7 @@ erDiagram
   modifier_groups ||--o{ modifier_options : "modifier_group_id"
   menu_items |o--o{ order_items : "menu_item_id"
   merchants |o--o{ orders : "merchant_id"
+  profiles |o--o{ product_tags : "created_by"
   merchants |o--o{ promos : "merchant_id"
   merchants |o--o{ user_roles : "merchant_id"
   merchant_applications {
@@ -221,6 +228,24 @@ erDiagram
     bool is_available
     text photo_path
     int4 sort
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  menu_item_tags {
+    uuid menu_item_id PK, FK
+    uuid tag_id PK, FK
+    timestamptz created_at
+  }
+  product_tags {
+    uuid id PK
+    text name
+    text slug UK
+    product_tag_type type
+    product_tag_color color
+    bool is_visible
+    text description
+    timestamptz archived_at
+    uuid created_by FK
     timestamptz created_at
     timestamptz updated_at
   }
@@ -897,6 +922,7 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 | `ledger_entries` | on | `ledger_entries_select` (select · authenticated) |
 | `loyalty_stamps` | on | `loyalty_stamps_select` (select · authenticated) |
 | `menu_categories` | on | `menu_categories_member_write` (all · authenticated)<br>`menu_categories_select` (select · anon, authenticated) |
+| `menu_item_tags` | on | `menu_item_tags_member_delete` (delete · authenticated)<br>`menu_item_tags_member_insert` (insert · authenticated)<br>`menu_item_tags_select` (select · anon, authenticated) |
 | `menu_items` | on | `menu_items_member_write` (all · authenticated)<br>`menu_items_select` (select · anon, authenticated) |
 | `merchant_applications` | on | `merchant_applications_admin_select` (select · authenticated)<br>`merchant_applications_coordinator_select` (select · authenticated) |
 | `merchant_closures` | on | `merchant_closures_member_write` (all · authenticated)<br>`merchant_closures_select` (select · anon, authenticated) |
@@ -917,6 +943,7 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 | `payout_lines` | on | `payout_lines_select` (select · authenticated) |
 | `payouts` | on | `payouts_select` (select · authenticated) |
 | `pilot_invites` | on | `pilot_invites_select` (select · authenticated) |
+| `product_tags` | on | `product_tags_select` (select · anon, authenticated) |
 | `profiles` | on | `profiles_select_own` (select · authenticated)<br>`profiles_select_zone_riders` (select · authenticated)<br>`profiles_update_own` (update · authenticated) |
 | `promo_redemptions` | on | `promo_redemptions_select` (select · authenticated) |
 | `promos` | on | `promos_select_admin` (select · authenticated)<br>`promos_select_owner` (select · authenticated) |

@@ -154,6 +154,46 @@ describeDb("row-level security: what each role may change", () => {
     expect(theirs).toMatch(/row-level security/);
   });
 
+  it("store members tag their own items with live tags only; the tag list is written by the server", async () => {
+    const tag = (item: string, tagId: string) => () =>
+      db().query(`insert into public.menu_item_tags (menu_item_id, tag_id) values ($1, $2)`, [
+        item,
+        tagId,
+      ]);
+    // Store A's item already carries every world tag; start from store B's item instead.
+    const own = await asUser(db(), w.users.ownerB, tag(w.items.B, w.tags.live));
+    expect(own.rowCount).toBe(1);
+    const untag = await asUser(db(), w.users.ownerB, () =>
+      db().query(`delete from public.menu_item_tags where menu_item_id = $1`, [w.items.B]),
+    );
+    expect(untag.rowCount).toBe(1);
+    for (const [user, attempt] of [
+      [w.users.staffA, tag(w.items.B, w.tags.live)],
+      [w.users.ownerB, tag(w.items.B, w.tags.hidden)],
+      [w.users.ownerB, tag(w.items.B, w.tags.archived)],
+      [w.users.customer1, tag(w.items.B, w.tags.live)],
+    ] as const) {
+      expect(await asUser(db(), user, () => failureOf(db(), attempt))).toMatch(
+        /row-level security/,
+      );
+    }
+    // Another store's links cannot be removed (RLS hides them from the delete).
+    const theirs = await asUser(db(), w.users.ownerB, () =>
+      db().query(`delete from public.menu_item_tags where menu_item_id = $1`, [w.items.A]),
+    );
+    expect(theirs.rowCount).toBe(0);
+    for (const user of [w.users.ownerA, w.users.admin, w.users.customer1]) {
+      const error = await asUser(db(), user, () =>
+        failureOf(db(), () =>
+          db().query(
+            `insert into public.product_tags (name, slug, type) values ('Sneaky', 'sneaky', 'badge')`,
+          ),
+        ),
+      );
+      expect(error).toMatch(/permission denied/);
+    }
+  });
+
   it("payout accounts, payouts, ledger adjustments and cash hand-ins are written by the server only", async () => {
     for (const user of [w.users.ownerA, w.users.riderA1, w.users.admin, w.users.coordA]) {
       const attempts = [

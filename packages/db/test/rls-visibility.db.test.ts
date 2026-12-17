@@ -201,6 +201,23 @@ describeDb("row-level security: who can see which rows", () => {
     expect(await seen("customer1", payouts, [[w.merchantA, w.merchantB]])).toEqual([]);
   });
 
+  it("product tags: everyone sees live visible tags; hidden and archived ones only admins", async () => {
+    const q = `select id from public.product_tags where id = any($1)`;
+    const all = [Object.values(w.tags)];
+    for (const viewer of ["anon", "customer1", "ownerA", "riderA1", "coordA"] as const) {
+      expect(await seen(viewer, q, all), viewer).toEqual([w.tags.live]);
+    }
+    expect(await seen("admin", q, all)).toEqual(sorted(...Object.values(w.tags)));
+  });
+
+  it("menu item tags show only where both the item and the tag are visible", async () => {
+    const q = `select tag_id as id from public.menu_item_tags where menu_item_id = $1`;
+    for (const viewer of ["anon", "customer1", "staffA", "ownerB"] as const) {
+      expect(await seen(viewer, q, [w.items.A]), viewer).toEqual([w.tags.live]);
+    }
+    expect(await seen("admin", q, [w.items.A])).toEqual(sorted(...Object.values(w.tags)));
+  });
+
   it("ledger adjustments: the store owner, the rider and admins only", async () => {
     const q = `select distinct party_id as id from public.ledger_adjustments where party_id = any($1)`;
     const parties = [[w.merchantA, w.merchantB, w.riders.A1, w.riders.B]];

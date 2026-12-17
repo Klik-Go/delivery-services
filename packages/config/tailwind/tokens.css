@@ -92,6 +92,16 @@
   --color-chart-purple: #9333ea;
   --color-chart-sky: #0284c7;
 
+  /* Product tag swatches (admin Product tags): a dot beside the tag name, never text on its own. */
+  --color-tag-purple: #9333ea;
+  --color-tag-indigo: #4f46e5;
+  --color-tag-sky: #0284c7;
+  --color-tag-green: #15803d;
+  --color-tag-amber: #b45309;
+  --color-tag-pink: #db2777;
+  --color-tag-red: #dc2626;
+  --color-tag-brown: #92400e;
+
   /* Legacy aliases used by existing screens during the redesign migration. */
   --color-surface: #ffffff;
   --color-surface-muted: #f5f4fa;
@@ -174,6 +184,14 @@
   --color-aura-ring: #a855f7;
   --color-chart-purple: #a855f7;
   --color-chart-sky: #7dd3fc;
+  --color-tag-purple: #c084fc;
+  --color-tag-indigo: #a5b4fc;
+  --color-tag-sky: #7dd3fc;
+  --color-tag-green: #86efac;
+  --color-tag-amber: #fcd34d;
+  --color-tag-pink: #f9a8d4;
+  --color-tag-red: #fca5a5;
+  --color-tag-brown: #d6a77a;
   --color-surface: #14141f;
   --color-surface-muted: #0a0a12;
   --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.25);

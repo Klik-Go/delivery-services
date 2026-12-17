@@ -186,6 +186,25 @@ export const CALL_REQUEST_STATUSES = ["connecting", "unavailable", "failed"] as 
 export const CallRequestStatusSchema = z.enum(CALL_REQUEST_STATUSES);
 export type CallRequestStatus = z.infer<typeof CallRequestStatusSchema>;
 
+/** What a product tag describes (admin console → Product tags). */
+export const PRODUCT_TAG_TYPES = ["cuisine", "dietary", "category", "badge"] as const;
+export const ProductTagTypeSchema = z.enum(PRODUCT_TAG_TYPES);
+export type ProductTagType = z.infer<typeof ProductTagTypeSchema>;
+
+/** The chip colour a tag gets in the apps; each maps to a design token. */
+export const PRODUCT_TAG_COLORS = [
+  "purple",
+  "indigo",
+  "sky",
+  "green",
+  "amber",
+  "pink",
+  "red",
+  "brown",
+] as const;
+export const ProductTagColorSchema = z.enum(PRODUCT_TAG_COLORS);
+export type ProductTagColor = z.infer<typeof ProductTagColorSchema>;
+
 /** Every enum above, keyed by its Postgres type name (used by the DB parity test). */
 export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   app_role: APP_ROLES,
@@ -216,6 +235,8 @@ export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   chat_channel: CHAT_CHANNELS,
   chat_side: CHAT_SIDES,
   call_request_status: CALL_REQUEST_STATUSES,
+  product_tag_type: PRODUCT_TAG_TYPES,
+  product_tag_color: PRODUCT_TAG_COLORS,
 };
 
 /**
