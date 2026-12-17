@@ -260,6 +260,7 @@ export class FakeConsoleAreas implements IConsoleAreasQuery {
   statsValue: ConsoleAreaStats = {
     live: 0,
     regions: 0,
+    regionNames: [],
     paused: 0,
     firstPaused: null,
     comingSoon: 0,

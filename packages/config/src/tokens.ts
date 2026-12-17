@@ -62,6 +62,15 @@ export const BRAND_COLORS = {
   auraRing: "#a855f7",
   chartPurple: "#9333ea",
   chartSky: "#0284c7",
+  /** Product tag swatches: a dot beside the tag name (3:1 graphic contrast). */
+  tagPurple: "#9333ea",
+  tagIndigo: "#4f46e5",
+  tagSky: "#0284c7",
+  tagGreen: "#15803d",
+  tagAmber: "#b45309",
+  tagPink: "#db2777",
+  tagRed: "#dc2626",
+  tagBrown: "#92400e",
   /** @deprecated Prefer `sheet`. Kept for migration. */
   surface: "#ffffff",
   /** @deprecated Prefer `canvas`. Kept for migration. */
@@ -103,6 +112,14 @@ export const DARK_COLORS = {
   auraRing: "#a855f7",
   chartPurple: "#a855f7",
   chartSky: "#7dd3fc",
+  tagPurple: "#c084fc",
+  tagIndigo: "#a5b4fc",
+  tagSky: "#7dd3fc",
+  tagGreen: "#86efac",
+  tagAmber: "#fcd34d",
+  tagPink: "#f9a8d4",
+  tagRed: "#fca5a5",
+  tagBrown: "#d6a77a",
   surface: "#14141f",
   surfaceMuted: "#0a0a12",
 } as const satisfies Partial<Record<keyof typeof BRAND_COLORS, string>>;

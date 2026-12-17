@@ -128,6 +128,7 @@ export class PrismaConsoleAreas implements IConsoleAreasQuery {
       {
         live: bigint;
         regions: bigint;
+        region_names: string[] | null;
         paused: bigint;
         first_paused: string | null;
         coming_soon: bigint;
@@ -142,6 +143,8 @@ export class PrismaConsoleAreas implements IConsoleAreasQuery {
          where ${zoneFilter(Prisma.sql`z.id`, scope)})
       select count(*) filter (where status = 'live') as live,
              count(distinct region) filter (where status = 'live') as regions,
+             array_agg(distinct region order by region) filter (where region is not null)
+               as region_names,
              count(*) filter (where status = 'paused') as paused,
              (select name from a where status = 'paused' order by name limit 1) as first_paused,
              count(*) filter (where status = 'coming_soon') as coming_soon,
@@ -153,6 +156,7 @@ export class PrismaConsoleAreas implements IConsoleAreasQuery {
     return {
       live: num(row?.live),
       regions: num(row?.regions),
+      regionNames: row?.region_names ?? [],
       paused: num(row?.paused),
       firstPaused: row?.first_paused ?? null,
       comingSoon: num(row?.coming_soon),

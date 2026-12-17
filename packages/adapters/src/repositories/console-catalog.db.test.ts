@@ -262,7 +262,12 @@ describeDb("console catalog and coverage (local Supabase, seed data)", () => {
       const stats = await areas.stats([result.id], today);
       const [outline] = await areas.outlines([result.id], today);
       expect(counts).toEqual({ all: 1, live: 0, paused: 1, coming_soon: 0 });
-      expect(stats).toMatchObject({ paused: 1, firstPaused: `Test area ${suffix}`, live: 0 });
+      expect(stats).toMatchObject({
+        paused: 1,
+        firstPaused: `Test area ${suffix}`,
+        live: 0,
+        regionNames: ["Test Region"],
+      });
       expect(outline?.ring).toHaveLength(4);
       expect(outline?.status).toBe("paused");
 

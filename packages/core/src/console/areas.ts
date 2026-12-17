@@ -58,6 +58,8 @@ export interface ConsoleAreaStats {
   readonly live: number;
   /** Regions with at least one live area. */
   readonly regions: number;
+  /** Every region with an area the person may see (any status), for the Region filter. */
+  readonly regionNames: readonly string[];
   readonly paused: number;
   readonly firstPaused: string | null;
   readonly comingSoon: number;
@@ -176,6 +178,7 @@ export class ConsoleAreasService {
         stats: {
           live: 0,
           regions: 0,
+          regionNames: [],
           paused: 0,
           firstPaused: null,
           comingSoon: 0,
