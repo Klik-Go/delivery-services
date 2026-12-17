@@ -34,7 +34,7 @@ describeAuth("staff account gateway (local Supabase Auth)", () => {
     if (!invited.ok) return;
     created.push(invited.value.userId);
 
-    const link = await gateway.passwordLink(email);
+    const link = await gateway.recoveryLink(email);
 
     expect(link.ok && link.value.tokenHash).toMatch(/^[0-9a-f]{20,}$/);
     expect(link.ok && link.value.tokenHash).not.toBe(invited.value.tokenHash);

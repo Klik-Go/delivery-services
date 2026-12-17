@@ -511,7 +511,7 @@ describe("ConsoleUsersService two-step and invites", () => {
     const resent = await service.resendInvite(admin, "staff-1");
 
     expect(resent.ok && resent.value.invitePath).toBe(passwordPathFor("reset-1"));
-    expect(accounts.passwordLinks).toEqual(["staff-1@example.test"]);
+    expect(accounts.recoveryLinks).toEqual(["staff-1@example.test"]);
     expect(invites.records.at(-1)).toMatchObject({
       email: "staff-1@example.test",
       role: "merchant_staff",

@@ -80,8 +80,8 @@ export interface IStaffAccountGateway {
   createInvite(
     email: string,
   ): Promise<Result<{ readonly userId: string; readonly tokenHash: string }, AppError>>;
-  /** A fresh one-time link for an existing account to choose its password (invite resend). */
-  passwordLink(email: string): Promise<Result<{ readonly tokenHash: string }, AppError>>;
+  /** A fresh one-time sign-in (recovery) link for an existing account, used to resend an invite. */
+  recoveryLink(email: string): Promise<Result<{ readonly tokenHash: string }, AppError>>;
   /** Removes the account's authenticator (TOTP) factors, so it sets one up again. */
   removeTotp(userId: string): Promise<Result<{ readonly removed: number }, AppError>>;
 }

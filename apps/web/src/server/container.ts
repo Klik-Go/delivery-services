@@ -524,7 +524,7 @@ export function createContainer(env: ServerEnv): Container {
     ? new SupabaseStaffAccountGateway(admin, logger)
     : {
         createInvite: () => Promise.resolve(err(notConfigured("Staff invitations"))),
-        passwordLink: () => Promise.resolve(err(notConfigured("Staff invitations"))),
+        recoveryLink: () => Promise.resolve(err(notConfigured("Staff invitations"))),
         removeTotp: () => Promise.resolve(err(notConfigured("Two-step resets"))),
       };
   const signIns = new PrismaSignInAudit(prisma);

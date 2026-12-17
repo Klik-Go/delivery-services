@@ -39,10 +39,10 @@ export class SupabaseStaffAccountGateway implements IStaffAccountGateway {
    * A one-time "choose your password" token for an existing account (an invite sent again).
    * Generating it makes earlier links for the account stop working.
    */
-  async passwordLink(email: string): Promise<Result<{ tokenHash: string }, AppError>> {
+  async recoveryLink(email: string): Promise<Result<{ tokenHash: string }, AppError>> {
     const { data, error } = await this.admin.auth.admin.generateLink({ type: "recovery", email });
     if (error) {
-      this.logger.error("supabase.password_link_failed", {
+      this.logger.error("supabase.recovery_link_failed", {
         status: error.status,
         code: error.code,
       });

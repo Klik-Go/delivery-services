@@ -147,13 +147,13 @@ export class FakeStaffAccountGateway implements IStaffAccountGateway {
     );
   }
 
-  readonly passwordLinks: string[] = [];
+  readonly recoveryLinks: string[] = [];
   /** Authenticator factors per account (what removeTotp clears). */
   readonly totpFactors = new Map<string, number>();
 
-  passwordLink(email: string): Promise<Result<{ tokenHash: string }, AppError>> {
-    this.passwordLinks.push(email);
-    return Promise.resolve(ok({ tokenHash: `reset-${this.passwordLinks.length}` }));
+  recoveryLink(email: string): Promise<Result<{ tokenHash: string }, AppError>> {
+    this.recoveryLinks.push(email);
+    return Promise.resolve(ok({ tokenHash: `reset-${this.recoveryLinks.length}` }));
   }
 
   removeTotp(userId: string): Promise<Result<{ removed: number }, AppError>> {

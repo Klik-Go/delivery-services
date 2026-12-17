@@ -372,7 +372,7 @@ export class ConsoleUsersService {
     }
     const staffGrant = record.grants.find((g) => STAFF_ROLES_ON_SCREEN.includes(g.role));
     if (!staffGrant) return err(new ConflictError("This person has no staff role to invite to."));
-    const link = await this.deps.accounts.passwordLink(record.email);
+    const link = await this.deps.accounts.recoveryLink(record.email);
     if (!link.ok) return link;
     await this.deps.invites.record({
       email: record.email,
