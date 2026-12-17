@@ -170,9 +170,28 @@ Then(
   },
 );
 
+// TEMPORARY diagnostic (PR #52): why a seeded rider is not a dispatch candidate on CI.
+async function why(world: KlikWorld, name: string): Promise<string> {
+  try {
+    const rows = await world.db.query(
+      `select r.status::text, r.is_online, r.zone_id, extract(epoch from now() - l.updated_at)::int as age_s,
+            (select json_agg(json_build_object('id', o.id, 'status', o.status::text, 'kind', o.kind::text))
+               from public.orders o where o.rider_id = r.id
+                and o.status not in ('delivered', 'rejected', 'cancelled', 'failed_delivery')) as busy,
+            (select json_agg(json_build_object('order', d.order_id, 'status', d.status::text))
+               from public.dispatch_offers d where d.rider_id = r.id and d.status = 'offered') as open_offers
+       from public.riders r left join public.rider_locations l on l.rider_id = r.id where r.id = $1`,
+      [RIDERS[name]?.id ?? ""],
+    );
+    return JSON.stringify(rows);
+  } catch (error) {
+    return String(error);
+  }
+}
+
 Then("{string} is offered the job", async function (this: KlikWorld, name: string) {
   const offer = await currentOffer(this, name);
-  assert.ok(offer, `${name} has no offer`);
+  assert.ok(offer, `${name} has no offer: ${await why(this, name)}`);
   assert.equal(offer.orderId, orderId(this));
 });
 
@@ -189,7 +208,7 @@ async function answer(
 ): Promise<ApiResponse> {
   const offers = await offerRows(world);
   const offer = [...offers].reverse().find((o) => o.rider_id === RIDERS[offerOf]?.id);
-  assert.ok(offer, `${offerOf} has no offer for this order`);
+  assert.ok(offer, `${offerOf} has no offer for this order: ${await why(world, offerOf)}`);
   world.lastResponse = await rider(world, name).client.post(
     `/api/rider/offers/${offer.id}/${verb}`,
     {},
