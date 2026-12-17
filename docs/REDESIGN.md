@@ -53,7 +53,7 @@ Two canvases from the owner (Jha) replace the remaining R-phase defaults: an **a
 | 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (map) | Next (stacked on 14.2b) |
 | 14.2d | `phase-14-admin-access` | Users, Roles and permissions, Activity logs, Reports with scheduled reports | Planned (stacked on 14.2c) |
 | 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Built, in review (PR #51): all 18 screens with their states; choices in OPEN_QUESTIONS Q42 (PROGRESS.md) |
-| 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Planned |
+| 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Built, in review: chats end to end; calls wait for a provider (OPEN_QUESTIONS Q43) |
 
 Design rules added in 14.1:
 - Purple (`magic-*`, `aura-*`) is for backgrounds, rings, labels, selected chips, focus and chart accents. **Never a button fill.** Buttons, switches and the chat send button stay action blue in both themes.

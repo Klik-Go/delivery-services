@@ -4,6 +4,13 @@ Agents add items here when a decision is blocked, docs conflict, or the plan cou
 
 ## Open
 
+### Q43. Chats and private calls 14.4: calling provider and other choices (please confirm)
+- **Calling provider (your decision).** Private calls need a service that bridges two phones through a Klik Go number so neither side sees the other's number. None is connected, so "Call your rider" and "Call the customer" say calls are not switched on yet, and every request is still recorded (without a number). Options to compare: **Twilio**, **Vonage** or **Plivo** (voice APIs; check that each offers Philippine numbers), or a **Philippine provider** with local numbers. Each costs per minute plus a number rental and needs an account in your name, so we have not signed up for any. Once you pick one, we add one adapter behind `ICallBridge` and its keys in Vercel.
+- **What is built.** Two chats per order: customer ↔ store (from the moment the order is placed) and customer ↔ rider (once a rider has the job). Only the order's customer, its store team and its rider take part; coordinators and admins can read for support. Chats close 24 hours after the order ends and are deleted 30 days after it closes, or when the account is deleted.
+- **Alerts.** A new message sends a push (and, for customers, an inbox entry) with the order code only, never the message text. Chat messages now join the customer inbox, which updates Q42's "Notifications filters" and "Chats tab" items.
+- **Not built (no data or rule yet).** Photo messages, the canvas's "item unavailable, swap?" card, typing indicator, read receipts shown to the other side, calls to the store, and calls before a rider is assigned. Tell us which you want next.
+- **Phone numbers typed into a chat** are not hidden; tell us if you want them masked.
+
 ### Q42. Customer app 14.3: canvas items without a data source, and other choices (please confirm)
 - **Support page URL.** Every "Get help" opens `/support`, an in-app web view of `NEXT_PUBLIC_SUPPORT_PAGE_URL`. It is not set yet, so the app shows "Support page coming soon". Set it in Vercel (https only); its origin is then the only one the CSP lets the app frame. Nothing about the customer or the order is passed to the page.
 - **Transactions.** Built from orders, payments and refunds: a **payment** per placed order (pending until paid; a cash order counts as paid once it is delivered), a **refund** per successful refund, and a **reward savings** line when a delivered order had a discount. "Tips" shows payments with a rider tip. Months are Manila months; only completed movements count in the chart. **No statement download** yet (the canvas has "Receipts and statements"): tell us the format you want (PDF per month?).
