@@ -596,7 +596,9 @@
       "orders": "Order",
       "account": "Ako",
       "cart": "Cart, {count} item",
-      "skip": "Laktawan papunta sa nilalaman"
+      "skip": "Laktawan papunta sa nilalaman",
+      "chats": "Chats",
+      "chatsUnread": "Chats, {count} hindi pa nababasa"
     }
   },
   "Push": {
@@ -649,7 +651,7 @@
       },
       "landmark": "Palatandaan: {landmark}",
       "notes": "Tala: {notes}",
-      "callSoon": "malapit na ang pagtawag sa Klik Go",
+      "callSoon": "Tawagan o i-message ang customer sa Klik Go",
       "waze": "Waze",
       "googleMaps": "Google Maps",
       "arrived": "I-slide: nasa tindahan na ako",
@@ -2472,5 +2474,91 @@
       "substitutes": "Kung walang stock, lalaktawan ito ng rider mo, at babayaran mo lang ang nasa resibo.",
       "quickLimits": "Mabilisang limit ng gastos"
     }
+  },
+  "Chat": {
+    "title": "Chats",
+    "loading": "Nilo-load ang mga chat…",
+    "failed": "Hindi namin ma-load ang mga chat mo.",
+    "failedLead": "Tingnan ang koneksyon mo, saka subukan ulit.",
+    "retry": "Subukan ulit",
+    "emptyTitle": "Wala pang chat",
+    "emptyLead": "Kapag umorder ka, puwede mong i-message dito ang tindahan at ang rider mo.",
+    "getHelp": "Humingi ng tulong",
+    "footnote": "Nagsasara ang chat sa tindahan at rider 24 oras pagkatapos ma-deliver. Hindi kailanman ipinapakita ang numero mo.",
+    "roleStore": "Tindahan",
+    "roleRider": "Rider",
+    "roleCustomer": "Customer",
+    "unreadCount": "{count} hindi pa nababasa",
+    "you": "Ikaw: {text}",
+    "closedTag": "Sarado",
+    "riderFallback": "Ang rider mo",
+    "customerFallback": "Customer",
+    "storeFallback": "Ang tindahan",
+    "back": "Bumalik",
+    "subtitle": {
+      "store": "Ang tindahan ng order {code}",
+      "rider": "Ang rider mo sa order {code}",
+      "customer": "Customer ng order {code}"
+    },
+    "vehicle": {
+      "motorcycle": "Motorsiklo",
+      "bicycle": "Bisikleta",
+      "tricycle": "Tricycle"
+    },
+    "items": "{count, plural, one {# item} other {# item}}",
+    "track": "I-track",
+    "today": "Ngayon",
+    "messageLabel": "Mensahe",
+    "placeholder": "I-message si {name}",
+    "send": "Ipadala",
+    "sending": "Ipinapadala…",
+    "sendFailed": "Hindi naipadala ang mensahe mo. Subukan ulit.",
+    "quickReplies": "Mabilisang sagot",
+    "quick": {
+      "customerStore": {
+        "a": "Salamat!",
+        "b": "Dagdag na sauce po",
+        "c": "Konting kanin lang po",
+        "d": "Gaano po katagal?"
+      },
+      "customerRider": {
+        "a": "Bababa na ako",
+        "b": "Pakiwan na lang po sa guard",
+        "c": "Opo, iyan ang gate",
+        "d": "Puwede po bang maghintay ng 2 minuto?"
+      },
+      "store": {
+        "a": "Noted po!",
+        "b": "Halos handa na ang order mo",
+        "c": "Pasensya, naubos ang item na iyon",
+        "d": "Salamat!"
+      },
+      "rider": {
+        "a": "Nasa tindahan na ako",
+        "b": "Papunta na ako",
+        "c": "Nasa gate na ako",
+        "d": "Salamat!"
+      }
+    },
+    "closed": "Nagsara ang chat na ito 24 oras pagkatapos matapos ang order.",
+    "contactSupport": "Kailangan ng tulong? Kontakin ang support",
+    "threadEmpty": "Wala pang mensahe. Bumati ka.",
+    "threadFailed": "Hindi namin ma-load ang chat na ito.",
+    "live": "Live",
+    "call": "Tawagan si {name}",
+    "callTitle": "Tawagan si {name}?",
+    "callLead": "Ikokonekta kayo ng Klik Go sa isang pribadong linya. Hindi makikita ng isa't isa ang numero ninyo.",
+    "callConfirm": "Tumawag sa Klik Go",
+    "callNotNow": "Hindi muna",
+    "calling": "Tinatawagan namin ang phone mo. Sagutin ito para makonekta.",
+    "callFailed": "Hindi natuloy ang tawag. Mag-message na lang.",
+    "contactTitle": "Kailangang may makausap?",
+    "messageStore": "I-message ang tindahan",
+    "messageRider": "I-message ang rider mo",
+    "callRider": "Tawagan ang rider mo",
+    "messageCustomer": "I-message ang customer",
+    "callCustomer": "Tawagan ang customer",
+    "openChat": "Chat",
+    "newMessages": "{count} bagong mensahe"
   }
 }

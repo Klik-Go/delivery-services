@@ -51,10 +51,9 @@ describeDb("order chats: rules the database keeps", () => {
   it("deleting an account removes the chats on that customer's orders and what they sent", async () => {
     await db().query("select private.erase_account($1)", [w.users.customer1]);
     expect(
-      await count(
-        "select count(*)::int as n from public.chat_messages where order_id = any($1)",
-        [[w.order1, w.order4]],
-      ),
+      await count("select count(*)::int as n from public.chat_messages where order_id = any($1)", [
+        [w.order1, w.order4],
+      ]),
     ).toBe(0);
     expect(
       await count("select count(*)::int as n from public.chat_reads where user_id = $1", [
@@ -70,9 +69,10 @@ describeDb("order chats: rules the database keeps", () => {
   });
 
   it("deletes chats 30 days after the order closed, and keeps newer ones", async () => {
-    await db().query("update public.orders set delivered_at = now() - interval '29 days' where id = $1", [
-      w.order1,
-    ]);
+    await db().query(
+      "update public.orders set delivered_at = now() - interval '29 days' where id = $1",
+      [w.order1],
+    );
     expect(await count("select private.purge_old_chats() as n", [])).toBe(0);
     const later = await count("select private.purge_old_chats(now() + interval '2 days') as n", []);
     expect(later).toBe(3);

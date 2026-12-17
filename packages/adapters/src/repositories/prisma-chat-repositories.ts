@@ -106,7 +106,11 @@ export class PrismaChatRepository implements IChatRepository {
   async messages(
     orderId: string,
     channel: ChatChannel,
-    options: { readonly riderId: string | null; readonly after: Date | null; readonly limit: number },
+    options: {
+      readonly riderId: string | null;
+      readonly after: Date | null;
+      readonly limit: number;
+    },
   ): Promise<ChatMessageRecord[]> {
     const rows = await this.prisma.chat_messages.findMany({
       where: {
@@ -226,7 +230,8 @@ export class PrismaChatRepository implements IChatRepository {
       orderId: row.order_id,
       code: row.code,
       channel: row.channel,
-      counterpartName: row.channel === "store" ? row.counterpart_name : firstName(row.counterpart_name),
+      counterpartName:
+        row.channel === "store" ? row.counterpart_name : firstName(row.counterpart_name),
       last: toRecord(row),
       unread: row.unread,
       closedAt: row.closed_at,

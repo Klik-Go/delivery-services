@@ -79,7 +79,9 @@ export class CallService {
     if (!from || !toNumber) {
       await this.deps.log.record({ ...record, status: "failed", providerRef: null });
       return err(
-        new ServiceUnavailableError("We can't place this call right now. Send a chat message instead."),
+        new ServiceUnavailableError(
+          "We can't place this call right now. Send a chat message instead.",
+        ),
       );
     }
     const placed = await this.deps.bridge.connect({ orderId, from, to: toNumber });
@@ -96,7 +98,9 @@ export class CallService {
       return err(
         unavailable
           ? placed.error
-          : new ServiceUnavailableError("The call didn't go through. Try again, or send a chat message."),
+          : new ServiceUnavailableError(
+              "The call didn't go through. Try again, or send a chat message.",
+            ),
       );
     }
     await this.deps.log.record({

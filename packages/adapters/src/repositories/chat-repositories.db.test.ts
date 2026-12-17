@@ -112,12 +112,16 @@ describeDb("chat and call repositories (local Supabase, seed data)", () => {
       body: "Noted!",
     });
 
-    const thread = await chats.messages(orderId, "store", { riderId: null, after: null, limit: 10 });
+    const thread = await chats.messages(orderId, "store", {
+      riderId: null,
+      after: null,
+      limit: 10,
+    });
     expect(thread.map((m) => m.id)).toEqual([first.id, reply.id]);
     expect(
-      (await chats.messages(orderId, "store", { riderId: null, after: first.createdAt, limit: 10 })).map(
-        (m) => m.id,
-      ),
+      (
+        await chats.messages(orderId, "store", { riderId: null, after: first.createdAt, limit: 10 })
+      ).map((m) => m.id),
     ).toEqual([reply.id]);
     expect((await chats.latest(orderId, "store", null))?.id).toBe(reply.id);
 
@@ -197,6 +201,10 @@ describeDb("chat and call repositories (local Supabase, seed data)", () => {
     });
     const rows = await prisma.call_requests.findMany({ where: { order_id: orderId } });
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ caller_side: "customer", callee_side: "rider", status: "unavailable" });
+    expect(rows[0]).toMatchObject({
+      caller_side: "customer",
+      callee_side: "rider",
+      status: "unavailable",
+    });
   });
 });

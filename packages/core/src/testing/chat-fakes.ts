@@ -52,7 +52,11 @@ export class InMemoryChatRepository implements IChatRepository {
   messages(
     orderId: string,
     channel: ChatChannel,
-    options: { readonly riderId: string | null; readonly after: Date | null; readonly limit: number },
+    options: {
+      readonly riderId: string | null;
+      readonly after: Date | null;
+      readonly limit: number;
+    },
   ): Promise<ChatMessageRecord[]> {
     const rows = this.messagesStored.filter(
       (message) =>
@@ -62,7 +66,11 @@ export class InMemoryChatRepository implements IChatRepository {
     return Promise.resolve(rows.slice(-options.limit));
   }
 
-  latest(orderId: string, channel: ChatChannel, riderId: string | null): Promise<ChatMessageRecord | null> {
+  latest(
+    orderId: string,
+    channel: ChatChannel,
+    riderId: string | null,
+  ): Promise<ChatMessageRecord | null> {
     const rows = this.messagesStored.filter((message) =>
       sameConversation(message, orderId, channel, riderId),
     );
@@ -122,7 +130,8 @@ export class InMemoryChatRepository implements IChatRepository {
           orderId: facts.orderId,
           code: facts.code,
           channel,
-          counterpartName: channel === "store" ? facts.merchantName : (facts.rider?.firstName ?? null),
+          counterpartName:
+            channel === "store" ? facts.merchantName : (facts.rider?.firstName ?? null),
           last,
           unread: await this.unreadCount(facts.orderId, channel, customerId, "customer", null),
           closedAt: facts.closedAt,

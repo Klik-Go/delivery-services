@@ -74,7 +74,11 @@ describe("ChatService", () => {
   it("lets the customer message the store and tells the store team without the text", async () => {
     const w = chatWorld();
     const sent = await w.service.send(customer, "o-1", "store", "  Less rice please ");
-    expect(sent.ok && sent.value).toMatchObject({ body: "Less rice please", mine: true, side: "customer" });
+    expect(sent.ok && sent.value).toMatchObject({
+      body: "Less rice please",
+      mine: true,
+      side: "customer",
+    });
     expect(w.notifier.sent.map((m) => [m.userId, m.template])).toEqual([
       ["owner-1", "chat_store_message"],
       ["staff-1", "chat_store_message"],
@@ -118,10 +122,16 @@ describe("ChatService", () => {
   it("connects the customer and the rider, and tells each side", async () => {
     const w = chatWorld();
     await w.service.send(customer, "o-1", "rider", "Please leave it with the guard");
-    expect(w.notifier.sent.at(-1)).toMatchObject({ userId: rider.id, template: "chat_rider_message" });
+    expect(w.notifier.sent.at(-1)).toMatchObject({
+      userId: rider.id,
+      template: "chat_rider_message",
+    });
     w.clock.advanceBy(CHAT_NOTIFY_QUIET_MS);
     await w.service.send(rider, "o-1", "rider", "Coming down now");
-    expect(w.notifier.sent.at(-1)).toMatchObject({ userId: customer.id, template: "order_chat_rider" });
+    expect(w.notifier.sent.at(-1)).toMatchObject({
+      userId: customer.id,
+      template: "order_chat_rider",
+    });
     const thread = await w.service.thread(rider, "o-1", "rider");
     expect(thread.ok && thread.value).toMatchObject({
       mySide: "rider",
@@ -134,7 +144,13 @@ describe("ChatService", () => {
     const w = chatWorld();
     await w.service.send(customer, "o-1", "rider", "For the first rider");
     w.chats.updateOrder("o-1", {
-      rider: { id: "r-2", userId: otherRider.id, firstName: "Ben", vehicleType: null, plateNo: null },
+      rider: {
+        id: "r-2",
+        userId: otherRider.id,
+        firstName: "Ben",
+        vehicleType: null,
+        plateNo: null,
+      },
     });
     const second = await w.service.thread(otherRider, "o-1", "rider");
     expect(second.ok && second.value.messages).toEqual([]);
@@ -219,7 +235,9 @@ describe("ChatService", () => {
     await w.service.send(rider, "o-1", "rider", "On my way");
     const list = await w.service.list(customer);
     expect(list.ok && list.value.unread).toBe(2);
-    expect(list.ok && list.value.entries.map((e) => [e.channel, e.name, e.unread, e.lastFromMe])).toEqual([
+    expect(
+      list.ok && list.value.entries.map((e) => [e.channel, e.name, e.unread, e.lastFromMe]),
+    ).toEqual([
       ["rider", "Ella", 1, false],
       ["store", "Lola's Kitchen", 1, false],
     ]);
@@ -269,7 +287,9 @@ describe("CallService", () => {
     const w = chatWorld();
     const call = await w.calls.request(customer, "o-1", "rider");
     expect(call).toEqual({ ok: true, value: { status: "connecting" } });
-    expect(w.bridge.calls).toEqual([{ orderId: "o-1", from: "+639171111111", to: "+639172222222" }]);
+    expect(w.bridge.calls).toEqual([
+      { orderId: "o-1", from: "+639171111111", to: "+639172222222" },
+    ]);
     expect(w.callLog.records).toEqual([
       {
         orderId: "o-1",

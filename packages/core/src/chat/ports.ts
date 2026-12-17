@@ -80,10 +80,18 @@ export interface IChatRepository {
   messages(
     orderId: string,
     channel: ChatChannel,
-    options: { readonly riderId: string | null; readonly after: Date | null; readonly limit: number },
+    options: {
+      readonly riderId: string | null;
+      readonly after: Date | null;
+      readonly limit: number;
+    },
   ): Promise<ChatMessageRecord[]>;
   /** The newest message in the conversation, if any. */
-  latest(orderId: string, channel: ChatChannel, riderId: string | null): Promise<ChatMessageRecord | null>;
+  latest(
+    orderId: string,
+    channel: ChatChannel,
+    riderId: string | null,
+  ): Promise<ChatMessageRecord | null>;
   append(message: NewChatMessage): Promise<ChatMessageRecord>;
   lastRead(orderId: string, channel: ChatChannel, userId: string): Promise<Date | null>;
   markRead(orderId: string, channel: ChatChannel, userId: string, at: Date): Promise<void>;
@@ -99,7 +107,11 @@ export interface IChatRepository {
     riderId: string | null,
   ): Promise<number>;
   /** The customer's conversations with messages since `since`, newest first. */
-  customerConversations(customerId: string, since: Date, limit: number): Promise<ChatConversationRecord[]>;
+  customerConversations(
+    customerId: string,
+    since: Date,
+    limit: number,
+  ): Promise<ChatConversationRecord[]>;
 }
 
 // ---------------------------------------------------------------------------

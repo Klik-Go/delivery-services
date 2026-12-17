@@ -40,7 +40,13 @@ function world(): { bridge: FakeCallBridge } {
     merchantName: "Lola's Kitchen",
     zoneId: "z-1",
     itemCount: 2,
-    rider: { id: "r-1", userId: "rider-1", firstName: "Ella", vehicleType: "motorcycle", plateNo: "NBC 1234" },
+    rider: {
+      id: "r-1",
+      userId: "rider-1",
+      firstName: "Ella",
+      vehicleType: "motorcycle",
+      plateNo: "NBC 1234",
+    },
     closedAt: null,
   });
   const limiter = new InMemoryRateLimiter();
@@ -59,7 +65,14 @@ function world(): { bridge: FakeCallBridge } {
       clock,
       logger,
     }),
-    calls: new CallService({ chats, directory, bridge, log: new InMemoryCallLog(), limiter, logger }),
+    calls: new CallService({
+      chats,
+      directory,
+      bridge,
+      log: new InMemoryCallLog(),
+      limiter,
+      logger,
+    }),
   };
   return { bridge };
 }
@@ -84,14 +97,26 @@ describe("order chat routes", () => {
 
   it("sends a message, shows it in the thread and in the Chats tab, and marks it read", async () => {
     world();
-    const sent = await POST(new Request(url("chats/store"), json({ body: " Less rice " })), params("store"));
+    const sent = await POST(
+      new Request(url("chats/store"), json({ body: " Less rice " })),
+      params("store"),
+    );
     expect(sent.status).toBe(201);
     expect(((await sent.json()) as Envelope).data).toMatchObject({ body: "Less rice", mine: true });
 
-    const thread = (await (await GET(new Request(url("chats/store")), params("store"))).json()) as Envelope;
-    expect(thread.data).toMatchObject({ channel: "store", state: "open", counterpart: { name: "Lola's Kitchen" } });
+    const thread = (await (
+      await GET(new Request(url("chats/store")), params("store"))
+    ).json()) as Envelope;
+    expect(thread.data).toMatchObject({
+      channel: "store",
+      state: "open",
+      counterpart: { name: "Lola's Kitchen" },
+    });
 
-    const newer = await GET(new Request(url("chats/store?after=2026-12-17T03:00:00Z")), params("store"));
+    const newer = await GET(
+      new Request(url("chats/store?after=2026-12-17T03:00:00Z")),
+      params("store"),
+    );
     expect(((await newer.json()) as Envelope).data).toMatchObject({ messages: [] });
 
     const summary = await SUMMARY(new Request(url("chats")), {
@@ -102,13 +127,19 @@ describe("order chat routes", () => {
     const list = (await (await LIST(new Request("http://localhost/api/chats"))).json()) as Envelope;
     expect(list.data).toMatchObject({ unread: 0 });
 
-    const read = await READ(new Request(url("chats/store/read"), { method: "POST" }), params("store"));
+    const read = await READ(
+      new Request(url("chats/store/read"), { method: "POST" }),
+      params("store"),
+    );
     expect(read.status).toBe(200);
   });
 
   it("rejects an empty message, an unknown chat and a bad time", async () => {
     world();
-    const empty = await POST(new Request(url("chats/store"), json({ body: "   " })), params("store"));
+    const empty = await POST(
+      new Request(url("chats/store"), json({ body: "   " })),
+      params("store"),
+    );
     expect(empty.status).toBe(400);
     const unknown = await GET(new Request(url("chats/support")), params("support"));
     expect(unknown.status).toBe(400);

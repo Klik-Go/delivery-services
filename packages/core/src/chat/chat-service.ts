@@ -20,12 +20,7 @@ import {
   type AppError,
 } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
-import type {
-  ChatMessageRecord,
-  ChatOrderFacts,
-  IChatRepository,
-  IMessageNotifier,
-} from "./ports";
+import type { ChatMessageRecord, ChatOrderFacts, IChatRepository, IMessageNotifier } from "./ports";
 
 /** Chats close this long after the order ends (delivered, cancelled, rejected or failed). */
 export const CHAT_CLOSE_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -41,7 +36,12 @@ export const CHAT_SEND_LIMIT: RateLimitRule = { limit: 20, windowSeconds: 60 };
 export const CHAT_NOTIFY_QUIET_MS = 2 * 60 * 1000;
 
 /** Statuses while a rider holds the job (they can chat and call while delivering). */
-export const RIDER_HOLDS_JOB: readonly OrderStatus[] = ["accepted", "preparing", "ready", "picked_up"];
+export const RIDER_HOLDS_JOB: readonly OrderStatus[] = [
+  "accepted",
+  "preparing",
+  "ready",
+  "picked_up",
+];
 
 /** open: messages can be sent. closed: read only (24 hours after the order ended). */
 export type ChatState = "open" | "closed";
@@ -147,19 +147,17 @@ export class ChatService {
     const now = this.deps.clock.now();
     const since = new Date(now.getTime() - CHAT_LIST_DAYS * 24 * 60 * 60 * 1000);
     const records = await this.deps.chats.customerConversations(user.id, since, CHAT_LIST_LIMIT);
-    const entries = records.map(
-      (record): ChatListEntry => ({
-        orderId: record.orderId,
-        code: record.code,
-        channel: record.channel,
-        name: record.counterpartName,
-        preview: record.last.body,
-        lastFromMe: record.last.senderSide === "customer",
-        lastAt: record.last.createdAt,
-        unread: record.unread,
-        state: stateOf(record.closedAt, now),
-      }),
-    );
+    const entries = records.map((record): ChatListEntry => ({
+      orderId: record.orderId,
+      code: record.code,
+      channel: record.channel,
+      name: record.counterpartName,
+      preview: record.last.body,
+      lastFromMe: record.last.senderSide === "customer",
+      lastAt: record.last.createdAt,
+      unread: record.unread,
+      state: stateOf(record.closedAt, now),
+    }));
     return ok({ entries, unread: entries.reduce((sum, entry) => sum + entry.unread, 0) });
   }
 
@@ -304,9 +302,7 @@ export class ChatService {
     user: SessionUser | null,
     orderId: string,
     channel: ChatChannel,
-  ): Promise<
-    Result<{ facts: ChatOrderFacts; viewer: Viewer; userId: string }, AppError>
-  > {
+  ): Promise<Result<{ facts: ChatOrderFacts; viewer: Viewer; userId: string }, AppError>> {
     if (!user) return err(new UnauthorizedError());
     const facts = await this.deps.chats.facts(orderId);
     const viewer = facts ? this.viewer(user, facts, channel) : null;
@@ -323,7 +319,8 @@ export class ChatService {
     if (channel === "store") {
       if (!facts.merchantId) return null; // A Pabili order has no store.
       if (user.id === facts.customerId) return { side: "customer", riderFilter: null };
-      const team = user.aal === "aal2" && this.deps.authz.merchantIdsOf(user).includes(facts.merchantId);
+      const team =
+        user.aal === "aal2" && this.deps.authz.merchantIdsOf(user).includes(facts.merchantId);
       return team ? { side: "store", riderFilter: null } : null;
     }
     if (!facts.rider) return null;
@@ -360,7 +357,12 @@ export class ChatService {
         });
       } else if (channel === "store" && facts.merchantId) {
         for (const userId of await this.deps.recipients.merchantTeam(facts.merchantId)) {
-          messages.push({ userId, template: "chat_store_message", orderId: facts.orderId, params: base });
+          messages.push({
+            userId,
+            template: "chat_store_message",
+            orderId: facts.orderId,
+            params: base,
+          });
         }
       } else if (channel === "rider" && facts.rider) {
         messages.push({
@@ -395,7 +397,11 @@ function canCall(facts: ChatOrderFacts, channel: ChatChannel, side: ChatSide): b
   );
 }
 
-function counterpartOf(facts: ChatOrderFacts, channel: ChatChannel, side: ChatSide): ChatCounterpart {
+function counterpartOf(
+  facts: ChatOrderFacts,
+  channel: ChatChannel,
+  side: ChatSide,
+): ChatCounterpart {
   if (side !== "customer") {
     return { side: "customer", name: null, vehicleType: null, plateNo: null };
   }
