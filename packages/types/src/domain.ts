@@ -171,6 +171,21 @@ export const PABILI_ITEM_STATUSES = ["pending", "bought", "unavailable"] as cons
 export const PabiliItemStatusSchema = z.enum(PABILI_ITEM_STATUSES);
 export type PabiliItemStatus = z.infer<typeof PabiliItemStatusSchema>;
 
+/** Which conversation of an order: the customer with the store, or with the rider (Phase 14.4). */
+export const CHAT_CHANNELS = ["store", "rider"] as const;
+export const ChatChannelSchema = z.enum(CHAT_CHANNELS);
+export type ChatChannel = z.infer<typeof ChatChannelSchema>;
+
+/** Who wrote a chat message: the order's customer, the store's team or the rider. */
+export const CHAT_SIDES = ["customer", "store", "rider"] as const;
+export const ChatSideSchema = z.enum(CHAT_SIDES);
+export type ChatSide = z.infer<typeof ChatSideSchema>;
+
+/** How a masked call request ended at the calling provider (no phone numbers are kept). */
+export const CALL_REQUEST_STATUSES = ["connecting", "unavailable", "failed"] as const;
+export const CallRequestStatusSchema = z.enum(CALL_REQUEST_STATUSES);
+export type CallRequestStatus = z.infer<typeof CallRequestStatusSchema>;
+
 /** What a product tag describes (admin console → Product tags). */
 export const PRODUCT_TAG_TYPES = ["cuisine", "dietary", "category", "badge"] as const;
 export const ProductTagTypeSchema = z.enum(PRODUCT_TAG_TYPES);
@@ -217,6 +232,9 @@ export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   refund_status: REFUND_STATUSES,
   order_kind: ORDER_KINDS,
   pabili_item_status: PABILI_ITEM_STATUSES,
+  chat_channel: CHAT_CHANNELS,
+  chat_side: CHAT_SIDES,
+  call_request_status: CALL_REQUEST_STATUSES,
   product_tag_type: PRODUCT_TAG_TYPES,
   product_tag_color: PRODUCT_TAG_COLORS,
 };

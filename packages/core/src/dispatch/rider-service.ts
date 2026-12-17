@@ -11,7 +11,6 @@ import {
   ForbiddenError,
   NotFoundError,
   RateLimitedError,
-  ServiceUnavailableError,
   UnauthorizedError,
   ValidationError,
   type AppError,
@@ -297,15 +296,6 @@ export class RiderService {
     });
     await this.notify(orderId, "delivered");
     return ok({ orderId, status: "delivered" });
-  }
-
-  /** Calls go through a number-masking relay; until the provider is chosen, the rider uses chat. */
-  callCustomer(): Result<never, AppError> {
-    return err(
-      new ServiceUnavailableError(
-        "Calling through Klik Go is coming soon. Use the delivery notes or ask the store for help.",
-      ),
-    );
   }
 
   async earnings(user: SessionUser | null): Promise<Result<RiderEarnings, AppError>> {

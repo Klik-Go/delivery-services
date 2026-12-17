@@ -77,6 +77,26 @@ const RENDERERS: Readonly<Record<NotificationTemplate, Renderer>> = {
     body: `Klik Go gave you ${text(p, "code")} from ${text(p, "store")}. Open the app for details.`,
     url: "/rider",
   }),
+  order_chat_store: (p) => ({
+    title: `New message from ${text(p, "store")}`,
+    body: `About your order ${text(p, "code")}. Open the chat to read and reply.`,
+    url: `/orders/${text(p, "orderId")}/chat/store`,
+  }),
+  order_chat_rider: (p) => ({
+    title: "New message from your rider",
+    body: `About your order ${text(p, "code")}. Open the chat to read and reply.`,
+    url: `/orders/${text(p, "orderId")}/chat/rider`,
+  }),
+  chat_store_message: (p) => ({
+    title: `Customer message on ${text(p, "code")}`,
+    body: "Open the order to read and reply.",
+    url: "/merchant/orders",
+  }),
+  chat_rider_message: (p) => ({
+    title: `Customer message on ${text(p, "code")}`,
+    body: "Open your job to read and reply.",
+    url: "/rider",
+  }),
   rider_approved: () => ({
     title: "You're approved to ride",
     body: "Welcome to Klik Go! Open the rider app and go online to get jobs.",

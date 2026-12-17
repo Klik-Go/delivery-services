@@ -19,6 +19,10 @@ export const NOTIFICATION_TEMPLATES = [
   "dispatch_unassigned",
   "rider_job_assigned",
   "rider_approved",
+  "order_chat_store",
+  "order_chat_rider",
+  "chat_store_message",
+  "chat_rider_message",
 ] as const;
 export type NotificationTemplate = (typeof NOTIFICATION_TEMPLATES)[number];
 

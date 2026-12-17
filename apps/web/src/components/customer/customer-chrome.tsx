@@ -1,7 +1,16 @@
 "use client";
 
 import { BrandLogo, BottomNav, Button, SkipLink } from "@klikgo/ui";
-import { Bell, ChevronDown, Home, Receipt, Search, ShoppingBag, UserRound } from "lucide-react";
+import {
+  Bell,
+  ChevronDown,
+  Home,
+  MessagesSquare,
+  Receipt,
+  Search,
+  ShoppingBag,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -14,6 +23,7 @@ const TAB_PATHS = {
   home: "/",
   search: "/search",
   orders: "/orders",
+  chats: "/chats",
   account: "/account",
 } as const;
 
@@ -34,7 +44,8 @@ function hidesChrome(pathname: string): boolean {
     pathname.startsWith("/auth") ||
     pathname.startsWith("/join") ||
     pathname.startsWith("/consent") ||
-    pathname.startsWith("/support")
+    pathname.startsWith("/support") ||
+    /^\/orders\/[^/]+\/chat\//.test(pathname)
   );
 }
 
@@ -52,6 +63,7 @@ export function CustomerChrome({
   signedIn = false,
   who = null,
   unread = 0,
+  chatUnread = 0,
 }: {
   readonly children: ReactNode;
   readonly locationLabel?: string | null | undefined;
@@ -59,6 +71,8 @@ export function CustomerChrome({
   readonly who?: string | null | undefined;
   /** Unread in-app messages, for the dot on the bell. */
   readonly unread?: number;
+  /** Unread chat messages from stores and riders, for the count on the Chats tab. */
+  readonly chatUnread?: number;
 }): JSX.Element {
   const t = useTranslations("Customer.tabs");
   const tHome = useTranslations("Home");
@@ -69,14 +83,30 @@ export function CustomerChrome({
   const cartCount = hydrated ? lines.reduce((sum, line) => sum + line.quantity, 0) : 0;
 
   const items = [
-    { href: TAB_PATHS.home, label: t("home"), Icon: Home },
-    { href: TAB_PATHS.search, label: t("search"), Icon: Search },
-    { href: TAB_PATHS.orders, label: t("orders"), Icon: Receipt },
-    { href: TAB_PATHS.account, label: t("account"), Icon: UserRound },
-  ].map(({ href, label, Icon }) => ({
+    { href: TAB_PATHS.home, label: t("home"), Icon: Home, count: 0 },
+    { href: TAB_PATHS.search, label: t("search"), Icon: Search, count: 0 },
+    { href: TAB_PATHS.orders, label: t("orders"), Icon: Receipt, count: 0 },
+    ...(signedIn
+      ? [{ href: TAB_PATHS.chats, label: t("chats"), Icon: MessagesSquare, count: chatUnread }]
+      : []),
+    { href: TAB_PATHS.account, label: t("account"), Icon: UserRound, count: 0 },
+  ].map(({ href, label, Icon, count }) => ({
     href,
-    label,
-    icon: <Icon aria-hidden className="size-5" />,
+    label: count > 0 ? t("chatsUnread", { count }) : label,
+    shortLabel: label,
+    icon: (
+      <span className="relative inline-flex">
+        <Icon aria-hidden className="size-5" />
+        {count > 0 ? (
+          <span
+            className="bg-action ring-sheet absolute -top-1.5 -right-2.5 inline-flex min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold text-white tabular-nums ring-2"
+            data-testid="chats-badge"
+          >
+            {count > 9 ? "9+" : count}
+          </span>
+        ) : null}
+      </span>
+    ),
     current: isCurrent(pathname, href),
   }));
 
@@ -162,10 +192,13 @@ export function CustomerChrome({
             href={item.href}
             className={className}
             title={item.label}
+            aria-label={item.label}
             aria-current={item.current ? "page" : undefined}
           >
             <span aria-hidden>{item.icon}</span>
-            <span className="truncate">{item.label}</span>
+            <span className="truncate">
+              {items.find((tab) => tab.href === item.href)?.shortLabel ?? item.label}
+            </span>
           </Link>
         )}
       />

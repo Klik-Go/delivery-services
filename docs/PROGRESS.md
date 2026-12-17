@@ -35,11 +35,26 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.2c | Redesign — catalog and coverage (Product tags, Promo codes, Allowed areas) | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#53](https://github.com/Klik-Go/delivery-services/pull/53) | Deviations in Q43; fil strings need a native-speaker check |
 | 14.2d | Redesign — access and insight (Users, Roles, Reports, Activity logs) | ⬜ Not started | | After 14.2c review |
 | 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
-| 14.4 | Chats and masked calls (customer, merchant, rider) | ⬜ Not started | | After 14.3 review |
+| 14.4 | Chats and masked calls (customer, merchant, rider) | 🟡 In progress (PR open against `main`) | [Klik-Go/delivery-services#52](https://github.com/Klik-Go/delivery-services/pull/52) | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q44); fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.4 — Chats and masked calls (branch `phase-14-chats-calls`, parallel session)
+Started 2026-12-17 at the owner's request, from `main` after #51 merged, in parallel with 14.2c (admin session). Both sessions mark their own items here and keep the other session's entries when merging.
+Source: the owner-approved customer canvas (Chats tab, chat with the store, chat with the rider, masked call). Choices and gaps: OPEN_QUESTIONS Q44.
+- [x] Database: `chat_messages`, `chat_reads` and `call_requests` with RLS (the order's customer, its store team, its rider, coordinators and admins read; only the server writes), enums `chat_channel`, `chat_side`, `call_request_status`, a Realtime `chat` event on the order, store and rider topics, messages erased with the account and purged 30 days after the order closes (`purge-old-chats` cron); RLS visibility/write tests, Prisma schema, ERD and `LATEST_MIGRATION` regenerated
+- [x] `ChatService` (two conversations per order: customer ↔ store and customer ↔ rider; only the order's own people take part; the rider chat opens once a rider has the job; chats close 24 hours after the order ends; 500-character messages; unread counts and read marks) and `CallService` (private calls customer ↔ rider through an `ICallBridge` port; numbers never leave the server; every request recorded without a number), with fakes and unit tests
+- [x] Notifications: new messages alert with the order code only, never the message text (customer: push + inbox; store and rider: push)
+- [x] BFF: `GET /api/chats`, `GET /api/orders/[orderId]/chats`, `GET`/`POST /api/orders/[orderId]/chats/[channel]`, `POST /api/orders/[orderId]/chats/[channel]/read`, `POST /api/orders/[orderId]/call`
+- [x] Customer: Chats tab with unread badge (signed in), chat list with empty, loading and couldn't-load states, chat screen (order strip, quick replies, live updates with a polling fallback, closed state with Get help), contact panel on the order screen (Message the store, Message your rider, Call your rider) and the call sheet
+- [x] Store and rider: "Message the customer" on the order board and the rider job, the same chat screen, and "Call the customer" for riders
+- [x] Private calls: `UnconfiguredCallBridge` by default ("calls are not switched on yet"); `CALL_BRIDGE=fake` outside production for tests. No calling provider is connected (owner decision, Q44)
+- [x] Evidence: Vitest (core chat 25, adapters, web route tests; all unit tests passing locally with coverage), DB tests (292 passing locally), Cucumber `features/chats/chats-and-calls.feature` (4 scenarios passing locally), Playwright `e2e/chats.spec.ts` (Pixel 7 + desktop, axe light + dark for the Chats tab and the store chat; runs in CI); `next build` passes locally
+- [ ] Owner: choose a calling provider (Q44); native-speaker check of the `Chat` fil strings
+
+Next: owner review of the 14.4 PR and Q44.
+
 ### Phase 14.3 — Redesign: customer app (branch `phase-14-customer-app`, parallel session)
 Started 2026-12-16 in a second session at the owner's request, in parallel with 14.2 (admin console, other session). Based on `main`; both sessions mark their own items here and keep the other session's entries when merging.
 Source: the owner-approved customer canvas (18 screens, light default + dark, with their states). Choices and gaps: OPEN_QUESTIONS Q42.

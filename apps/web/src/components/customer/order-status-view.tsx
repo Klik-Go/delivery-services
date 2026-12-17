@@ -14,6 +14,7 @@ import { useLiveTopic } from "@/lib/realtime";
 import { RatingSheet } from "@/components/retention/rating-sheet";
 import { ReorderButton } from "@/components/retention/reorder-button";
 import { FunnelStep } from "@/components/hardening/telemetry";
+import { OrderContact } from "@/components/chat/order-contact";
 import { PabiliOrderPanel } from "@/components/pabili/pabili-order-panel";
 import { paymentStage } from "@/lib/payment-stage";
 import { PaymentPanel } from "./payment-panel";
@@ -165,6 +166,7 @@ export function OrderStatusView({
       ) : null}
       {pabili ? <PabiliOrderPanel orderId={orderId} status={o.status} /> : null}
       {ON_MAP.has(o.status) ? <TrackingMap orderId={orderId} /> : null}
+      {waiting ? null : <OrderContact orderId={orderId} />}
       {stage ? (
         <PaymentPanel order={o} stage={stage} methodLabel={tMethod(o.paymentMethod)} />
       ) : null}

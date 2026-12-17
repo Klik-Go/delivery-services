@@ -596,7 +596,9 @@
       "orders": "Orders",
       "account": "Account",
       "cart": "Cart, {count} items",
-      "skip": "Skip to content"
+      "skip": "Skip to content",
+      "chats": "Chats",
+      "chatsUnread": "Chats, {count, plural, one {# unread} other {# unread}}"
     }
   },
   "Push": {
@@ -649,7 +651,7 @@
       },
       "landmark": "Landmark: {landmark}",
       "notes": "Notes: {notes}",
-      "callSoon": "calling through Klik Go is coming soon",
+      "callSoon": "Call or message the customer through Klik Go",
       "waze": "Waze",
       "googleMaps": "Google Maps",
       "arrived": "Slide: I'm at the store",
@@ -2765,5 +2767,91 @@
       "substitutes": "If something isn't available, your rider skips it, and you only pay for what's on the receipt.",
       "quickLimits": "Quick spending limits"
     }
+  },
+  "Chat": {
+    "title": "Chats",
+    "loading": "Loading chats…",
+    "failed": "We couldn't load your chats.",
+    "failedLead": "Check your connection, then try again.",
+    "retry": "Try again",
+    "emptyTitle": "No chats yet",
+    "emptyLead": "When you order, you can message the store and your rider here.",
+    "getHelp": "Get help",
+    "footnote": "Chats with stores and riders close 24 hours after delivery. Your phone number is never shown.",
+    "roleStore": "Store",
+    "roleRider": "Rider",
+    "roleCustomer": "Customer",
+    "unreadCount": "{count} unread",
+    "you": "You: {text}",
+    "closedTag": "Closed",
+    "riderFallback": "Your rider",
+    "customerFallback": "Customer",
+    "storeFallback": "The store",
+    "back": "Back",
+    "subtitle": {
+      "store": "The store for order {code}",
+      "rider": "Your rider for order {code}",
+      "customer": "Customer on order {code}"
+    },
+    "vehicle": {
+      "motorcycle": "Motorcycle",
+      "bicycle": "Bicycle",
+      "tricycle": "Tricycle"
+    },
+    "items": "{count, plural, one {# item} other {# items}}",
+    "track": "Track",
+    "today": "Today",
+    "messageLabel": "Message",
+    "placeholder": "Message {name}",
+    "send": "Send",
+    "sending": "Sending…",
+    "sendFailed": "Your message didn't send. Try again.",
+    "quickReplies": "Quick replies",
+    "quick": {
+      "customerStore": {
+        "a": "Thank you!",
+        "b": "Extra sauce please",
+        "c": "Less rice please",
+        "d": "How long will it take?"
+      },
+      "customerRider": {
+        "a": "Coming down now",
+        "b": "Please leave it with the guard",
+        "c": "Yes, that's the gate",
+        "d": "Can you wait 2 minutes?"
+      },
+      "store": {
+        "a": "Noted!",
+        "b": "Your order is almost ready",
+        "c": "Sorry, that item ran out",
+        "d": "Thank you!"
+      },
+      "rider": {
+        "a": "I'm at the store",
+        "b": "On my way",
+        "c": "I'm at the gate",
+        "d": "Thank you!"
+      }
+    },
+    "closed": "This chat closed 24 hours after the order ended.",
+    "contactSupport": "Need help? Contact support",
+    "threadEmpty": "No messages yet. Say hello.",
+    "threadFailed": "We couldn't load this chat.",
+    "live": "Live",
+    "call": "Call {name}",
+    "callTitle": "Call {name}?",
+    "callLead": "Klik Go connects you through a private line. Neither of you sees the other's number.",
+    "callConfirm": "Call through Klik Go",
+    "callNotNow": "Not now",
+    "calling": "We're calling your phone now. Answer it to be connected.",
+    "callFailed": "The call didn't go through. Send a message instead.",
+    "contactTitle": "Need to reach someone?",
+    "messageStore": "Message the store",
+    "messageRider": "Message your rider",
+    "callRider": "Call your rider",
+    "messageCustomer": "Message the customer",
+    "callCustomer": "Call the customer",
+    "openChat": "Chat",
+    "newMessages": "{count, plural, one {# new message} other {# new messages}}"
   }
 }

@@ -14,7 +14,9 @@ export default async function CustomerLayout({
 }): Promise<JSX.Element> {
   const [location, user] = await Promise.all([readDeliveryLocation(), getSessionUser()]);
   // The bell's dot: a count only (indexed by user); the inbox refreshes it after marking read.
-  const unread = user ? await getContainer().inbox.unread(user) : null;
+  const [unread, chatUnread] = user
+    ? await Promise.all([getContainer().inbox.unread(user), getContainer().chats.unread(user)])
+    : [null, null];
   return (
     <QueryProvider>
       <OfflineBanner />
@@ -24,6 +26,7 @@ export default async function CustomerLayout({
         signedIn={user !== null}
         who={user?.phone ?? user?.email ?? null}
         unread={unread?.ok ? unread.value : 0}
+        chatUnread={chatUnread?.ok ? chatUnread.value : 0}
       >
         {children}
       </CustomerChrome>
