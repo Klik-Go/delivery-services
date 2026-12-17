@@ -75,6 +75,18 @@ describeDb("chat and call repositories (local Supabase, seed data)", () => {
   });
 
   afterAll(async () => {
+    // Leave no rider holding this order: dispatch scenarios run on the same database next, and a
+    // rider with an open order is never offered a job. Order events are append-only, so the order
+    // is cancelled rather than deleted.
+    if (orderId) {
+      await prisma.$transaction([
+        prisma.$executeRaw`select set_config('klikgo.actor_role', 'admin', true)`,
+        prisma.$executeRaw`
+          update public.orders set rider_id = null, status = 'cancelled', cancel_reason = 'Test',
+                 cancelled_by_role = 'admin'
+           where id = ${orderId}::uuid and status not in ('delivered', 'cancelled')`,
+      ]);
+    }
     await prisma.$disconnect();
   });
 
