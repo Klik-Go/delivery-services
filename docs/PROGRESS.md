@@ -32,8 +32,9 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.1 | Redesign — design system, dark mode, MagicRings | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
 | 14.2a | Redesign — admin console shell + dashboard overview | ✅ Done (merged to `main` with 14.2b) | [Klik-Go/delivery-services#48](https://github.com/Klik-Go/delivery-services/pull/48) | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
 | 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | ✅ Done (merged to `main` with #48) | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
-| 14.2c | Redesign — catalog and coverage (Product tags, Promo codes, Allowed areas) | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#53](https://github.com/Klik-Go/delivery-services/pull/53) | Deviations in Q43; fil strings need a native-speaker check |
-| 14.2d | Redesign — access and insight (Users, Roles, Reports, Activity logs) | ⬜ Not started | | After 14.2c review |
+| 14.2c | Redesign — catalog and coverage (Product tags, Promo codes, Allowed areas) | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#53](https://github.com/Klik-Go/delivery-services/pull/53) | Deviations in Q43; fil strings need a native-speaker check |
+| 14.2d | Redesign — access (Users, Roles and permissions, Activity logs) | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#54](https://github.com/Klik-Go/delivery-services/pull/54) | Custom roles narrow Admin or Coordinator; choices in Q45; fil strings need a native-speaker check |
+| 14.2e | Redesign — Reports with scheduled reports | ⬜ Not started | | After 14.2d review |
 | 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | 🟡 In progress (PR open against `main`) | [Klik-Go/delivery-services#52](https://github.com/Klik-Go/delivery-services/pull/52) | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q44); fil strings need a native-speaker check |
 
@@ -79,6 +80,19 @@ Source: the owner-approved customer canvas (18 screens, light default + dark, wi
 - Chats inbox, chat with the store, chat with the rider and masked calls: Phase 14.4 (not in this PR).
 
 All 18 canvas screens are built on this branch (the owner chose to add the remaining nine to PR #51 on 2026-12-16). Next: owner review of PR #51 and Q42, a native-speaker check of the `CustomerApp` fil strings, then 14.4 chats and masked calls.
+
+### Phase 14.2d — Redesign: access (branch `phase-14-admin-access`, from `main`)
+Source: admin canvas screens "Users", "Roles and permissions" and "Activity logs" (desktop + phone, light + dark). The owner chose roles that only narrow Admin or Coordinator, and to split Reports into 14.2e. Choices: OPEN_QUESTIONS Q45.
+- [x] Migration `20261218100000_console_roles.sql`: `console_roles` (name, base Admin or Coordinator, permission list checked against the base, archive), `user_roles.console_role_id` and `invites.console_role_id`, `audit_logs.ip`, `private.console_permissions()`; RLS visibility/write tests, a row in the test world; Prisma schema and ERD regenerated, `LATEST_MIGRATION` bumped.
+- [x] Core: the permission model (`ConsoleAccess`, built-in permissions per role, a custom role can't go beyond its base), `ConsoleRolesService`, `ConsoleUsersService` (invite, edit, disable / enable, remove a role, reset two-step, resend invite, self and last-full-admin guards), `ConsoleLogsService` (levels, CSV), sign-in auditing in `StaffAuthService` / `MfaService`; fakes and unit tests (core 98.6% lines).
+- [x] Adapters: `PrismaConsoleRoles`, `PrismaConsoleUsers`, `PrismaConsoleLogs`, `PrismaSignInAudit`, and the staff account gateway's sign-in link and authenticator reset; DB tests against the seeded database.
+- [x] BFF: `/api/admin/console/roles` (GET, POST, export, `[id]` PATCH, activity, archive, restore), `/api/admin/console/users` (GET, invite, export, assignable roles, `[id]` PATCH, activity, disable, enable, reset-two-step, resend-invite, `grants/[id]/remove`), `/api/admin/console/logs` (GET, export). One gate (`consoleGate` in `runRoute`) checks every `/api/admin/*` route against `API_RULES`.
+- [x] Screens: `/admin/users` (replaces `/admin/staff`, which now redirects), `/admin/roles`, `/admin/logs`, with rail items; the rail, pages and create / edit / delete buttons on the other console screens follow the viewer's permissions.
+- [x] Evidence: Cucumber `features/admin/console-access.feature` (7 scenarios; full suite passing locally); Playwright `e2e/console-access.spec.ts` (Pixel 7 + desktop, axe on list, drawer, form and dark; a narrowed admin sees only promo codes and is refused orders, then a disabled one is refused everything); screenshots `docs/screenshots/phase-14-{users,roles,logs}-*.png`.
+- [ ] Owner: confirm Q45; native-speaker check of the new `fil` strings (`ConsoleAccess`, `ConsoleUsers`, `ConsoleRoles`, `ConsoleLogs`, the two new rail items).
+- [ ] Later: hide the drawer buttons on the older screens for narrowed roles (the server already refuses them); an email provider for invites.
+
+Next: 14.2e Reports with scheduled reports, after review.
 
 ### Phase 14.2c — Redesign: catalog and coverage (branch `phase-14-admin-catalog`, from `main`)
 Source: admin canvas screens "Product tags", "Promo codes", "Allowed areas" (desktop + phone, light + dark). How each Create / Edit / Delete maps to the business rules: OPEN_QUESTIONS Q43.

@@ -42,6 +42,7 @@ import {
   type Column,
 } from "./records/record-kit";
 import { recordsUrl, useRecords } from "./records/records-query";
+import { useConsoleCan } from "./console-access";
 
 type Page = Wire<RecordPage<ConsoleTagRow, ConsoleTagTab, ConsoleTagStats>>;
 type Row = Page["rows"][number];
@@ -75,6 +76,7 @@ export function TagsRecords(): JSX.Element {
   const stamp = useStamp();
   const queryClient = useQueryClient();
   const { toast, show } = useToast();
+  const can = useConsoleCan();
 
   const [tab, setTab] = useState<ConsoleTagTab>("all");
   const [q, setQ] = useState("");
@@ -145,8 +147,8 @@ export function TagsRecords(): JSX.Element {
         title={t("title")}
         lead={t("lead")}
         exportHref={recordsUrl("/api/admin/console/tags/export", params)}
-        createLabel={t("create")}
-        onCreate={() => setCreating(true)}
+        createLabel={can("tags.create") ? t("create") : undefined}
+        onCreate={can("tags.create") ? () => setCreating(true) : undefined}
       />
       {stats ? (
         <KpiGrid
@@ -230,8 +232,8 @@ export function TagsRecords(): JSX.Element {
               actions={{
                 name: (row) => row.name,
                 onView: setViewing,
-                onEdit: setEditing,
-                onDelete: setArchiving,
+                onEdit: can("tags.edit") ? setEditing : undefined,
+                onDelete: can("tags.delete") ? setArchiving : undefined,
                 deleteLabel: t("archive"),
                 deleteIcon: Archive,
                 can: (_action, row) => row.archivedAt === null,

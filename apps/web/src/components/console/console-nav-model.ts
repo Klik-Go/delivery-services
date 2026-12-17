@@ -1,5 +1,7 @@
 import {
   Bike,
+  History,
+  ShieldCheck,
   ChartColumn,
   FileText,
   LayoutGrid,
@@ -16,6 +18,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { allows, pageRuleFor, type ConsoleAccessView } from "@/lib/console-rules";
 
 export type ConsoleGroupKey =
   "overview" | "operations" | "catalog" | "coverage" | "finance" | "people" | "insight" | "tools";
@@ -31,7 +34,9 @@ export type ConsoleNavKey =
   | "areas"
   | "payouts"
   | "users"
+  | "roles"
   | "reports"
+  | "logs"
   | "applications"
   | "tickets"
   | "settings"
@@ -42,8 +47,6 @@ export interface ConsoleNavEntry {
   readonly key: ConsoleNavKey;
   readonly href: string;
   readonly icon: LucideIcon;
-  /** Platform-wide pages; coordinators never see them. */
-  readonly adminOnly?: boolean;
 }
 
 export interface ConsoleNavGroup {
@@ -52,9 +55,9 @@ export interface ConsoleNavGroup {
 }
 
 /**
- * The console's sections in the admin canvas order. Sections the canvas adds later (Roles,
- * Activity logs) join their groups in the PR that builds them; pages the
- * canvas has no slot for yet stay reachable under "More tools".
+ * The console's sections in the admin canvas order; pages the canvas has no slot for stay
+ * reachable under "More tools". Who sees a section comes from its page rule (console-rules.ts),
+ * so the rail never lists a page its viewer cannot open.
  */
 const GROUPS: readonly ConsoleNavGroup[] = [
   { key: "overview", entries: [{ key: "dashboard", href: "/admin", icon: LayoutGrid }] },
@@ -62,7 +65,7 @@ const GROUPS: readonly ConsoleNavGroup[] = [
     key: "operations",
     entries: [
       { key: "orders", href: "/admin/orders", icon: ShoppingBag },
-      { key: "sales", href: "/admin/sales", icon: ChartColumn, adminOnly: true },
+      { key: "sales", href: "/admin/sales", icon: ChartColumn },
       { key: "riders", href: "/admin/riders", icon: Bike },
       { key: "merchants", href: "/admin/stores", icon: Store },
     ],
@@ -70,36 +73,44 @@ const GROUPS: readonly ConsoleNavGroup[] = [
   {
     key: "catalog",
     entries: [
-      { key: "tags", href: "/admin/tags", icon: Tags, adminOnly: true },
-      { key: "promos", href: "/admin/promos", icon: TicketPercent, adminOnly: true },
+      { key: "tags", href: "/admin/tags", icon: Tags },
+      { key: "promos", href: "/admin/promos", icon: TicketPercent },
     ],
   },
   { key: "coverage", entries: [{ key: "areas", href: "/admin/zones", icon: Map }] },
   { key: "finance", entries: [{ key: "payouts", href: "/admin/finance", icon: Wallet }] },
   {
     key: "people",
-    entries: [{ key: "users", href: "/admin/staff", icon: Users, adminOnly: true }],
+    entries: [
+      { key: "users", href: "/admin/users", icon: Users },
+      { key: "roles", href: "/admin/roles", icon: ShieldCheck },
+    ],
   },
   {
     key: "insight",
-    entries: [{ key: "reports", href: "/admin/kpis", icon: FileText, adminOnly: true }],
+    entries: [
+      { key: "reports", href: "/admin/kpis", icon: FileText },
+      { key: "logs", href: "/admin/logs", icon: History },
+    ],
   },
   {
     key: "tools",
     entries: [
       { key: "tickets", href: "/admin/tickets", icon: Star },
-      { key: "settings", href: "/admin/settings", icon: Settings, adminOnly: true },
-      { key: "invites", href: "/admin/invites", icon: Mail, adminOnly: true },
-      { key: "system", href: "/admin/system", icon: ServerCog, adminOnly: true },
+      { key: "settings", href: "/admin/settings", icon: Settings },
+      { key: "invites", href: "/admin/invites", icon: Mail },
+      { key: "system", href: "/admin/system", icon: ServerCog },
     ],
   },
 ];
 
 /** The groups this person may open (empty groups are dropped). */
-export function consoleNav(isAdmin: boolean): ConsoleNavGroup[] {
+export function consoleNav(access: ConsoleAccessView): ConsoleNavGroup[] {
   return GROUPS.map((group) => ({
     ...group,
-    entries: group.entries.filter((entry) => isAdmin || !entry.adminOnly),
+    entries: group.entries.filter((entry) =>
+      allows(access, pageRuleFor(entry.href) ?? "full_admin"),
+    ),
   })).filter((group) => group.entries.length > 0);
 }
 

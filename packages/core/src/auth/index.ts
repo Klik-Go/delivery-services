@@ -9,3 +9,4 @@ export type * from "./ports";
 export * from "./session-user";
 export * from "./staff-auth-service";
 export * from "./authorize";
+export * from "./console-permissions";

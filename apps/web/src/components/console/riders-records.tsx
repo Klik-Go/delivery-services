@@ -43,6 +43,7 @@ import {
   type Column,
 } from "./records/record-kit";
 import { recordsUrl, useRecords } from "./records/records-query";
+import { useConsoleCan } from "./console-access";
 
 type Page = Wire<RecordPage<ConsoleRiderRow, ConsoleRiderTab, ConsoleRiderStats>>;
 type Row = Page["rows"][number];
@@ -69,6 +70,7 @@ export function RidersRecords({ zones }: { readonly zones: readonly ZoneOption[]
   const count = useCount();
   const queryClient = useQueryClient();
   const { toast, show } = useToast();
+  const can = useConsoleCan();
 
   const [tab, setTab] = useState<ConsoleRiderTab>("all");
   const [q, setQ] = useState("");
@@ -151,8 +153,8 @@ export function RidersRecords({ zones }: { readonly zones: readonly ZoneOption[]
         title={t("title")}
         lead={t("lead")}
         exportHref={recordsUrl("/api/admin/console/riders/export", params)}
-        createLabel={t("create")}
-        onCreate={() => setCreating(true)}
+        createLabel={can("riders.create") ? t("create") : undefined}
+        onCreate={can("riders.create") ? () => setCreating(true) : undefined}
         extra={
           <Link
             href="/admin/riders/review"
@@ -252,8 +254,8 @@ export function RidersRecords({ zones }: { readonly zones: readonly ZoneOption[]
               actions={{
                 name: (row) => row.name ?? t("unnamed"),
                 onView: setViewing,
-                onEdit: setEditing,
-                onDelete: setSuspending,
+                onEdit: can("riders.edit") ? setEditing : undefined,
+                onDelete: can("riders.delete") ? setSuspending : undefined,
                 deleteLabel: t("suspend"),
                 can: (action, row) => action === "edit" || row.status === "active",
               }}

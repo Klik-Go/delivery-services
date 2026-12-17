@@ -47,6 +47,7 @@ import {
   type Column,
 } from "./records/record-kit";
 import { recordsUrl, useRecords } from "./records/records-query";
+import { useConsoleCan } from "./console-access";
 
 type Page = Wire<RecordPage<ConsolePromoRow, ConsolePromoTab, ConsolePromoStats>>;
 type Row = Page["rows"][number];
@@ -86,6 +87,7 @@ export function PromosRecords({ zones }: { readonly zones: readonly ZoneOption[]
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { toast, show } = useToast();
+  const can = useConsoleCan();
   const day = new Intl.DateTimeFormat(localeTag(locale), {
     timeZone: "Asia/Manila",
     month: "short",
@@ -168,8 +170,8 @@ export function PromosRecords({ zones }: { readonly zones: readonly ZoneOption[]
         title={t("title")}
         lead={t("lead")}
         exportHref={recordsUrl("/api/admin/console/promos/export", params)}
-        createLabel={t("create")}
-        onCreate={() => setCreating(true)}
+        createLabel={can("promos.create") ? t("create") : undefined}
+        onCreate={can("promos.create") ? () => setCreating(true) : undefined}
       />
       {stats ? (
         <KpiGrid
@@ -268,8 +270,8 @@ export function PromosRecords({ zones }: { readonly zones: readonly ZoneOption[]
               actions={{
                 name: (row) => row.code,
                 onView: setViewing,
-                onEdit: setEditing,
-                onDelete: setSwitching,
+                onEdit: can("promos.edit") ? setEditing : undefined,
+                onDelete: can("promos.delete") ? setSwitching : undefined,
                 deleteLabel: t("pause"),
                 deleteIcon: Pause,
                 can: (action, row) =>

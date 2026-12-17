@@ -48,6 +48,53 @@ describeDb("row-level security: what each role may change", () => {
     expect(status).toMatch(/permission denied/);
   });
 
+  it("console roles are written by the server only, even by admins", async () => {
+    const insert = await asUser(db(), w.users.admin, () =>
+      failureOf(db(), () =>
+        db().query(
+          `insert into public.console_roles (name, base_role, permissions) values ('Sneaky', 'admin', '{}')`,
+        ),
+      ),
+    );
+    expect(insert).toMatch(/permission denied/);
+    const update = await asUser(db(), w.users.admin, () =>
+      failureOf(db(), () =>
+        db().query(`update public.console_roles set permissions = '{}' where id = $1`, [
+          w.consoleRole,
+        ]),
+      ),
+    );
+    expect(update).toMatch(/permission denied/);
+  });
+
+  it("a grant only carries a console role of its own base role, and only known permissions", async () => {
+    const wrongBase = await failureOf(db(), () =>
+      db().query(
+        `update public.user_roles set console_role_id = $1 where user_id = $2 and role = 'coordinator'`,
+        [w.consoleRole, w.users.coordA],
+      ),
+    );
+    expect(wrongBase).toMatch(/is for admin, not coordinator/);
+    const merchantGrant = await failureOf(db(), () =>
+      db().query(
+        `update public.user_roles set console_role_id = $1 where user_id = $2 and role = 'merchant_owner'`,
+        [w.consoleRole, w.users.ownerA],
+      ),
+    );
+    expect(merchantGrant).toMatch(/is for admin, not merchant_owner/);
+    const unknown = await failureOf(db(), () =>
+      db().query(
+        `insert into public.console_roles (name, base_role, permissions) values ('Odd', 'admin', array['orders.fly'])`,
+      ),
+    );
+    expect(unknown).toMatch(/console_roles_permissions_check/);
+    const fine = await db().query(
+      `update public.user_roles set console_role_id = $1 where user_id = $2 and role = 'admin'`,
+      [w.consoleRole, w.users.admin],
+    );
+    expect(fine.rowCount).toBe(1);
+  });
+
   it("nobody can grant themself a role from the client", async () => {
     const err = await asUser(db(), w.users.customer1, () =>
       failureOf(db(), () =>

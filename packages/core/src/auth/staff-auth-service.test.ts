@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   FakeAuthGateway,
+  FakeSignInAudit,
   InMemoryInviteRepository,
   InMemoryRateLimiter,
   MemoryLogger,
@@ -75,5 +76,28 @@ describe("StaffAuthService", () => {
     expect(result).toEqual({ ok: true, value: { next: "/auth/mfa" } });
     expect(gateway.passwordUpdates).toEqual(["a long and memorable phrase"]);
     expect(invites.accepted).toEqual(["u-1"]);
+  });
+
+  it("records a failed sign-in for the audit log, but not a rate-limited one", async () => {
+    const signIns = new FakeSignInAudit();
+    const audited = new StaffAuthService({
+      gateway,
+      invites,
+      rateLimiter: new InMemoryRateLimiter(),
+      logger: new MemoryLogger(),
+      signIns,
+    });
+    gateway.passwords.set("owner@example.test", "correct horse battery");
+    await audited.signIn({
+      email: "owner@example.test",
+      password: "wrong",
+      clientIp: "203.0.113.1",
+    });
+    await audited.signIn({
+      email: "owner@example.test",
+      password: "correct horse battery",
+      clientIp: "203.0.113.1",
+    });
+    expect(signIns.failedEmails).toEqual(["owner@example.test"]);
   });
 });

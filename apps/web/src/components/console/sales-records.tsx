@@ -54,6 +54,7 @@ import {
 import { StatusPill, useMethodLabel } from "./records/labels";
 import { recordsUrl, useRecords } from "./records/records-query";
 import type { ZoneOption } from "./orders-records";
+import { useConsoleCan } from "./console-access";
 
 type Page = Wire<RecordPage<ConsoleSalesRow, ConsoleSalesTab, ConsoleSalesStats>>;
 type Row = Page["rows"][number];
@@ -84,6 +85,7 @@ export function SalesRecords({ zones }: { readonly zones: readonly ZoneOption[] 
   const method = useMethodLabel();
   const queryClient = useQueryClient();
   const { toast, show } = useToast();
+  const can = useConsoleCan();
 
   const [tab, setTab] = useState<ConsoleSalesTab>("all");
   const [q, setQ] = useState("");
@@ -180,8 +182,8 @@ export function SalesRecords({ zones }: { readonly zones: readonly ZoneOption[] 
         title={t("title")}
         lead={t("lead")}
         exportHref={recordsUrl("/api/admin/console/sales/export", params)}
-        createLabel={t("create")}
-        onCreate={() => setCreating(true)}
+        createLabel={can("sales.create") ? t("create") : undefined}
+        onCreate={can("sales.create") ? () => setCreating(true) : undefined}
       />
       {data ? <SalesKpis stats={data.stats} /> : null}
       {data ? (
@@ -249,9 +251,11 @@ export function SalesRecords({ zones }: { readonly zones: readonly ZoneOption[] 
               actions={{
                 name: (row) => row.reference,
                 onView: setViewing,
-                onDelete: (row) => {
-                  if (row.kind === "adjustment") setReversing(row);
-                },
+                onDelete: can("sales.delete")
+                  ? (row) => {
+                      if (row.kind === "adjustment") setReversing(row);
+                    }
+                  : undefined,
                 deleteLabel: t("reverse"),
                 can: (action, row) =>
                   action === "delete" &&

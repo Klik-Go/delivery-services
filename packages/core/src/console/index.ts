@@ -14,3 +14,6 @@ export * from "./catalog";
 export * from "./tags";
 export * from "./promos";
 export * from "./areas";
+export * from "./roles";
+export * from "./users";
+export * from "./logs";

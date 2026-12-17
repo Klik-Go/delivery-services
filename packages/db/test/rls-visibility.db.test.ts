@@ -210,6 +210,29 @@ describeDb("row-level security: who can see which rows", () => {
     expect(await seen("admin", q, all)).toEqual(sorted(...Object.values(w.tags)));
   });
 
+  it("console roles: admins only", async () => {
+    const q = `select id from public.console_roles where id = $1`;
+    expect(await seen("admin", q, [w.consoleRole])).toEqual([w.consoleRole]);
+    // Anonymous visitors have no grant on the table at all.
+    for (const viewer of ["coordA", "ownerA", "riderA1", "customer1"] as const) {
+      expect(await seen(viewer, q, [w.consoleRole]), viewer).toEqual([]);
+    }
+  });
+
+  it("a disabled admin or store member holds no role, so they see only what anyone sees", async () => {
+    await db().query(`update public.profiles set status = 'suspended' where id = any($1)`, [
+      [w.users.admin, w.users.ownerA],
+    ]);
+    expect(
+      await seen("admin", `select id from public.console_roles where id = $1`, [w.consoleRole]),
+    ).toEqual([]);
+    const orders = `select id from public.orders where id = any($1)`;
+    expect(await seen("admin", orders, [[w.order1, w.order2]])).toEqual([]);
+    expect(await seen("ownerA", orders, [[w.order1, w.order3]])).toEqual([]);
+    // Staff of the same store still work.
+    expect(await seen("staffA", orders, [[w.order1]])).toEqual([w.order1]);
+  });
+
   it("menu item tags show only where both the item and the tag are visible", async () => {
     const q = `select tag_id as id from public.menu_item_tags where menu_item_id = $1`;
     for (const viewer of ["anon", "customer1", "staffA", "ownerB"] as const) {

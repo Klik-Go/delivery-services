@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import type {
   AuditEntry,
   FeatureFlagView,
@@ -24,6 +25,7 @@ import type {
   ZoneView,
 } from "@klikgo/core";
 import { Prisma, type PrismaClient } from "@klikgo/db";
+import { currentClientIp } from "../logging/request-context";
 import type {
   AppRole,
   KycDocumentType,
@@ -43,11 +45,12 @@ function zoneFilter(column: Prisma.Sql, scope: ZoneScope): Prisma.Sql {
 
 const toNumber = (value: Prisma.Decimal | number | null): number => Number(value ?? 0);
 
-/** Append-only audit_logs. */
+/** Append-only audit_logs, with the caller's IP when the request knows a valid one. */
 export class PrismaAuditLog implements IAuditLog {
   constructor(private readonly prisma: PrismaClient) {}
 
   async record(entry: AuditEntry): Promise<void> {
+    const ip = currentClientIp();
     await this.prisma.audit_logs.create({
       data: {
         actor_id: entry.actorId,
@@ -56,6 +59,7 @@ export class PrismaAuditLog implements IAuditLog {
         entity_type: entry.entityType,
         entity_id: entry.entityId,
         meta: entry.meta,
+        ip: ip && isIP(ip) ? ip : null,
       },
     });
   }
