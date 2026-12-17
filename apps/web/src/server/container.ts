@@ -27,6 +27,9 @@ import {
   PrismaStaff,
   PrismaZoneAdmin,
   PrismaOrderHistoryRepository,
+  PrismaCallDirectory,
+  PrismaCallLog,
+  PrismaChatRepository,
   PrismaInboxRepository,
   PrismaTransactionRepository,
   PrismaFinanceRepository,
@@ -35,6 +38,7 @@ import {
   PrismaRewardsRepository,
   PrismaTicketRepository,
   SupabasePhotoStorage,
+  UnconfiguredCallBridge,
   UnconfiguredMenuParser,
   UnconfiguredDeliveryProofStorage,
   UnconfiguredPhotoStorage,
@@ -129,6 +133,8 @@ import {
   PaymentWebhookService,
   PromoService,
   OrderHistoryService,
+  CallService,
+  ChatService,
   InboxService,
   TransactionService,
   ManualDisbursement,
@@ -159,6 +165,7 @@ import {
   TrackingService,
   OrderLifecycleService,
   PushSubscriptionService,
+  type ICallBridge,
   type IMenuParser,
   type INotificationSender,
   type IPaymentGateway,
@@ -186,7 +193,7 @@ import {
   PilotInviteService,
   type Result,
 } from "@klikgo/core";
-import { FakeMenuParser, FakePaymentGateway } from "@klikgo/core/testing";
+import { FakeCallBridge, FakeMenuParser, FakePaymentGateway } from "@klikgo/core/testing";
 import { getPrismaClient, LATEST_MIGRATION } from "@klikgo/db";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -253,6 +260,9 @@ export interface Container {
   /** Phase 14.3: the customer's notification inbox and money history. */
   readonly inbox: InboxService;
   readonly transactions: TransactionService;
+  /** Phase 14.4: order chats (customer and store, customer and rider) and private rider calls. */
+  readonly chats: ChatService;
+  readonly calls: CallService;
   readonly retentionAdmin: RetentionAdminService;
   /** Phase 10: weekly settlement, payouts and statements, cash hand-ins, reports. */
   readonly settlement: SettlementService;
@@ -392,6 +402,7 @@ export function createContainer(env: ServerEnv): Container {
     logger,
   });
   const audit = new PrismaAuditLog(prisma);
+  const chatStore = new PrismaChatRepository(prisma);
   const consoleAccess = new ConsoleAccess(authz, audit);
   const pilotInvites = new PilotInviteService({
     invites: new PrismaPilotInviteRepository(prisma),
@@ -617,6 +628,23 @@ export function createContainer(env: ServerEnv): Container {
     transactions: new TransactionService({
       transactions: new PrismaTransactionRepository(prisma),
       clock,
+    }),
+    chats: new ChatService({
+      chats: chatStore,
+      authz,
+      limiter: rateLimiter,
+      notifier: notifications,
+      recipients,
+      clock,
+      logger,
+    }),
+    calls: new CallService({
+      chats: chatStore,
+      directory: new PrismaCallDirectory(prisma),
+      bridge: callBridge(env),
+      log: new PrismaCallLog(prisma),
+      limiter: rateLimiter,
+      logger,
     }),
     retentionAdmin: new RetentionAdminService({
       access: consoleAccess,
@@ -884,6 +912,15 @@ function menuParser(env: ServerEnv, logger: Logger): IMenuParser {
   if (env.GEMINI_API_KEY)
     return new GeminiMenuParser({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, logger });
   return new UnconfiguredMenuParser();
+}
+
+/**
+ * No calling provider is chosen yet (docs/OPEN_QUESTIONS.md), so calls say they aren't switched
+ * on. "fake" pretends to connect for local demos and tests, and is ignored on Vercel production.
+ */
+function callBridge(env: ServerEnv): ICallBridge {
+  if (env.CALL_BRIDGE === "fake" && env.VERCEL_ENV !== "production") return new FakeCallBridge();
+  return new UnconfiguredCallBridge();
 }
 
 let container: Container | undefined;
