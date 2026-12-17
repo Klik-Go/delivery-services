@@ -5,7 +5,11 @@ import type { KlikWorld } from "../support/world";
 
 interface Thread {
   readonly state: string;
-  readonly messages: readonly { readonly body: string; readonly side: string; readonly mine: boolean }[];
+  readonly messages: readonly {
+    readonly body: string;
+    readonly side: string;
+    readonly mine: boolean;
+  }[];
 }
 
 interface ChatList {
@@ -45,13 +49,10 @@ When("the customer messages the store {string}", async function (this: KlikWorld
   this.lastResponse = await this.api.post(chatPath(this, "store"), { body: text });
 });
 
-When(
-  "the customer messages their rider {string}",
-  async function (this: KlikWorld, text: string) {
-    this.lastResponse = await this.api.post(chatPath(this, "rider"), { body: text });
-    assert.equal(this.lastResponse.status, 201, this.lastResponse.bodyText);
-  },
-);
+When("the customer messages their rider {string}", async function (this: KlikWorld, text: string) {
+  this.lastResponse = await this.api.post(chatPath(this, "rider"), { body: text });
+  assert.equal(this.lastResponse.status, 201, this.lastResponse.bodyText);
+});
 
 When("the owner replies {string}", async function (this: KlikWorld, text: string) {
   const response = await owner(this).post(chatPath(this, "store"), { body: text });
