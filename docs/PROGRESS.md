@@ -30,9 +30,10 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | R2–R4 | Visual redesign — rider, merchant, admin desk | ✅ Done (merged) | [#38](https://github.com/Klik-Go/delivery-services/pull/38) | SurfaceShell, DeskShell index rail, SLA status marks, mono earnings; merged to `main` |
 | R5 | Visual redesign — polish | ✅ Done (merged) | [#39](https://github.com/Klik-Go/delivery-services/pull/39) | Filipino short labels, rider tabs, legal/consent, role-token sweep; see `docs/REDESIGN.md` |
 | 14.1 | Redesign — design system, dark mode, MagicRings | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
-| 14.2a | Redesign — admin console shell + dashboard overview | 🟡 In review (PR open against `main`, now also carries 14.2b) | [Klik-Go/delivery-services#48](https://github.com/Klik-Go/delivery-services/pull/48) | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
-| 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | 🟡 Merged into the 14.2a branch; ships to `main` with #48 | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
-| 14.2c–d | Redesign — catalog and coverage, access and insight | ⬜ Not started | | Stacked on `phase-14-admin-console` (#48), one PR each |
+| 14.2a | Redesign — admin console shell + dashboard overview | ✅ Done (merged to `main` with 14.2b) | [Klik-Go/delivery-services#48](https://github.com/Klik-Go/delivery-services/pull/48) | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
+| 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | ✅ Done (merged to `main` with #48) | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
+| 14.2c | Redesign — catalog and coverage (Product tags, Promo codes, Allowed areas) | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#53](https://github.com/Klik-Go/delivery-services/pull/53) | Deviations in Q43; fil strings need a native-speaker check |
+| 14.2d | Redesign — access and insight (Users, Roles, Reports, Activity logs) | ⬜ Not started | | After 14.2c review |
 | 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | ⬜ Not started | | After 14.3 review |
 
@@ -64,6 +65,20 @@ Source: the owner-approved customer canvas (18 screens, light default + dark, wi
 
 All 18 canvas screens are built on this branch (the owner chose to add the remaining nine to PR #51 on 2026-12-16). Next: owner review of PR #51 and Q42, a native-speaker check of the `CustomerApp` fil strings, then 14.4 chats and masked calls.
 
+### Phase 14.2c — Redesign: catalog and coverage (branch `phase-14-admin-catalog`, from `main`)
+Source: admin canvas screens "Product tags", "Promo codes", "Allowed areas" (desktop + phone, light + dark). How each Create / Edit / Delete maps to the business rules: OPEN_QUESTIONS Q43.
+- [x] Migration `20261217100000_product_tags_and_areas.sql`: `product_tags` (cuisine / dietary / category / badge, eight colours, visibility, archive) and `menu_item_tags` (store members tag their own items with live tags), RLS visibility/write tests, a row in the test world; zones gain `city`, `region` and `launches_on`. Prisma schema and ERD regenerated, `LATEST_MIGRATION` bumped, enum parity added.
+- [x] Core: `ConsoleTagsService`, `ConsolePromosService`, `ConsoleAreasService` (admins change; coordinators read their own areas), `promoStatus` / `areaStatus` rules, "Recent activity" from the audit log, audited CSV exports; fakes and unit tests (services ≥ 90% lines).
+- [x] Prisma read models (`PrismaConsoleTags`, `PrismaConsolePromos`, `PrismaConsoleAreas`, `PrismaEntityActivity`) with DB tests against the seeded database.
+- [x] BFF: `/api/admin/console/tags` (GET, POST, export, `[id]` PATCH, archive, restore), `/api/admin/console/promos` (GET, export, `[id]` PATCH, pause, resume, activity; create stays `POST /api/admin/promos`), `/api/admin/console/areas` (GET, POST, export, map, `[id]` PATCH, pause, resume, activity).
+- [x] Screens: `/admin/tags` (new rail item under Catalog and marketing, admins), `/admin/promos` (records screen replaces the old promo form), `/admin/zones` (Allowed areas: coverage map, list, add with a drawn outline; the zone editor for outlines, fee rules and coordinators moved to `/admin/zones/manage`, linked as "Outlines and fee rules").
+- [x] Design system: eight `tag-*` swatch tokens (light + dark, 3:1 graphic contrast tested); the confirm dialog has a "safe" tone for restore / resume; row actions take a hold icon (archive, pause) in place of the bin; console maps stay under the phone tab bar.
+- [x] Evidence: Cucumber `features/admin/console-catalog.feature` (6 scenarios; full suite 223 passing locally); Playwright `e2e/console-catalog.spec.ts` (Pixel 7 + desktop, axe on list, drawer, create form and dark; tag add → archive → restore, promo create → pause, coordinator read-only); screenshots `docs/screenshots/phase-14-{tags,promos,areas}-*.png`.
+- [ ] Owner: confirm Q43; native-speaker check of the new `fil` strings (`ConsoleTags`, `ConsolePromos`, `ConsoleAreas`, the new `Records` activity keys).
+- [ ] Later: the merchant menu screen to pick tags for an item (the database already lets store members tag their own items).
+
+Next: 14.2d access and insight (Users, Roles, Reports, Activity logs), after review.
+
 ### Phase 14.2b — Redesign: admin operations (branch `phase-14-admin-operations`, stacked on 14.2a)
 Source: admin canvas screens "Orders", "Sales", "Riders", "Merchants", "Payouts" (desktop + phone, light + dark). How each Create / Edit / Delete maps to the business rules: OPEN_QUESTIONS Q41.
 - [x] Core console services (`ConsoleOrdersService`, `ManualOrderService`, `ConsoleSalesService`, `LedgerAdjustmentService`, `ConsoleRidersService`, `ConsoleMerchantsService`, `ConsolePayoutsService`) on ports with in-memory fakes and unit tests; shared paging, scope narrowing and audited CSV exports (`klikgo-<list>-<Manila date>.csv`, no phone or account numbers).
@@ -75,7 +90,7 @@ Source: admin canvas screens "Orders", "Sales", "Riders", "Merchants", "Payouts"
 - [x] Evidence: Cucumber `features/admin/console-records.feature` (5 scenarios); Playwright `e2e/console-records.spec.ts` (Pixel 7 + desktop, axe on list, drawer, create form, dark; adjust-and-reverse and suspend-and-reactivate flows); screenshots `docs/screenshots/phase-14-{orders,sales,riders,merchants,payouts}-*.png`.
 - [ ] Owner: confirm Q41; native-speaker check of the new `fil` strings (`Records`, `ConsoleOrders`, `ConsoleSales`, `ConsoleRiders`, `ConsoleMerchants`, `ConsolePayouts`).
 
-Next: 14.2c catalog and coverage (Product tags, Promo codes, Allowed areas), stacked on this branch.
+Next: 14.2c catalog and coverage (Product tags, Promo codes, Allowed areas).
 
 ### Phase 14.2a — Redesign: admin console shell and dashboard overview (branch `phase-14-admin-console`, stacked on 14.1)
 Source: admin canvas screens "Dashboard overview" (desktop + phone, light + dark). Choices and canvas items with no data source: OPEN_QUESTIONS Q40.

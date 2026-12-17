@@ -16,7 +16,14 @@ const pesos = (centavos: number): string => (centavos / 100).toFixed(2);
 const centavos = (value: string): number => Math.round(Number(value) * 100);
 
 /** Zones (docs/BUSINESS.md §5.5): fees, radius, status, coordinator, fee rules and the outline. */
-export function ZoneEditor({ isAdmin }: { readonly isAdmin: boolean }): JSX.Element {
+export function ZoneEditor({
+  isAdmin,
+  initialZoneId = null,
+}: {
+  readonly isAdmin: boolean;
+  /** The zone to open first (from Allowed areas → "Edit outline and fee rules"). */
+  readonly initialZoneId?: string | null;
+}): JSX.Element {
   const t = useTranslations("Ops.zones");
   const tOps = useTranslations("Ops");
   const zones = useQuery({
@@ -28,7 +35,7 @@ export function ZoneEditor({ isAdmin }: { readonly isAdmin: boolean }): JSX.Elem
     queryFn: () => fetchData<Wire<StaffGrant>[]>("/api/admin/staff", tOps("failed")),
     enabled: isAdmin,
   });
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialZoneId);
   if (zones.isPending) return <p className="text-ink-muted">{tOps("loading")}</p>;
   if (zones.isError) return <FormError message={zones.error.message} />;
   const zone = zones.data.find((z) => z.id === selected) ?? zones.data[0];

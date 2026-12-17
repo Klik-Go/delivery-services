@@ -160,6 +160,9 @@ export class KlikWorld extends World {
   readonly ops: OpsScenario = {};
   readonly finance: FinanceScenario = {};
   readonly consoleRecords: ConsoleRecordsScenario = { cleanups: [] };
+  /** Phase 14.2c: tags this scenario added (removed by the cleanups) and the promo it made. */
+  readonly consoleCatalogTags = new Set<string>();
+  consoleCatalogPromo: { id: string; code: string; startsAt: string } | undefined;
   readonly hardening: HardeningScenario = { cleanups: [] };
   readonly retention: RetentionScenario = {
     customers: new Map(),

@@ -10,3 +10,7 @@ export * from "./riders";
 export * from "./merchants";
 export * from "./payouts";
 export * from "./exports";
+export * from "./catalog";
+export * from "./tags";
+export * from "./promos";
+export * from "./areas";

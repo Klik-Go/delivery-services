@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   Star,
   Store,
+  Tags,
   TicketPercent,
   Users,
   Wallet,
@@ -25,6 +26,7 @@ export type ConsoleNavKey =
   | "sales"
   | "riders"
   | "merchants"
+  | "tags"
   | "promos"
   | "areas"
   | "payouts"
@@ -50,7 +52,8 @@ export interface ConsoleNavGroup {
 }
 
 /**
- * The console's sections in the admin canvas order. Sections the canvas adds later (Product tags, Roles, Activity logs) join their groups in the PR that builds them; pages the
+ * The console's sections in the admin canvas order. Sections the canvas adds later (Roles,
+ * Activity logs) join their groups in the PR that builds them; pages the
  * canvas has no slot for yet stay reachable under "More tools".
  */
 const GROUPS: readonly ConsoleNavGroup[] = [
@@ -66,7 +69,10 @@ const GROUPS: readonly ConsoleNavGroup[] = [
   },
   {
     key: "catalog",
-    entries: [{ key: "promos", href: "/admin/promos", icon: TicketPercent, adminOnly: true }],
+    entries: [
+      { key: "tags", href: "/admin/tags", icon: Tags, adminOnly: true },
+      { key: "promos", href: "/admin/promos", icon: TicketPercent, adminOnly: true },
+    ],
   },
   { key: "coverage", entries: [{ key: "areas", href: "/admin/zones", icon: Map }] },
   { key: "finance", entries: [{ key: "payouts", href: "/admin/finance", icon: Wallet }] },

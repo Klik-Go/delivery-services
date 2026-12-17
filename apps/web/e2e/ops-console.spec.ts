@@ -254,7 +254,7 @@ test.describe("Feature: coordinator and admin console", () => {
     const project = testInfo.project.name as Project;
     const admin = await signedInStaff(baseURL ?? "", "admin");
     const consoleTab = await consolePage(browser, baseURL ?? "", testInfo, admin);
-    await consoleTab.goto("/admin/zones");
+    await consoleTab.goto("/admin/zones/manage");
     await expect(consoleTab.locator('[data-zone="makati"]')).toBeVisible();
     await expect(consoleTab.locator('[data-rule="Up to 2 km"]')).toBeVisible();
     expect(await seriousViolations(consoleTab)).toEqual([]);

@@ -278,6 +278,18 @@ describe("design tokens", () => {
         expect(contrast(c.auraRing, surface)).toBeGreaterThanOrEqual(3);
         expect(contrast(c.chartPurple, surface)).toBeGreaterThanOrEqual(3);
         expect(contrast(c.chartSky, surface)).toBeGreaterThanOrEqual(3);
+        for (const swatch of [
+          c.tagPurple,
+          c.tagIndigo,
+          c.tagSky,
+          c.tagGreen,
+          c.tagAmber,
+          c.tagPink,
+          c.tagRed,
+          c.tagBrown,
+        ]) {
+          expect(contrast(swatch, surface), swatch).toBeGreaterThanOrEqual(3);
+        }
       }
     });
 

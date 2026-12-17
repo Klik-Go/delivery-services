@@ -9,6 +9,7 @@ import {
   useId,
   useRef,
   useState,
+  type ComponentType,
   type FormEvent,
   type JSX,
   type ReactNode,
@@ -249,6 +250,10 @@ interface ConfirmProps {
   /** Ask for a reason (3–500 characters) and pass it to onConfirm. */
   readonly reason?: { readonly label: string; readonly placeholder?: string } | undefined;
   readonly onConfirm: (reason: string) => void;
+  /** "safe" for undoing a hold (restore, resume): action blue instead of the red delete look. */
+  readonly tone?: "danger" | "safe" | undefined;
+  /** The icon beside the title and on the confirm button (defaults to a bin). */
+  readonly icon?: ComponentType<{ readonly className?: string }> | undefined;
 }
 
 function ConfirmForm({
@@ -261,6 +266,8 @@ function ConfirmForm({
   error,
   reason,
   onConfirm,
+  tone = "danger",
+  icon: Icon = Trash2,
   titleId: id,
 }: ConfirmProps & { readonly titleId: string }): JSX.Element {
   const t = useTranslations("Records");
@@ -277,9 +284,12 @@ function ConfirmForm({
     >
       <span
         aria-hidden
-        className="rounded-control bg-seal-wash text-seal inline-flex size-11 items-center justify-center"
+        className={cn(
+          "rounded-control inline-flex size-11 items-center justify-center",
+          tone === "safe" ? "bg-action-wash text-link" : "bg-seal-wash text-seal",
+        )}
       >
-        <Trash2 className="size-5" />
+        <Icon className="size-5" />
       </span>
       <h2 id={id} className="font-heading text-title text-ink font-bold">
         {title}
@@ -311,8 +321,13 @@ function ConfirmForm({
         <Button variant="secondary" className={DESK} onClick={onClose}>
           {t("keep")}
         </Button>
-        <Button type="submit" variant="destructive" className={DESK} disabled={busy || tooShort}>
-          <Trash2 aria-hidden className="size-4" />
+        <Button
+          type="submit"
+          variant={tone === "safe" ? "primary" : "destructive"}
+          className={DESK}
+          disabled={busy || tooShort}
+        >
+          <Icon aria-hidden className="size-4" />
           {busy ? busyLabel : confirmLabel}
         </Button>
       </div>
