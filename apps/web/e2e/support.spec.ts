@@ -61,7 +61,7 @@ test("a customer sends a message from Get help and an admin sees it in the Suppo
   await expect(send).toBeDisabled();
   await page.getByTestId("support-topic-account").click();
   const text = `How do I change my number? (${String(randomInt(0, 1_000_000))})`;
-  await page.getByLabel("Your message").fill(text);
+  await page.getByLabel("Your message", { exact: true }).fill(text);
   await send.click();
   await expect(page.getByTestId("support-sent")).toBeVisible();
   const reference = (await page.getByTestId("support-sent").textContent())?.match(
