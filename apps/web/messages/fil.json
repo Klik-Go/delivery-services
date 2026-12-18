@@ -978,6 +978,32 @@
       "resolve": "Markahang tapos"
     }
   },
+  "Support": {
+    "inbox": {
+      "title": "Mga support message",
+      "lead": "Mga message mula sa Get help sa mga zone mo. Sumagot sa text o tawag, saka itala ang ginawa mo.",
+      "loading": "Naglo-load…",
+      "failed": "May nagkaproblema. Pakisubukan ulit.",
+      "empty": {
+        "open": "Walang message na sasagutin.",
+        "resolved": "Wala pang nasagot na message."
+      },
+      "tabs": {
+        "open": "Sasagutin",
+        "resolved": "Tapos na"
+      },
+      "noName": "Walang pangalan sa account",
+      "sheet": {
+        "off": "Wala pang Sheet",
+        "copied": "Nasa Sheet",
+        "failed": "Wala sa Sheet"
+      },
+      "copyAgain": "Kopyahin ulit sa Sheet",
+      "resolvedWith": "Tapos na: {note}",
+      "noteLabel": "Ano ang ginawa mo?",
+      "resolve": "Markahang tapos na"
+    }
+  },
   "Finance": {
     "title": "Pananalapi",
     "lead": "Lingguhang bayad, cash na inaabot ng mga rider, at mga ulat.",
@@ -1453,6 +1479,7 @@
       "reports": "Mga ulat",
       "logs": "Activity log",
       "applications": "Mga aplikasyon ng merchant",
+      "support": "Mga support message",
       "tickets": "Mababang rating",
       "settings": "Settings",
       "invites": "Mga imbitasyon sa pilot",
@@ -2595,7 +2622,42 @@
       "offlineTitle": "Offline ka",
       "offlineLead": "Kailangan ng koneksyon ang support page. Kumonekta, saka subukan ulit.",
       "retry": "Subukan ulit",
-      "getHelp": "Humingi ng tulong"
+      "getHelp": "Humingi ng tulong",
+      "signInTitle": "Mag-sign in para mag-message sa KlikGo Support",
+      "signInLead": "Ginagamit namin ang account mo para makita ang mga order mo at matawagan o ma-text ka sa mobile number mo.",
+      "signIn": "Mag-sign in",
+      "loadingForm": "Binubuksan ang help form…",
+      "failedTitle": "Hindi namin nabuksan ang help form",
+      "failed": "May nagkaproblema. Pakisubukan ulit.",
+      "formTitle": "Mag-message sa KlikGo Support",
+      "formLead": "Ikuwento mo kung ano ang nangyari. Binabasa ng team namin ang bawat message.",
+      "topicLabel": "Tungkol saan ito?",
+      "topics": {
+        "order_problem": "Problema sa order",
+        "payment_refund": "Bayad o refund",
+        "rider": "Ang rider",
+        "store": "Ang tindahan",
+        "account": "Ang account ko",
+        "other": "Iba pa"
+      },
+      "orderLabel": "Aling order? (opsyonal)",
+      "noOrder": "Hindi tungkol sa order",
+      "messageLabel": "Ang message mo",
+      "messageHint": "Hindi bababa sa {min} na character · {count}/{max}",
+      "offlineSend": "Offline ka. Kumonekta para maipadala ang message mo.",
+      "send": "Ipadala ang message",
+      "sending": "Ipinapadala…",
+      "privacy": "Nakikita ng support team namin ang pangalan mo, mobile number at ang message na ito.",
+      "sentTitle": "Naipadala ang message",
+      "sentLead": "Ang reference mo ay {code}. Babalikan ka ng team namin sa mobile number mo.",
+      "another": "Magpadala ng isa pang message",
+      "mineTitle": "Mga message mo",
+      "mineEmpty": "Wala ka pang naipapadalang message sa amin.",
+      "status": {
+        "open": "Bukas",
+        "resolved": "Tapos na"
+      },
+      "helpPage": "Bisitahin ang help page ng KlikGo"
     },
     "tracking": {
       "failedLead": "Tingnan ang iyong koneksyon, saka subukan ulit.",

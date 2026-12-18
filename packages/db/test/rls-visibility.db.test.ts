@@ -401,6 +401,25 @@ describeDb("row-level security: who can see which rows", () => {
       expect(await seenAt(viewer, "aal2", calls, [w.order4]), viewer).toEqual([]);
   });
 
+  it("support messages: the sender, the zone's coordinator and admins see one; nobody else", async () => {
+    const q = `select code as id from public.support_messages where code in ('SUP-AAAAA1', 'SUP-BBBBB2', 'SUP-CCCCC3')`;
+    expect(await seenAt("customer1", "aal1", q)).toEqual(sorted("SUP-AAAAA1", "SUP-CCCCC3"));
+    expect(await seenAt("customer2", "aal1", q)).toEqual(["SUP-BBBBB2"]);
+    // Staff need a second factor; a coordinator sees only their own zone's messages.
+    expect(await seenAt("coordA", "aal2", q)).toEqual(["SUP-AAAAA1"]);
+    expect(await seenAt("coordB", "aal2", q)).toEqual(["SUP-BBBBB2"]);
+    expect(await seenAt("coordA", "aal1", q)).toEqual([]);
+    expect(await seenAt("admin", "aal2", q)).toEqual(
+      sorted("SUP-AAAAA1", "SUP-BBBBB2", "SUP-CCCCC3"),
+    );
+    expect(await seenAt("admin", "aal1", q)).toEqual([]);
+    // Stores and riders never see what customers write to KlikGo support.
+    for (const viewer of ["ownerA", "staffA", "ownerB", "riderA1", "riderB"] as const)
+      expect(await seenAt(viewer, "aal2", q), viewer).toEqual([]);
+    const anon = await asUser(db(), null, () => failureOf(db(), () => db().query(q)));
+    expect(anon).toMatch(/permission denied/);
+  });
+
   it("ratings: the author and the rated store see a rating; others do not", async () => {
     const q = `select order_id as id from public.ratings where order_id = $1 and target_type = 'merchant'`;
     expect(await seen("customer1", q, [w.order1])).toEqual([w.order1]);

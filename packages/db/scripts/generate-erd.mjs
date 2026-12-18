@@ -54,6 +54,7 @@ const DOMAINS = [
     ],
   ],
   ["Chats and calls", ["chat_messages", "chat_reads", "call_requests"]],
+  ["Customer support", ["support_messages"]],
   [
     "Payments and money",
     [

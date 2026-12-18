@@ -60,3 +60,5 @@ export { PrismaConsoleTags } from "./repositories/prisma-console-tags";
 export { PrismaConsolePromos } from "./repositories/prisma-console-promos";
 export { PrismaConsoleAreas } from "./repositories/prisma-console-areas";
 export { PrismaEntityActivity } from "./repositories/prisma-entity-activity";
+export * from "./support/google-sheets-support-sheet";
+export * from "./repositories/prisma-support-repository";

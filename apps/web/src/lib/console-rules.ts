@@ -31,6 +31,10 @@ export const API_RULES: Readonly<Record<string, ConsoleRule>> = {
   "POST /api/admin/orders/[orderId]/cancel": "orders.delete",
   "GET /api/admin/tickets": "orders.view",
   "POST /api/admin/tickets/[ticketId]/resolve": "orders.edit",
+  // Support messages from the in-app Get help form (Phase 14.5)
+  "GET /api/admin/support": "orders.view",
+  "POST /api/admin/support/[messageId]/resolve": "orders.edit",
+  "POST /api/admin/support/[messageId]/copy-again": "orders.edit",
 
   // Sales and ledger adjustments
   "GET /api/admin/console/sales": "sales.view",
@@ -160,6 +164,7 @@ export const PAGE_RULES: ReadonlyArray<readonly [prefix: string, rule: ConsoleRu
   ["/admin", "console"],
   ["/admin/orders", "orders.view"],
   ["/admin/tickets", "orders.view"],
+  ["/admin/support", "orders.view"],
   ["/admin/sales", "sales.view"],
   ["/admin/riders", "riders.view"],
   ["/admin/stores", "merchants.view"],

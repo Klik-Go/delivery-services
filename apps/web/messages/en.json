@@ -978,6 +978,32 @@
       "resolve": "Mark as done"
     }
   },
+  "Support": {
+    "inbox": {
+      "title": "Support messages",
+      "lead": "Messages customers sent from Get help in your zones. Reply by text or call, then note what you did.",
+      "loading": "Loading…",
+      "failed": "Something went wrong. Please try again.",
+      "empty": {
+        "open": "No messages to answer.",
+        "resolved": "No answered messages yet."
+      },
+      "tabs": {
+        "open": "To answer",
+        "resolved": "Done"
+      },
+      "noName": "No name on the account",
+      "sheet": {
+        "off": "Sheet not set up",
+        "copied": "In the Sheet",
+        "failed": "Not in the Sheet"
+      },
+      "copyAgain": "Copy to the Sheet again",
+      "resolvedWith": "Done: {note}",
+      "noteLabel": "What did you do?",
+      "resolve": "Mark as done"
+    }
+  },
   "Finance": {
     "title": "Finance",
     "lead": "Weekly payouts, cash riders hand in, and reports.",
@@ -1453,6 +1479,7 @@
       "reports": "Reports",
       "logs": "Activity logs",
       "applications": "Merchant applications",
+      "support": "Support messages",
       "tickets": "Low ratings",
       "settings": "Settings",
       "invites": "Pilot invites",
@@ -2595,7 +2622,42 @@
       "offlineTitle": "You're offline",
       "offlineLead": "The support page needs a connection. Connect, then try again.",
       "retry": "Try again",
-      "getHelp": "Get help"
+      "getHelp": "Get help",
+      "signInTitle": "Sign in to message KlikGo Support",
+      "signInLead": "We use your account to see your orders and get back to you on your mobile number.",
+      "signIn": "Sign in",
+      "loadingForm": "Loading the help form…",
+      "failedTitle": "We couldn't open the help form",
+      "failed": "Something went wrong. Please try again.",
+      "formTitle": "Message KlikGo Support",
+      "formLead": "Tell us what happened. Our team reads every message.",
+      "topicLabel": "What is it about?",
+      "topics": {
+        "order_problem": "A problem with an order",
+        "payment_refund": "Payment or refund",
+        "rider": "The rider",
+        "store": "The store",
+        "account": "My account",
+        "other": "Something else"
+      },
+      "orderLabel": "Which order? (optional)",
+      "noOrder": "Not about an order",
+      "messageLabel": "Your message",
+      "messageHint": "At least {min} characters · {count}/{max}",
+      "offlineSend": "You're offline. Connect to send your message.",
+      "send": "Send message",
+      "sending": "Sending…",
+      "privacy": "Our support team sees your name, mobile number and this message.",
+      "sentTitle": "Message sent",
+      "sentLead": "Your reference is {code}. Our team will get back to you on your mobile number.",
+      "another": "Send another message",
+      "mineTitle": "Your messages",
+      "mineEmpty": "You haven't sent us a message yet.",
+      "status": {
+        "open": "Open",
+        "resolved": "Resolved"
+      },
+      "helpPage": "Visit the KlikGo help page"
     },
     "tracking": {
       "failedLead": "Check your connection, then try again.",

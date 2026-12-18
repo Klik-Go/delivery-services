@@ -1,6 +1,7 @@
 import {
   Bike,
   History,
+  LifeBuoy,
   ShieldCheck,
   ChartColumn,
   FileText,
@@ -38,6 +39,7 @@ export type ConsoleNavKey =
   | "reports"
   | "logs"
   | "applications"
+  | "support"
   | "tickets"
   | "settings"
   | "invites"
@@ -96,6 +98,7 @@ const GROUPS: readonly ConsoleNavGroup[] = [
   {
     key: "tools",
     entries: [
+      { key: "support", href: "/admin/support", icon: LifeBuoy },
       { key: "tickets", href: "/admin/tickets", icon: Star },
       { key: "settings", href: "/admin/settings", icon: Settings },
       { key: "invites", href: "/admin/invites", icon: Mail },

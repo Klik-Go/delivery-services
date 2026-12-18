@@ -30,6 +30,11 @@ import {
   PrismaCallDirectory,
   PrismaCallLog,
   PrismaChatRepository,
+  PrismaSupportRepository,
+  GoogleSheetsSupportSheet,
+  UnconfiguredSupportSheet,
+  parseServiceAccount,
+  parseSheetId,
   PrismaInboxRepository,
   PrismaTransactionRepository,
   PrismaFinanceRepository,
@@ -143,6 +148,8 @@ import {
   OrderHistoryService,
   CallService,
   ChatService,
+  SupportService,
+  type ISupportSheet,
   InboxService,
   TransactionService,
   ManualDisbursement,
@@ -278,6 +285,8 @@ export interface Container {
   /** Phase 14.4: order chats (customer and store, customer and rider) and private rider calls. */
   readonly chats: ChatService;
   readonly calls: CallService;
+  /** Phase 14.5: the in-app Get help form, the console's Support inbox and the Sheet copy. */
+  readonly support: SupportService;
   readonly retentionAdmin: RetentionAdminService;
   /** Phase 10: weekly settlement, payouts and statements, cash hand-ins, reports. */
   readonly settlement: SettlementService;
@@ -678,6 +687,14 @@ export function createContainer(env: ServerEnv): Container {
       limiter: rateLimiter,
       logger,
     }),
+    support: new SupportService({
+      messages: new PrismaSupportRepository(prisma),
+      sheet: supportSheet(env, logger),
+      access: consoleAccess,
+      rateLimiter,
+      clock,
+      logger,
+    }),
     retentionAdmin: new RetentionAdminService({
       access: consoleAccess,
       tickets: new PrismaTicketRepository(prisma),
@@ -995,6 +1012,22 @@ function menuParser(env: ServerEnv, logger: Logger): IMenuParser {
  * No calling provider is chosen yet (docs/OPEN_QUESTIONS.md), so calls say they aren't switched
  * on. "fake" pretends to connect for local demos and tests, and is ignored on Vercel production.
  */
+/** The Google Sheet copy of support messages, or "off" until both settings are present and valid. */
+function supportSheet(env: ServerEnv, logger: Logger): ISupportSheet {
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  const sheetId = parseSheetId(env.SUPPORT_SHEET_ID);
+  if (!account || !sheetId) {
+    if (env.GOOGLE_SERVICE_ACCOUNT_JSON || env.SUPPORT_SHEET_ID) {
+      logger.warn("support.sheet_not_configured", {
+        account: account !== null,
+        sheet: sheetId !== null,
+      });
+    }
+    return new UnconfiguredSupportSheet();
+  }
+  return new GoogleSheetsSupportSheet({ account, sheetId, tab: env.SUPPORT_SHEET_TAB, logger });
+}
+
 function callBridge(env: ServerEnv): ICallBridge {
   if (env.CALL_BRIDGE === "fake" && env.VERCEL_ENV !== "production") return new FakeCallBridge();
   return new UnconfiguredCallBridge();

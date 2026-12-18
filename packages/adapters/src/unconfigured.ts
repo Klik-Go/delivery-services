@@ -6,6 +6,8 @@ import {
   type IReceiptStorage,
   type IAccountAuthAdmin,
   type ICallBridge,
+  type ISupportSheet,
+  type SupportSheetResult,
   type IKycFileRemover,
   type IKycStorage,
   type IMenuParser,
@@ -104,5 +106,15 @@ export class UnconfiguredCallBridge implements ICallBridge {
         ),
       ),
     );
+  }
+}
+
+/**
+ * The support Sheet when GOOGLE_SERVICE_ACCOUNT_JSON or SUPPORT_SHEET_ID is not set: messages are
+ * still saved for the console's Support inbox, and nothing leaves KlikGo.
+ */
+export class UnconfiguredSupportSheet implements ISupportSheet {
+  append(): Promise<SupportSheetResult> {
+    return Promise.resolve({ status: "off" });
   }
 }

@@ -240,7 +240,7 @@ export function OrderStatusView({
       ) : null}
       {cancelError ? <FormError message={cancelError} /> : null}
       <Button asChild variant="ghost" className="self-start">
-        <Link href="/support" data-testid="get-help">
+        <Link href={`/support?order=${orderId}`} data-testid="get-help">
           <LifeBuoy aria-hidden className="size-5" />
           {tApp("getHelp")}
         </Link>

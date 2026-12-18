@@ -88,6 +88,15 @@ const ServerEnvSchema = z
       (value) => (value === "" ? undefined : value),
       z.enum(["gemini", "fake"]).optional(),
     ),
+    // Support messages (Phase 14.5): a Google service account's JSON key (server only) and the
+    // Sheet it may edit (its id or full link). Both unset = messages stay in the console only.
+    GOOGLE_SERVICE_ACCOUNT_JSON: optionalString,
+    SUPPORT_SHEET_ID: optionalString,
+    // The Sheet tab to write to (optional; the first tab when unset).
+    SUPPORT_SHEET_TAB: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().max(100).optional(),
+    ),
     // "fake" pretends private rider calls connect (local dev, Cucumber, Playwright only).
     CALL_BRIDGE: z.preprocess(
       (value) => (value === "" ? undefined : value),
