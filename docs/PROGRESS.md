@@ -39,10 +39,22 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | 🟡 In progress (PR open against `main`) | [Klik-Go/delivery-services#52](https://github.com/Klik-Go/delivery-services/pull/52) | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q44); fil strings need a native-speaker check |
 | 14.5 | Support messages (in-app Get help form + Google Sheet copy) | 🟡 In review (PR open against `main`) | [#55](https://github.com/Klik-Go/delivery-services/pull/55) | Built at the owner's request (2026-12-18). Sheet copy is off until the owner adds a Google service account key in Vercel (Q46); fil strings need a native-speaker check |
+| 14.6 | Business settings in the admin console (order times, unpaid timeout, rider pay and coaching, default commission, store strikes, Pabili) | 🟡 In review (PR open against `main`) | PR_LINK | Built at the owner's request (2026-12-18, "Start Phase 14.6"). Settings are rows of `feature_flags`, edited on the existing Settings page; strike count default 3 in 7 days waits on the owner (Q26); fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.6 — Business settings (branch `claude/project-thread-0z55d5`, parallel session)
+Started 2026-12-18 at the owner's request ("Start Phase 14.6"), from `main` after #56. Every value is editable on the existing admin Settings page (no new module), saved as a `feature_flags` row, checked by its zod schema and audited with the old and new values.
+- [x] Settings groups with labelled fields in pesos, minutes, seconds and percent: order times (confirm, prep, pickup, ride, delivery target), store confirm timers, unpaid online orders, dispatch and rider pay, rider coaching, stores (default commission, strike count and window), Pabili, KYC retention, invite-only and pilot scope
+- [x] Migration `20261218200000_business_settings.sql`: new rows `order_times`, `unpaid_orders`, `rider_coaching`, `stores`; unpaid online orders cancel after the admin's minutes (default **25**, 5–29); the confirm timer now tells the store and coordinators the minutes the admin set, and alerts the zone's coordinators once when a store reaches its strikes (no fee during the pilot)
+- [x] `IBusinessSettings` port (core) with `PrismaBusinessSettings` (10-second cache, cleared on save) and an in-memory fake; the console's delivery target, SLA colours and coaching rule, the default commission on approval, and the order-notification minutes now read it
+- [x] Merchants screen and export: missed orders in the strike window, marked when a store is at or over the count
+- [x] Tests: Vitest (types, core services, notifications), DB tests (`order-lifecycle`, `checkout`, `console-records`, `ops-repositories`), Cucumber `features/admin/settings.feature` (delivery target, unpaid-order wait and its 29-minute cap)
+- [ ] Owner: confirm the strike count (Q26); native-speaker check of the new fil strings
+
+Next: owner review of the 14.6 PR.
+
 ### Phase 14.5 — Support messages (branch `claude/project-thread-lsw82z`, parallel session)
 Started 2026-12-18 at the owner's request ("the messages from contact support page save them into spreadsheets", built into KlikGo), from `main` after #54. Choices and the owner's Google setup: OPEN_QUESTIONS Q46.
 - [x] Database: `support_messages` with RLS (the sender, the zone's coordinator and admins read, with a second factor for staff; only the server writes), enums `support_topic`, `support_message_status`, `support_sheet_copy`, messages erased with the account; RLS visibility/write tests and `support-messages.db.test.ts`, Prisma schema, ERD and `LATEST_MIGRATION` regenerated
@@ -492,7 +504,7 @@ The owner answered the open choices on 2026-12-18 (answers recorded in place in 
 
 | Phase | Name | Status | Answers it covers |
 |---|---|---|---|
-| 14.6 | Business settings in the admin console (order times, unpaid timeout 25 min, rider pay and coaching, default commission, store strikes, Pabili) | ⬜ Not started | Q18, Q21, Q26, Q29, Q32, Q38, Q40 |
+| 14.6 | Business settings in the admin console (order times, unpaid timeout 25 min, rider pay and coaching, default commission, store strikes, Pabili) | 🟡 In review (moved to the table above) | Q18, Q21, Q26, Q29, Q32, Q38, Q40 |
 | 14.7 | A ready-made role for each console module | ⬜ Not started | Q45 |
 | 14.8 | Hide phone numbers typed into chats | ⬜ Not started | Q44 |
 | 14.9 | Monthly statement download (PDF) | ⬜ Not started | Q42 |

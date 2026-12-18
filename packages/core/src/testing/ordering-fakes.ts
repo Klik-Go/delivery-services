@@ -334,7 +334,7 @@ export class InMemoryOrderStore
   }
 
   /** Test helper: what the unpaid-order timeout does. */
-  /** What pg_cron does to an order still unpaid after 15 minutes. */
+  /** What pg_cron does to an order still unpaid after the admin's wait (25 minutes). */
   cancelUnpaid(orderId: string): void {
     const order = this.orderById(orderId);
     this.setStatus(order, "cancelled", null, null, { reason: "payment_timeout", by: "system" });

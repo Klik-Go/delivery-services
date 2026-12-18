@@ -474,7 +474,7 @@ Then(
 
 Given("the order was cancelled because it was not paid in time", async function (this: KlikWorld) {
   await this.db.query(
-    `update public.orders set created_at = now() - interval '20 minutes' where id = $1`,
+    `update public.orders set created_at = now() - interval '30 minutes' where id = $1`,
     [this.checkout.orderId],
   );
   await this.db.query(`select private.cancel_unpaid_orders()`);

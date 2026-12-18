@@ -15,6 +15,19 @@ Feature: Admins change platform settings and staff access
     When the admin sets the dispatch offer time to 2 seconds
     Then the request is refused with code "VALIDATION_FAILED"
 
+  Scenario: Change the delivery time target (Phase 14.6)
+    When the admin sets the delivery time target to 40 minutes
+    Then the order console measures orders against 40 minutes
+    And the audit log records "feature_flag.update" by the admin
+
+  Scenario: Unpaid online orders wait as long as the admin says (Phase 14.6)
+    When the admin sets unpaid online orders to cancel after 20 minutes
+    Then unpaid online orders are cancelled after 20 minutes
+
+  Scenario: Unpaid online orders can't outlast the payment page (Phase 14.6)
+    When the admin sets unpaid online orders to cancel after 30 minutes
+    Then the request is refused with code "VALIDATION_FAILED"
+
   Scenario: Revoke a coordinator's access
     Given a coordinator of "San Marcelino, Zambales" is signed in
     When the admin revokes their "coordinator" role for "San Marcelino, Zambales"

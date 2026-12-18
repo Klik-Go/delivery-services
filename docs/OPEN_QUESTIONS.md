@@ -188,6 +188,8 @@ docs/BUSINESS.md §5.4 says an unconfirmed order is "auto-cancelled with penalty
 
 **Owner answer (2026-12-18):** **strikes, no fee during the pilot.** Each `merchant_timeout` counts as a strike against the store (Phase 14.6). Still to confirm: how many strikes alert the coordinator. Suggested default, editable in Settings: alert at **3 strikes in 7 days**, no automatic suspension.
 
+**Built (Phase 14.6):** Settings → Stores holds the strike count and window (default **3 in 7 days**, no fee, no automatic suspension). When a run of the confirm timer pushes a store to the count, the zone's coordinators get one alert; the Merchants screen shows each store's missed orders in the window. Please confirm 3 in 7 days or set your own number in Settings.
+
 ### Q27. Phase 6 timing and Phase 7 hand-off (recorded)
 Stores confirm at 60/120/180 seconds as BUILD_PLAN says. Since Phase 7 riders pick up and deliver, so the board's Picked up column fills. Customers can cancel only until the store accepts; after that, support (coordinator/admin) cancels (Phase 8 console).
 
@@ -203,6 +205,8 @@ Owner 2026-11-06: no PayMongo account yet; launch testing starts with **cash on 
 PayMongo's `payment.failed` event names a payment intent, not the checkout session Klik Go stores, and the customer can still retry on the same session, so Klik Go acknowledges and ignores it. PayMongo sends no event when a session expires. Instead, `pg_cron` cancels any order still awaiting payment after **15 minutes** (PayMongo's own session lasts 30), so a store never sees an unpaid order and the promo is released. If a payment still arrives later, Klik Go refunds it in full automatically and the customer sees it as refunded. **Question:** is 15 minutes right for the pilot? It is one value in `private.cancel_unpaid_orders` (a migration to change).
 
 **Owner answer (2026-12-18):** change to **about 25 minutes**, editable in the admin console (Phase 14.6). 25 minutes stays under PayMongo's 30-minute session, so a late payment is still refunded as described.
+
+**Built (Phase 14.6):** Settings → Unpaid online orders, default **25 minutes**, any value from 5 to 29 (the console refuses 30 or more, and the database clamps to the same range). The customer screens no longer name a number of minutes, since the wait can change.
 
 ### Q23. Holding customer payments before paying merchants — legal check (owner)
 Online payments go to Klik Go's PayMongo account and are paid out to merchants and riders later (Phase 10). Collecting money on behalf of merchants may bring rules on payment systems and e-money (BSP, Republic Act 11127 National Payment Systems Act), on official receipts and VAT (BIR), and PayMongo's own marketplace terms. This is not legal advice: please ask a Philippine lawyer or accountant before taking live payments, and tell us if payouts should instead go through a PayMongo split/marketplace product (that would be one more `IPaymentGateway`).

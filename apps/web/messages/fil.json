@@ -140,6 +140,7 @@
   "AdminMerchants": {
     "outsideZones": "Wala sa anumang zone",
     "commission": "Komisyon (%)",
+    "commissionDefault": "Default sa Settings",
     "founding": "Founding partner: 0% sa unang 90 araw",
     "approve": "I-approve",
     "approving": "Ina-approve…",
@@ -525,7 +526,7 @@
       "total": "Kabuuan",
       "payment": "Bayad",
       "payNow": "Magbayad ng {total}",
-      "paymentCancelled": "Hindi natapos ang bayad mo. Puwede kang magbayad ulit sa loob ng 15 minuto, o makakansela ang order.",
+      "paymentCancelled": "Hindi natapos ang bayad mo. Magbayad ulit agad, o makakansela ang order.",
       "confirming": "Kinukumpirma ang bayad mo…",
       "home": "Bumalik sa mga tindahan",
       "status": {
@@ -797,11 +798,129 @@
     },
     "settings": {
       "title": "Settings",
-      "lead": "Mga feature flag at ang settings nila. Sinusuri ang kilalang settings bago i-save.",
+      "lead": "Ang mga numerong nagpapatakbo sa KlikGo: oras ng order, bayad sa rider, Pabili, komisyon at iba pa. Gumagana ang pagbabago sa loob ng ilang segundo, walang bagong release.",
       "enabled": "Naka-on",
       "flagHelp": {
         "dispatch": "Rider offers, pay and the delivery PIN.",
         "merchant_sla": "When stores are texted, flagged and cancelled."
+      },
+      "empty": "Wala pang settings.",
+      "otherTitle": "Iba pang switch",
+      "groups": {
+        "order_times": {
+          "title": "Oras ng order",
+          "help": "Gaano katagal dapat ang bawat hakbang. Minamarkahang huli sa live board ang order kapag lumampas ang isang hakbang."
+        },
+        "merchant_sla": {
+          "title": "Pagkumpirma ng tindahan",
+          "help": "Kailan ite-text ang tindahang hindi pa kinukumpirma ang bagong order, kailan aalertuhin ang mga coordinator, at kailan kakanselahin ang order."
+        },
+        "unpaid_orders": {
+          "title": "Hindi nabayarang online order",
+          "help": "Kinakansela ang online order na hindi pa bayad pagkalipas nito, at puwedeng umorder ulit ang customer. Panatilihing mas mababa sa 30 minuto, ang oras ng checkout ng PayMongo."
+        },
+        "dispatch": {
+          "title": "Alok at bayad sa rider",
+          "help": "Ang bayad sa rider ay base pay kasama ang bayad kada km lampas sa libreng layo. Pati kung paano ipinapadala ang alok at kailan kailangan ng PIN."
+        },
+        "rider_coaching": {
+          "title": "Coaching ng rider",
+          "help": "Lumalabas sa coaching list ang mga rider na mas mababa sa rating na ito, kapag sapat na ang rating nila."
+        },
+        "stores": {
+          "title": "Mga tindahan",
+          "help": "Ang komisyon ng bagong tindahan kapag iniwang blangko ng nag-approve, at kailan aalertuhin ang mga coordinator tungkol sa tindahang laging nakakaligtaan ang order. Walang multa habang pilot."
+        },
+        "pabili": {
+          "title": "Pabili",
+          "help": "Mga limitasyon at service fee ng pabili."
+        },
+        "kyc_retention": {
+          "title": "Pagtatago ng ID ng rider",
+          "help": "Gaano katagal itatago ang ID ng rider pagkatapos ma-reject o tumigil."
+        },
+        "invite_only": {
+          "title": "Pilot na may imbitasyon",
+          "help": "Mga inimbitahang customer lang ang puwedeng mag-sign up, hanggang ganitong dami."
+        },
+        "pilot_scope": {
+          "title": "Uri ng tindahan sa pilot",
+          "help": "Saang uri ng tindahan puwedeng umorder ang customer."
+        }
+      },
+      "fields": {
+        "order_times": {
+          "default_prep_minutes": "Oras ng paghahanda kapag walang ibinigay ang tindahan",
+          "pickup_minutes": "Pag-pickup ng rider kapag handa na",
+          "ride_minutes": "Pinakamahabang biyahe papunta sa customer",
+          "target_minutes": "Target na delivery, mula order hanggang pinto"
+        },
+        "merchant_sla": {
+          "sms_after_s": "I-text ang tindahan pagkalipas ng",
+          "flag_after_s": "Alertuhin ang coordinator pagkalipas ng",
+          "cancel_after_s": "Kanselahin ang order pagkalipas ng"
+        },
+        "unpaid_orders": {
+          "cancel_after_minutes": "Kanselahin ang hindi bayad pagkalipas ng"
+        },
+        "dispatch": {
+          "rider_base_centavos": "Base pay ng rider",
+          "rider_per_km_centavos": "Bayad sa rider kada dagdag na km",
+          "rider_free_km": "Layong kasama sa base pay",
+          "offer_seconds": "Oras para tanggapin ng rider",
+          "max_attempts": "Ilang rider bago alertuhin ang coordinator",
+          "max_distance_m": "Pinakamalayong rider na aalukin",
+          "start": "Kailan maghahanap ng rider",
+          "lead_minutes": "Maghanap nang ganito kaaga bago maluto",
+          "pin_threshold_centavos": "Humingi ng PIN mula",
+          "avg_speed_kph": "Karaniwang bilis ng rider"
+        },
+        "rider_coaching": {
+          "min_rating": "I-coach ang rider na mas mababa sa",
+          "min_ratings": "Kapag may ganitong dami nang rating"
+        },
+        "stores": {
+          "default_commission_bps": "Default na komisyon ng bagong tindahan",
+          "strike_alert_count": "Nakaligtaang order bago mag-alerto",
+          "strike_window_days": "Binibilang sa nakaraang"
+        },
+        "pabili": {
+          "max_item_centavos": "Pinakamalaking halaga ng listahan",
+          "service_fee_centavos": "Service fee ng Pabili",
+          "max_items": "Pinakamaraming item sa listahan",
+          "max_trip_m": "Pinakamahabang biyahe mula tindahan"
+        },
+        "kyc_retention": {
+          "rejected_days": "Itago ang ID ng na-reject nang",
+          "inactive_days": "Itago ang ID ng hindi aktibo nang"
+        },
+        "invite_only": {
+          "max_customers": "Pinakamaraming inimbitahang customer"
+        },
+        "pilot_scope": {
+          "categories": "Uri ng tindahang puwedeng orderan"
+        }
+      },
+      "units": {
+        "pesos": "₱",
+        "minutes": "min",
+        "seconds": "seg",
+        "percent": "%",
+        "km": "km",
+        "kph": "km/h",
+        "stars": "bituin",
+        "days": "araw"
+      },
+      "choices": {
+        "start": {
+          "accept": "Kapag tinanggap ng tindahan",
+          "before_ready": "Ilang sandali bago maluto"
+        },
+        "categories": {
+          "food": "Pagkain",
+          "grocery": "Grocery",
+          "pharmacy": "Botika"
+        }
       }
     },
     "staff": {
@@ -2077,7 +2196,9 @@
     "pinHelp": "Igalaw ang mapa para nasa pinto ng tindahan ang pin.",
     "mapLabel": "Mapa: igalaw para ilagay ang pin sa tindahan",
     "added": "Naghihintay ng pagsusuri ang {name}.",
-    "addedOutside": "Naghihintay ng pagsusuri ang {name}. Nasa labas pa ito ng lahat ng delivery area."
+    "addedOutside": "Naghihintay ng pagsusuri ang {name}. Nasa labas pa ito ng lahat ng delivery area.",
+    "strikes": "Nakaligtaang order (nakaraang {days, plural, one {araw} other {# araw}})",
+    "strikesOver": "{count}, naalertuhan ang mga coordinator"
   },
   "ConsolePayouts": {
     "title": "Mga payout",
@@ -2787,7 +2908,7 @@
       "paidWith": "Ibinayad gamit ang",
       "date": "Petsa",
       "failedTitle": "Hindi natuloy ang bayad",
-      "failedLead": "Walang nakuhang pera, at naka-save ang order mo nang 15 minuto. Puwede kang magbayad ulit o i-cancel ito sa ibaba.",
+      "failedLead": "Walang nakuhang pera, at naka-save ang order mo nang ilang minuto. Puwede kang magbayad ulit o i-cancel ito sa ibaba.",
       "tryAgain": "Subukan ulit ang {method}",
       "trust": "Hindi nakikita ng Klik Go ang detalye ng card o wallet mo. Ang PayMongo ang humahawak ng bayad, at doon din ibinabalik ang refund."
     },

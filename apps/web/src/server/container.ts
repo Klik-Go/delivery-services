@@ -106,6 +106,7 @@ import {
   PrismaPilotInviteRepository,
   PrismaPilotSettings,
   PrismaPabiliRepository,
+  PrismaBusinessSettings,
   PrismaPabiliSettings,
   SupabaseReceiptStorage,
   UnconfiguredReceiptStorage,
@@ -376,6 +377,8 @@ export function createContainer(env: ServerEnv): Container {
   const pilot = new PrismaPilotSettings(prisma);
   // Pabili switch and limits (Phase 13).
   const pabiliSettings = new PrismaPabiliSettings(prisma);
+  // Business settings (Phase 14.6): order times, unpaid cancel, coaching, commission, strikes.
+  const businessSettings = new PrismaBusinessSettings(prisma);
   const pricing = new PricingService({
     catalog,
     serviceArea,
@@ -418,6 +421,7 @@ export function createContainer(env: ServerEnv): Container {
     log: new PrismaNotificationLog(prisma),
     recipients,
     logger,
+    settings: businessSettings,
   });
   const dispatchStore = new PrismaDispatchRepository(prisma);
   // Nearest free rider under their cash limit; pay by road distance (OCP: swap either strategy).
@@ -508,6 +512,7 @@ export function createContainer(env: ServerEnv): Container {
       accounts: new SupabaseStaffAccountGateway(admin, logger),
       rateLimiter,
       authz,
+      settings: businessSettings,
       clock,
       logger,
     });
@@ -609,6 +614,7 @@ export function createContainer(env: ServerEnv): Container {
       lifecycle,
       refunds,
       messages: notifications,
+      settings: businessSettings,
       clock,
       logger,
     }),
@@ -623,6 +629,7 @@ export function createContainer(env: ServerEnv): Container {
       riders: new PrismaRiderAdmin(prisma),
       storage: kycStorage,
       messages: notifications,
+      settings: businessSettings,
       clock,
     }),
     settingsAdmin: new SettingsService({
@@ -632,6 +639,7 @@ export function createContainer(env: ServerEnv): Container {
         switches.forget();
         pilot.forget();
         pabiliSettings.forget();
+        businessSettings.forget();
       },
     }),
     staffAdmin: new StaffAdminService({ access: consoleAccess, staff: new PrismaStaff(prisma) }),
@@ -765,6 +773,7 @@ export function createContainer(env: ServerEnv): Container {
     consoleOverview: new ConsoleOverviewService({
       access: consoleAccess,
       query: new PrismaConsoleOverview(prisma),
+      settings: businessSettings,
       clock,
     }),
     consoleSearch: new ConsoleSearchService({
@@ -774,6 +783,7 @@ export function createContainer(env: ServerEnv): Container {
     consoleOrders: new ConsoleOrdersService({
       access: consoleAccess,
       query: new PrismaConsoleOrders(prisma),
+      settings: businessSettings,
       clock,
     }),
     manualOrders: new ManualOrderService({
@@ -810,6 +820,7 @@ export function createContainer(env: ServerEnv): Container {
           return service.ok ? service.value.apply(input, context) : Promise.resolve(service);
         },
       },
+      settings: businessSettings,
       clock,
     }),
     consolePayouts: new ConsolePayoutsService({

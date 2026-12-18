@@ -4,6 +4,7 @@ import { AuthorizationService } from "../auth/authorization-service";
 import {
   FakeClock,
   FakeStaffAccountGateway,
+  InMemoryBusinessSettings,
   InMemoryMerchantApplicationRepository,
   InMemoryRateLimiter,
   InMemoryZoneLocator,
@@ -34,6 +35,7 @@ describe("MerchantOnboardingService", () => {
   let applications: InMemoryMerchantApplicationRepository;
   let accounts: FakeStaffAccountGateway;
   let rateLimiter: InMemoryRateLimiter;
+  let settings: InMemoryBusinessSettings;
   let service: MerchantOnboardingService;
   const admin = sessionUser("admin-1", [{ role: "admin" }]);
   const coordinator = sessionUser("coord-1", [{ role: "coordinator", zoneId: "zone-pilot" }]);
@@ -52,12 +54,14 @@ describe("MerchantOnboardingService", () => {
     });
     accounts = new FakeStaffAccountGateway();
     rateLimiter = new InMemoryRateLimiter();
+    settings = new InMemoryBusinessSettings();
     service = new MerchantOnboardingService({
       applications,
       zones,
       accounts,
       rateLimiter,
       authz: new AuthorizationService(),
+      settings,
       clock: new FakeClock(NOW),
       logger: new MemoryLogger(),
     });
@@ -152,6 +156,18 @@ describe("MerchantOnboardingService", () => {
       foundingCommissionUntil: new Date("2027-02-03T02:00:00.000Z"),
       invite: { email: "ben@example.test", expiresAt: new Date("2026-11-12T02:00:00.000Z") },
     });
+  });
+
+  it("uses the default commission from the admin's settings when the approver leaves it blank", async () => {
+    settings.value = {
+      ...settings.value,
+      stores: { ...settings.value.stores, defaultCommissionBps: 1800 },
+    };
+    const id = await applied();
+
+    await service.approve(admin, id, { foundingPartner: false });
+
+    expect(applications.approvals[0]).toMatchObject({ commissionBps: 1800 });
   });
 
   it("approves a regular partner without a founding period", async () => {

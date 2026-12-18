@@ -2,7 +2,14 @@ import { ConsoleOrdersQuerySchema } from "@klikgo/types";
 import { describe, expect, it } from "vitest";
 import { AuthorizationService } from "../auth/authorization-service";
 import { ConsoleAccess } from "../ops/console-access";
-import { FakeClock, FakeConsoleOrders, MemoryAuditLog, OpsState, sessionUser } from "../testing";
+import {
+  FakeClock,
+  FakeConsoleOrders,
+  InMemoryBusinessSettings,
+  MemoryAuditLog,
+  OpsState,
+  sessionUser,
+} from "../testing";
 import type { ConsoleOrderRow } from "./orders";
 import { ConsoleOrdersService } from "./orders";
 
@@ -38,7 +45,13 @@ function world() {
   const state = new OpsState(() => clock.now());
   const access = new ConsoleAccess(new AuthorizationService(), new MemoryAuditLog(state));
   const query = new FakeConsoleOrders();
-  return { query, state, service: new ConsoleOrdersService({ access, query, clock }) };
+  const settings = new InMemoryBusinessSettings();
+  return {
+    query,
+    state,
+    settings,
+    service: new ConsoleOrdersService({ access, query, settings, clock }),
+  };
 }
 
 const query = (input: Record<string, unknown> = {}) => ConsoleOrdersQuerySchema.parse(input);
@@ -104,6 +117,22 @@ describe("ConsoleOrdersService", () => {
 
     expect(result.ok && result.value.rows.map((row) => row.paymentMethod)).toEqual(["gcash"]);
     expect(result.ok && result.value.stats.live).toBe(7);
+    expect(result.ok && result.value.stats.targetMinutes).toBe(35);
+  });
+
+  it("judges delivery time against the target from the admin's settings", async () => {
+    const { settings, service } = world();
+    settings.value = {
+      ...settings.value,
+      orderTimes: { ...settings.value.orderTimes, targetMinutes: 40 },
+    };
+    const result = await service.list(admin, query());
+    expect(result.ok && result.value.stats.targetMinutes).toBe(40);
+    const outside = await service.list(
+      coordinator,
+      query({ zoneId: "5eed0000-0000-4000-8000-0000000000ce" }),
+    );
+    expect(outside.ok && outside.value.stats.targetMinutes).toBe(40);
   });
 
   it("exports every row of the tab without paging, inside the person's zones", async () => {

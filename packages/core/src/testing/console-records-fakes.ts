@@ -355,6 +355,8 @@ export function merchantInTab(row: ConsoleMerchantRow, tab: ConsoleMerchantTab):
 
 export class FakeConsoleMerchants implements IConsoleMerchantsQuery {
   readonly merchants: ConsoleMerchantRow[] = [];
+  /** The last list filter, to check the windows the service asked for. */
+  lastFilter: ConsoleMerchantFilter | null = null;
   statsValue: ConsoleMerchantStats = {
     active: 0,
     newThisMonth: 0,
@@ -380,6 +382,7 @@ export class FakeConsoleMerchants implements IConsoleMerchantsQuery {
   }
 
   rows(filter: ConsoleMerchantFilter, window: PageWindow): Promise<ConsoleMerchantRow[]> {
+    this.lastFilter = filter;
     return Promise.resolve(
       page(
         this.filtered(filter).filter((row) => merchantInTab(row, filter.tab)),

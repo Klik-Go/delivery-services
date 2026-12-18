@@ -41,11 +41,18 @@ describeDb("order lifecycle: SLA escalation, realtime topics, notification queue
     return id;
   }
 
-  async function escalate(): Promise<{ texted: number; flagged: number; cancelled: number }> {
-    const { rows } = await db().query<{
-      r: { texted: number; flagged: number; cancelled: number };
-    }>("select private.escalate_merchant_sla() as r");
-    return rows[0]?.r ?? { texted: -1, flagged: -1, cancelled: -1 };
+  interface Escalation {
+    texted: number;
+    flagged: number;
+    cancelled: number;
+    struck: number;
+  }
+
+  async function escalate(): Promise<Escalation> {
+    const { rows } = await db().query<{ r: Escalation }>(
+      "select private.escalate_merchant_sla() as r",
+    );
+    return rows[0]?.r ?? { texted: -1, flagged: -1, cancelled: -1, struck: -1 };
   }
 
   async function queued(orderId: string) {
@@ -146,6 +153,57 @@ describeDb("order lifecycle: SLA escalation, realtime topics, notification queue
     expect((await queued(id)).filter((n) => n.template === "order_store_timeout")).toEqual([
       { user_id: customer, channel: "in_app", template: "order_store_timeout", status: "queued" },
       { user_id: customer, channel: "push", template: "order_store_timeout", status: "queued" },
+    ]);
+  });
+
+  it("alerts the zone's coordinators once when a store reaches its strikes (Phase 14.6)", async () => {
+    await db().query(
+      `update public.feature_flags
+          set rollout = '{"default_commission_bps": 2000, "strike_alert_count": 2, "strike_window_days": 7}'
+        where key = 'stores'`,
+    );
+    async function strikeAlerts() {
+      const { rows } = await db().query<{ user_id: string; channel: string; payload: unknown }>(
+        `select user_id, channel::text, payload from public.notifications
+          where template = 'store_strikes' and payload ->> 'merchantId' = $1 order by channel`,
+        [merchant],
+      );
+      return rows;
+    }
+
+    await waiting(181);
+    await escalate();
+    expect(await strikeAlerts()).toEqual([]);
+
+    await waiting(181);
+    expect(await escalate()).toMatchObject({ struck: 1 });
+    const payload = { merchantId: merchant, store: "SLA Karinderya", strikes: 2, days: 7 };
+    expect(await strikeAlerts()).toEqual([
+      { user_id: coordinator, channel: "in_app", payload },
+      { user_id: coordinator, channel: "push", payload },
+    ]);
+
+    await waiting(181);
+    await escalate();
+    expect(await strikeAlerts()).toHaveLength(2);
+  });
+
+  it("tells the store and the coordinators the minutes the admin set", async () => {
+    await db().query(
+      `update public.feature_flags
+          set rollout = '{"sms_after_s": 60, "flag_after_s": 240, "cancel_after_s": 300}'
+        where key = 'merchant_sla'`,
+    );
+    const id = await waiting(241);
+    await escalate();
+    const { rows } = await db().query<{ template: string; minutes: number }>(
+      `select distinct template, (payload ->> 'minutes')::integer as minutes
+         from public.notifications where order_id = $1 order by template`,
+      [id],
+    );
+    expect(rows).toEqual([
+      { template: "merchant_order_waiting", minutes: 4 },
+      { template: "order_unacknowledged", minutes: 4 },
     ]);
   });
 

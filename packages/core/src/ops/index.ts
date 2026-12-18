@@ -1,4 +1,5 @@
 export * from "./admin-order-service";
+export * from "./business-settings";
 export * from "./console-access";
 export * from "./merchant-admin-service";
 export * from "./ports";

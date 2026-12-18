@@ -190,7 +190,7 @@ describeDb("order and payment repositories (local Supabase, seed data)", () => {
       amountCentavos: 17900,
       checkoutUrl: null,
     });
-    await prisma.$executeRaw`update public.orders set created_at = now() - interval '20 minutes' where id = ${order.id}::uuid`;
+    await prisma.$executeRaw`update public.orders set created_at = now() - interval '30 minutes' where id = ${order.id}::uuid`;
     await prisma.$queryRaw`select private.cancel_unpaid_orders()`;
     const found = await orders.findByIntent("paymongo", `cs_late_${order.id}`);
     expect(found?.payment.status).toBe("failed");

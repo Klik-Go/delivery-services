@@ -2,7 +2,7 @@
 
 import type {
   ConsoleMerchantRow,
-  ConsoleMerchantStats,
+  ConsoleMerchantStatsView,
   OpsMerchant,
   RecordPage,
 } from "@klikgo/core";
@@ -49,7 +49,7 @@ import {
 } from "./records/record-kit";
 import { recordsUrl, useRecords } from "./records/records-query";
 
-type Page = Wire<RecordPage<ConsoleMerchantRow, ConsoleMerchantTab, ConsoleMerchantStats>>;
+type Page = Wire<RecordPage<ConsoleMerchantRow, ConsoleMerchantTab, ConsoleMerchantStatsView>>;
 type Row = Page["rows"][number];
 
 /** Where the Add merchant map starts: Ayala Avenue, Makati, the first launch zone. */
@@ -295,6 +295,7 @@ export function MerchantsRecords({
 
       <MerchantDrawer
         row={viewing}
+        strikeRule={stats ? { count: stats.strikeAlertCount, days: stats.strikeWindowDays } : null}
         isAdmin={isAdmin}
         onClose={() => setViewing(null)}
         onEdit={(row) => {
@@ -362,6 +363,7 @@ function StoreName({ row }: { readonly row: Row }): JSX.Element {
 
 function MerchantDrawer({
   row,
+  strikeRule,
   isAdmin,
   onClose,
   onEdit,
@@ -370,6 +372,8 @@ function MerchantDrawer({
   statusPill,
 }: {
   readonly row: Row | null;
+  /** From Settings: alert at `count` missed orders within `days`. */
+  readonly strikeRule: { readonly count: number; readonly days: number } | null;
   readonly isAdmin: boolean;
   readonly onClose: () => void;
   readonly onEdit: (row: Row) => void;
@@ -463,6 +467,26 @@ function MerchantDrawer({
                       value: row.commissionBps === null ? "—" : percent(row.commissionBps),
                     },
                     { label: t("columns.orders"), value: row.orders30d },
+                    ...(strikeRule
+                      ? [
+                          {
+                            label: t("strikes", { days: strikeRule.days }),
+                            value: (
+                              <span
+                                className={
+                                  row.strikes >= strikeRule.count
+                                    ? "text-seal font-semibold"
+                                    : "text-ink"
+                                }
+                              >
+                                {row.strikes >= strikeRule.count
+                                  ? t("strikesOver", { count: row.strikes })
+                                  : row.strikes}
+                              </span>
+                            ),
+                          },
+                        ]
+                      : []),
                     {
                       label: t("columns.rating"),
                       value:

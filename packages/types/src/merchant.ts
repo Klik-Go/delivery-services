@@ -29,8 +29,11 @@ export type MerchantApplicationInput = z.infer<typeof MerchantApplicationSchema>
 
 /** POST /api/admin/merchant-applications/:id/approve */
 export const ApproveApplicationSchema = z.object({
-  /** Agreed commission in basis points (2000 = 20%, docs/BUSINESS.md Appendix A). */
-  commissionBps: z.number().int().min(0).max(10_000).default(2000),
+  /**
+   * Agreed commission in basis points (2000 = 20%, docs/BUSINESS.md Appendix A). Left out, the
+   * default rate from the admin Settings page applies (Phase 14.6).
+   */
+  commissionBps: z.number().int().min(0).max(10_000).optional(),
   /** Founding partners pay 0% for their first 90 days (Appendix A "first-90-day" terms). */
   foundingPartner: z.boolean().default(false),
 });

@@ -9,6 +9,7 @@ import {
   type PaymentStatus,
 } from "@klikgo/types";
 import type { SessionUser } from "../auth/session-user";
+import type { IBusinessSettings } from "../ops/business-settings";
 import type { ConsoleAccess } from "../ops/console-access";
 import type { ZoneScope } from "../ops/ports";
 import { manilaMidnight } from "../pilot/kpi-service";
@@ -89,7 +90,10 @@ export interface IConsoleOrdersQuery {
   }): Promise<ConsoleOrderStats>;
 }
 
-export type ConsoleOrdersPage = RecordPage<ConsoleOrderRow, ConsoleOrderTab, ConsoleOrderStats>;
+/** The stats with the placed → delivered target they are judged against (admin Settings). */
+export type ConsoleOrderStatsView = ConsoleOrderStats & { readonly targetMinutes: number };
+
+export type ConsoleOrdersPage = RecordPage<ConsoleOrderRow, ConsoleOrderTab, ConsoleOrderStatsView>;
 
 const EMPTY_STATS: ConsoleOrderStats = {
   live: 0,
@@ -112,6 +116,8 @@ export class ConsoleOrdersService {
     private readonly deps: {
       readonly access: ConsoleAccess;
       readonly query: IConsoleOrdersQuery;
+      /** The whole-order delivery target (Phase 14.6). */
+      readonly settings: IBusinessSettings;
       readonly clock: Clock;
     },
   ) {}
@@ -124,6 +130,7 @@ export class ConsoleOrdersService {
     if (!allowed.ok) return allowed;
     const window = pageWindow(input.page);
     const scope = narrowScope(allowed.value.scope, input.zoneId);
+    const { targetMinutes } = (await this.deps.settings.current()).orderTimes;
     if (!scope) {
       return ok({
         rows: [],
@@ -131,7 +138,7 @@ export class ConsoleOrdersService {
         page: input.page,
         pageSize: window.limit,
         counts: zeroCounts(CONSOLE_ORDER_TABS),
-        stats: EMPTY_STATS,
+        stats: { ...EMPTY_STATS, targetMinutes },
       });
     }
     const now = this.deps.clock.now();
@@ -147,7 +154,7 @@ export class ConsoleOrdersService {
       page: input.page,
       pageSize: window.limit,
       counts,
-      stats,
+      stats: { ...stats, targetMinutes },
     });
   }
 

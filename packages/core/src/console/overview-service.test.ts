@@ -4,6 +4,7 @@ import { ConsoleAccess } from "../ops/console-access";
 import {
   FakeClock,
   FakeOverviewQuery,
+  InMemoryBusinessSettings,
   MemoryAuditLog,
   OpsState,
   emptyDay,
@@ -11,13 +12,7 @@ import {
   sessionUser,
 } from "../testing";
 import type { DayFigures } from "./overview-ports";
-import {
-  ConsoleOverviewService,
-  DELIVERY_TARGET_MINUTES,
-  attentionItems,
-  changeBps,
-  peak,
-} from "./overview-service";
+import { ConsoleOverviewService, attentionItems, changeBps, peak } from "./overview-service";
 
 // 13:30 in Manila on 2026-11-14 (UTC+8).
 const NOW = new Date("2026-11-14T05:30:00Z");
@@ -37,7 +32,12 @@ function world() {
   const state = new OpsState(() => clock.now());
   const access = new ConsoleAccess(new AuthorizationService(), new MemoryAuditLog(state));
   const query = new FakeOverviewQuery();
-  return { query, service: new ConsoleOverviewService({ access, query, clock }) };
+  const settings = new InMemoryBusinessSettings();
+  return {
+    query,
+    settings,
+    service: new ConsoleOverviewService({ access, query, settings, clock }),
+  };
 }
 
 describe("ConsoleOverviewService", () => {
@@ -62,6 +62,21 @@ describe("ConsoleOverviewService", () => {
       todayStart: new Date("2026-11-13T16:00:00Z"),
       weekAgoStart: new Date("2026-11-06T16:00:00Z"),
       now: NOW,
+    });
+  });
+
+  it("compares delivery time with the target from the admin's settings", async () => {
+    const { query, settings, service } = world();
+    settings.value = {
+      ...settings.value,
+      orderTimes: { ...settings.value.orderTimes, targetMinutes: 25 },
+    };
+    query.snapshotValue = { ...emptySnapshot(), today: day({ avgDeliveryMinutes: 31 }) };
+    const result = await service.overview(admin);
+    expect(result.ok && result.value.deliveryMinutes).toEqual({
+      value: 31,
+      vsTarget: 6,
+      target: 25,
     });
   });
 
@@ -102,7 +117,8 @@ describe("ConsoleOverviewService", () => {
     expect(o.orders.trend).toHaveLength(14);
     expect(o.orders.trend.at(-1)).toBe(64);
     expect(o.gross.trend[11]).toBe(240_000);
-    expect(o.deliveryMinutes).toEqual({ value: 28, vsTarget: -2, target: DELIVERY_TARGET_MINUTES });
+    // The whole-order target is 35 minutes by default (OPEN_QUESTIONS Q40).
+    expect(o.deliveryMinutes).toEqual({ value: 28, vsTarget: -7, target: 35 });
     expect(o.cancellation).toEqual({ bps: 300, changeBps: -200 });
     expect(o.lunchPeak).toEqual({ hour: 12, orders: 31 });
     expect(o.dinnerPeak).toBeNull();

@@ -99,6 +99,7 @@ describe("console CSV downloads", () => {
           ratingAvg: null,
           ratingCount: 0,
           orders30d: 0,
+          strikes: 0,
           createdAt: AT,
         },
         {
@@ -119,6 +120,7 @@ describe("console CSV downloads", () => {
           ratingAvg: 4.5,
           ratingCount: 4,
           orders30d: 30,
+          strikes: 2,
           createdAt: AT,
         },
       ],
@@ -127,6 +129,7 @@ describe("console CSV downloads", () => {
 
     expect(csv.body).toContain('"Application"');
     expect(csv.body).toContain('"12.50"');
+    expect(csv.body.split("\r\n")[0]).toContain('"Missed orders (strike window)"');
   });
 
   it("keeps account numbers out of the payouts list", () => {

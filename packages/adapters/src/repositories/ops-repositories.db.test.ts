@@ -388,7 +388,9 @@ describeDb("ops console repositories (local Supabase, seed data)", () => {
     ).toBe(false);
     expect(await riders.rider(randomUUID())).toBeNull();
     expect((await riders.riders("all", "suspended")).some((r) => r.id === riderId)).toBe(true);
-    expect(Array.isArray(await riders.riders("all", "coaching"))).toBe(true);
+    expect(
+      Array.isArray(await riders.riders("all", "coaching", { minRating: 3.5, minRatings: 5 })),
+    ).toBe(true);
     expect(Array.isArray(await riders.riders("all", "active"))).toBe(true);
     expect(await onboarding.riderForUser(randomUUID())).toBeNull();
   });

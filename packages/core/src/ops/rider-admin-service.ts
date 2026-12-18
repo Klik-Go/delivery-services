@@ -4,6 +4,7 @@ import type { IMessageSender } from "../dispatch/dispatch-service";
 import type { Clock } from "../ports/clock";
 import { ConflictError, NotFoundError, type AppError } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
+import type { IBusinessSettings } from "./business-settings";
 import type { ConsoleAccess } from "./console-access";
 import {
   REQUIRED_KYC_DOCUMENTS,
@@ -15,9 +16,6 @@ import {
 
 /** Review links last one minute (docs/BUILD_PLAN.md Phase 8). */
 export const KYC_LINK_SECONDS = 60;
-/** Riders rated below this (with enough ratings) are listed for coaching (docs/BUSINESS.md §5.3). */
-export const COACHING_RATING = 3.5;
-export const COACHING_MIN_RATINGS = 5;
 
 /** Where each required document stands for one rider. */
 export interface ChecklistItem {
@@ -48,6 +46,8 @@ export class RiderAdminService {
       riders: IRiderAdminRepository;
       storage: IKycStorage;
       messages: IMessageSender;
+      /** Who is listed for coaching (docs/BUSINESS.md §5.3; admin Settings, Phase 14.6). */
+      settings: IBusinessSettings;
       clock: Clock;
     },
   ) {}
@@ -58,7 +58,8 @@ export class RiderAdminService {
   ): Promise<Result<RiderReview[], AppError>> {
     const allowed = this.deps.access.scope(user);
     if (!allowed.ok) return allowed;
-    const riders = await this.deps.riders.riders(allowed.value.scope, filter);
+    const { coaching } = await this.deps.settings.current();
+    const riders = await this.deps.riders.riders(allowed.value.scope, filter, coaching);
     return ok(riders.map((rider) => ({ ...rider, checklist: checklistOf(rider) })));
   }
 

@@ -15,7 +15,8 @@ import type { Centavos } from "../shared/money";
 import { err, ok, type Result } from "../shared/result";
 import { type ConsoleAccess, inScope } from "./console-access";
 import type { IOpsOrderRepository, OpsOrder, OpsOrderDetail, OpsRider } from "./ports";
-import { slaOf, type Sla } from "./sla";
+import type { IBusinessSettings } from "./business-settings";
+import { slaOf, slaTargetsOf, type Sla, type SlaTargets } from "./sla";
 
 /** Orders a rider can be given: the store took them and the food has not left. */
 const ASSIGNABLE: readonly OrderStatus[] = ["accepted", "preparing", "ready"];
@@ -43,6 +44,8 @@ export class AdminOrderService {
       dispatchJobs: Pick<IDispatchRepository, "job">;
       dispatchSettings: IDispatchSettingsSource;
       payRule: IRiderPayRule;
+      /** Order-time settings for the board's timers (Phase 14.6). */
+      settings: IBusinessSettings;
       lifecycle: Pick<OrderLifecycleService, "cancel">;
       refunds: Pick<RefundService, "refund">;
       messages: IMessageSender;
@@ -61,9 +64,12 @@ export class AdminOrderService {
     if (!allowed.ok) return allowed;
     const { scope } = allowed.value;
     if (filter.zoneId && !inScope(scope, filter.zoneId)) return ok([]);
-    const orders = await this.deps.orders.board(filter.zoneId ? [filter.zoneId] : scope);
+    const [orders, targets] = await Promise.all([
+      this.deps.orders.board(filter.zoneId ? [filter.zoneId] : scope),
+      this.targets(),
+    ]);
     const now = this.deps.clock.now();
-    return ok(orders.map((order) => ({ ...order, sla: slaOf(order, now) })));
+    return ok(orders.map((order) => ({ ...order, sla: slaOf(order, now, targets) })));
   }
 
   async liveMap(user: SessionUser | null): Promise<Result<LiveMap, AppError>> {
@@ -83,7 +89,13 @@ export class AdminOrderService {
   ): Promise<Result<OpsOrderDetail & { readonly sla: Sla | null }, AppError>> {
     const found = await this.load(user, orderId);
     if (!found.ok) return found;
-    return ok({ ...found.value.order, sla: slaOf(found.value.order, this.deps.clock.now()) });
+    const sla = slaOf(found.value.order, this.deps.clock.now(), await this.targets());
+    return ok({ ...found.value.order, sla });
+  }
+
+  /** The timers as the admin set them today. */
+  private async targets(): Promise<SlaTargets> {
+    return slaTargetsOf((await this.deps.settings.current()).orderTimes);
   }
 
   /** Gives the job to a rider, taking it from whoever had it (or their open offer). */

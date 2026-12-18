@@ -32,6 +32,7 @@ interface MerchantRow {
   rating_avg: Prisma.Decimal | null;
   rating_count: number;
   orders_30d: bigint;
+  strikes: bigint;
   created_at: Date;
 }
 
@@ -55,6 +56,9 @@ export class PrismaConsoleMerchants implements IConsoleMerchantsQuery {
              (select count(*) from public.orders o
                where o.merchant_id = m.id and o.placed_at >= ${filter.since}
                  and o.status::text <> all(${NOT_SALES})) as orders_30d,
+             (select count(*) from public.orders o
+               where o.merchant_id = m.id and o.cancel_reason = 'merchant_timeout'
+                 and o.placed_at >= ${filter.strikesSince}) as strikes,
              m.created_at
         from public.merchants m
         join public.zones z on z.id = m.zone_id
@@ -68,7 +72,7 @@ export class PrismaConsoleMerchants implements IConsoleMerchantsQuery {
              concat_ws(', ', nullif(a.address_line, ''), a.barangay, a.city) as address, a.zone_id, az.name as zone_name,
              'pending' as status, false as is_open, null::int as commission_bps,
              null::numeric as rating_avg, 0 as rating_count, 0::bigint as orders_30d,
-             a.created_at
+             0::bigint as strikes, a.created_at
         from public.merchant_applications a
         left join public.zones az on az.id = a.zone_id
        where a.status = 'pending' and ${appZone}
@@ -101,6 +105,7 @@ export class PrismaConsoleMerchants implements IConsoleMerchantsQuery {
       ratingAvg: row.rating_count > 0 ? numOrNull(row.rating_avg) : null,
       ratingCount: row.rating_count,
       orders30d: num(row.orders_30d),
+      strikes: num(row.strikes),
       createdAt: row.created_at,
     }));
   }
