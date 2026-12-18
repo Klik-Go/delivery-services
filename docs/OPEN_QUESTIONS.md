@@ -29,12 +29,16 @@ Agents add items here when a decision is blocked, docs conflict, or the plan cou
 - **Known limit.** The drawer buttons on the older screens (Orders, Sales, Riders, Merchants, Payouts, Tags, Promos) are not hidden for a narrowed role yet; pressing one gets "Your role doesn't include this." from the server. In Users, the drawer may show actions on your own account that the server then refuses.
 - **Reports with scheduled reports** come next in 14.2e.
 
+**Owner answer (2026-12-18):** confirmed, with one addition: a **ready-made role for each console module**, so each module has its own controller (for example a Riders admin who controls Riders only, a Merchants admin for Merchants, and so on). Planned as Phase 14.7.
+
 ### Q44. Chats and private calls 14.4: calling provider and other choices (please confirm)
 - **Calling provider (your decision).** Private calls need a service that bridges two phones through a Klik Go number so neither side sees the other's number. None is connected, so "Call your rider" and "Call the customer" say calls are not switched on yet, and every request is still recorded (without a number). Options to compare: **Twilio**, **Vonage** or **Plivo** (voice APIs; check that each offers Philippine numbers), or a **Philippine provider** with local numbers. Each costs per minute plus a number rental and needs an account in your name, so we have not signed up for any. Once you pick one, we add one adapter behind `ICallBridge` and its keys in Vercel.
 - **What is built.** Two chats per order: customer ↔ store (from the moment the order is placed) and customer ↔ rider (once a rider has the job). Only the order's customer, its store team and its rider take part; coordinators and admins can read for support. Chats close 24 hours after the order ends and are deleted 30 days after it closes, or when the account is deleted.
 - **Alerts.** A new message sends a push (and, for customers, an inbox entry) with the order code only, never the message text. Chat messages now join the customer inbox, which updates Q42's "Notifications filters" and "Chats tab" items.
 - **Not built (no data or rule yet).** Photo messages, the canvas's "item unavailable, swap?" card, typing indicator, read receipts shown to the other side, calls to the store, and calls before a rider is assigned. Tell us which you want next.
 - **Phone numbers typed into a chat** are not hidden; tell us if you want them masked.
+
+**Owner answers (2026-12-18):** calling provider **not decided yet**; private calls stay off ("leave it be for now"). **Hide phone numbers typed into a chat: yes** (Phase 14.8). No answer yet on the other unbuilt chat items.
 
 ### Q43. Admin catalog and coverage 14.2c: canvas actions mapped to the business rules (please confirm)
 As in Q41, **nothing is hard-deleted**; each Delete became the reversible action below, with a reason in the activity log.
@@ -62,18 +66,7 @@ As in Q41, **nothing is hard-deleted**; each Delete became the reversible action
 - **Orders.** No **"Scheduled for tomorrow"** card (the history has no scheduled time) and **"You rated ★4"** shows as "Rated" (the history knows *that* you rated, not the stars).
 - **Add address and Pabili.** "Notify me" outside our area is the existing waitlist form. Pabili keeps a number field for quantity (the list is free text), with ₱500 / ₱1,000 / ₱2,000 quick limits under the item cap; the canvas's "Pabili fee" is our service fee.
 
-### Q41. Admin operations 14.2b: canvas actions mapped to the business rules (please confirm)
-The canvas gives every list Create / Edit / Delete. KlikGo keeps money and order history, so **nothing is hard-deleted**; each Delete became the reversible action below, always with a reason in the activity log.
-- **Orders.** Delete → **cancel with a reason** (the state machine decides which statuses can still be cancelled). Edit → **reassign the rider and add a note**: prices, items and addresses are snapshotted when the order is placed, so they are not editable. Create → **manual phone order** for a customer who already has an account and a saved address, **cash on delivery only** (online payment needs the customer's own device). Tell us if you need orders for walk-in people with no account.
-- **Orders stage strip.** The canvas's "Picked up" stage is built as **"Ready for pickup"** (food ready, rider not there yet) and **"On the way"** is our `picked_up`. "Finding rider" = accepted, preparing or ready with no rider.
-- **Orders live board** moved from `/admin/orders` to **`/admin/orders/live`** (linked from the Orders header); `/admin/orders` is the canvas list.
-- **Sales.** No edit (payments are facts). Create = a **ledger adjustment** (credit or charge to a store or rider, ₱1 to ₱100,000, paid or netted with the next weekly payout) or a **refund** through the payment partner for an order paid online. Delete = **reverse** an adjustment (books the opposite adjustment once); sale rows cannot be deleted. The canvas's merchant filter is an **area** filter plus search by store name.
-- **Sales figures.** Gross = order total for orders that were not rejected, cancelled or left unpaid; **KlikGo commission** = the store's commission once delivery settled the order (pending orders show "—"); **take rate** = commission ÷ gross.
-- **Riders.** Add rider = **someone who already signed in to the rider app** with that number; they join as an applicant and still upload KYC documents (staff never create rider logins). Edit = vehicle, plate and home area (not while carrying an order). Delete → **suspend**. "Documents expiring" → **"Documents to review"** (as in Q40). The KYC queue moved to **`/admin/riders/review`**.
-- **Merchants.** Add merchant = a **partner application** entered by an admin, so review, commission and the owner's invite still happen; the **Pending review** tab lists applications (`/admin/merchants` now opens it). Edit = name, category, phone, address and a **commission change with a start date** (orders already placed keep their rate; the commission range is 0–50%). Delete → **suspend** (reactivate from the drawer). The canvas's "Closed today" status = an active store that is not open right now. Owner email shows for applications only (store owners' emails live in Auth, not on the store).
-- **Payouts.** Statuses: draft → **Scheduled**, approved → **Processing** (no step sets "approved" yet, so the tab stays empty until a bank-file export exists), paid → **Paid**, failed → **On hold**. Create = **settle a finished week** (one payout per payee, once per week). Edit = **mark paid with the transfer reference** (a paid payout never changes). Delete → **put on hold**: the money goes back to the payee's balance and is paid in the next batch. Only the last four digits of account numbers are shown, and CSV downloads leave them out. "Next batch" = the day after the current Manila week ends.
-- **Coordinators** see Orders, Riders and Merchants for their areas (read-only for merchants) and the cash hand-in on `/admin/finance`; Sales and Payouts are admin-only. The week-by-week finance console moved to **`/admin/finance/weekly`** (linked as "Weekly view").
-- **Canvas buttons in purple** ("Edit order" and friends) are built in **action blue**, as the brief says purple is never a button fill.
+**Owner answers (2026-12-18):** Support page: replaced by the in-app support form that copies each message to a Google Sheet (Phase 14.5, Q46). Statement download: **yes, a PDF per month** (Phase 14.9). Points and tiers: **yes, earn and store them from now on, but the owner decides when customers see them**, because tiers need history (Phase 14.10). "Get a call instead" for sign-in codes: **off for now**. Stamps, referral code and no saved cards: confirmed.
 
 ### Q40. Admin console 14.2a: canvas items without a data source, and other choices (please confirm)
 - **"Rider documents expiring"** → **"Rider documents to review"** (pending KYC documents). KYC documents have no expiry date today; if licences should expire, that needs a new column and a reminder job (a follow-up).
@@ -87,6 +80,8 @@ The canvas gives every list Create / Edit / Delete. KlikGo keeps money and order
 - **Sections that come later** (Sales, Product tags, Roles and permissions, Activity logs) are left out of the rail until their PR. Existing pages the canvas has no slot for (merchant applications, low ratings, settings, pilot invites, system) sit under **"More tools"**; 14.2b–d fold applications into Merchants and the rest into Reports or Settings. Tell us if any of them should go.
 - **Global search** finds orders by code, stores and riders by name, and (admins only) staff and promo codes. It never searches customers or phone numbers, to keep personal data out of a box anyone at a desk can type into. Say if coordinators need customer look-up.
 - **"Sample data" chip** on the canvas top bar is a canvas artefact and is not built.
+
+**Owner answer (2026-12-18):** delivery time target **35 minutes** (BUSINESS §13.2), editable in the admin console (Phase 14.6). The other items here have no answer yet.
 
 ### Q39. Phase 14 redesign: canvas vs BRAND.md conflicts (decisions taken, please confirm)
 The owner-approved admin and customer canvases (Jha, 2026-12) go beyond BRAND.md. The brief says the canvases win and BRAND.md is updated; each conflict and the choice made:
@@ -102,6 +97,8 @@ The owner-approved admin and customer canvases (Jha, 2026-12) go beyond BRAND.md
 - **Browser `theme-color`** stays logo blue `#228BE6` in both themes (unchanged; say if it should follow the theme).
 - **Theme choice** is Light / Dark only (no "match my phone" option), as the canvas Appearance setting shows. Tell us if you want a third "System" option.
 
+**Owner answer (2026-12-18):** OK for now. The owner will review the UI/UX after the complete demo.
+
 ### Q38. Pabili rules (Phase 13; BUSINESS.md has none, so these are assumptions; please confirm)
 - **Off until you switch it on** (Settings → `pabili`). Limits in the same setting: item budget up to **₱1,500**, Pabili fee **₱49** on top of the zone's delivery fee, up to **20** lines, shop within **5 km** of the drop-off and in the same zone.
 - **Cash on delivery only**: the item cost is only known at the shop. The customer pays the receipt total plus the fees at the door; the receipt total can never exceed the limit they set (the rider is told to call and leave something out).
@@ -110,6 +107,8 @@ The owner-approved admin and customer canvases (Jha, 2026-12) go beyond BRAND.md
 - **Not for Pabili (for now)**: promo codes, scheduled orders, reorder and store ratings (the customer rates the rider only). Food-only pilot scope does not hide Pabili; it has its own switch.
 - **Receipt photos** are kept like delivery photos (private bucket, opened only through five-minute links by the customer, the rider on the job, the zone coordinator and admins). Tell us if they should be deleted after a set time.
 - **Disputes** (wrong item, receipt doesn't match): handled by the coordinator with the receipt photo and a manual refund as in docs/runbooks/REFUND.md.
+
+**Owner answer (2026-12-18):** confirmed, and every limit stays editable in the admin console (labelled fields in Phase 14.6).
 
 ### Q37. Pilot launch decisions (Phase 12; please confirm)
 - **Invite-only and food-only are switched on by you on launch day** (`invite_only`, `pilot_scope` in Settings), not by the migration, so demo stores and tests keep working until then (docs/LAUNCH.md §4). The cap is 100 customers (BUSINESS §4.2); staff and riders never need a code.
@@ -138,23 +137,18 @@ The owner-approved admin and customer canvases (Jha, 2026-12) go beyond BRAND.md
   - Cash a rider still holds is taken from their earnings first; the rest of the cash stays owed until handed in.
 - **Owner actions:** stores and riders enter their GCash/Maya/bank account in their payouts page before the first payout; admins mark each transfer with its reference.
 
-### Q34. Rewards numbers and guards (decision taken; please confirm)
-- **Stamps:** one per delivered order of **₱150 or more** before fees (so tiny orders can't farm stamps); **10 stamps = one free delivery**. BUSINESS §4.2 gives "every 10th order" but no minimum.
-- **Referral reward:** **₱50 off** for both friends after the friend's first **delivered** order (cash orders count once delivered). Rewards are single-use vouchers that last **90 days**, rather than a wallet balance: no new money path, and they show up in Rewards with "Use at checkout".
-- **Referral guards:** codes only before a customer's first order; one referral per phone handset (device id); no reward when the first order goes to within **50 m** of the referrer's saved address or past drop-off. Phone numbers are already one per account.
-- **Promo abuse:** "once per customer" counts the account, its phone number and the device together. The device id is a random value the app keeps on the phone, stored only as a hash; clearing the browser makes a new one, so it is a deterrent, not proof.
-- **First-N-orders promos** (BUILD_PLAN lists "FirstNOrders" as a strategy) are an eligibility rule here, so any discount type can be limited to a customer's first N orders.
-- **Rider ratings of customers** are seen by admins and the rider only, never by the customer. Low ratings (2 or less) of anyone open a coordinator ticket.
-Tell us if any number should change or become a console setting.
-
 ### Q32. Console timers and the coaching rule (decision taken; please confirm)
 The board colours each live step against a target, amber at 80% and red at 100% (BUILD_PLAN): store confirmation **3 minutes**, cooking **the store's own prep time** (15 if none), pickup **10 minutes** after the food is ready, delivery **30 minutes** after pickup. Riders appear on the coaching list when their average rating is below **3.5** with at least **5** ratings (docs/BUSINESS.md §5.3 gives 3.5 but no minimum). Both are constants in `packages/core/src/ops` today; tell us if you want different numbers or want them editable as settings.
+
+**Owner answer (2026-12-18):** confirmed, and **make them editable in the admin console** (Phase 14.6). The 35-minute whole-order target from Q40 joins them.
 
 ### Q33. Editing notification wording (recommendation: keep it in code through the pilot)
 BUILD_PLAN lists an English/Filipino template editor in the Phase 8 console; it was moved to Phase 11. Phase 11 is about making the app safe, and an editor that can change every customer's texts at once works against that: it needs per-locale storage, SMS length checks and a review step. Wording lives in code (short, tested to fit one SMS) and changes through a normal PR in minutes. We recommend revisiting after the pilot, when the wording has settled; say if you need it sooner and it becomes its own small phase.
 
 ### Q29. Rider pay per job (decision taken; please confirm the numbers)
 Riders see their pay before accepting: **₱35 base + ₱10 per started km after the first 2 km** (road distance store → customer, estimated as straight line × 1.3), plus the full tip. The values are in the `dispatch` feature flag (`rider_base_centavos`, `rider_per_km_centavos`, `rider_free_km`) and change without a deploy; the rule itself is `DistancePayRule` (a different rule is a new class). Klik Go keeps the delivery and service fees and the commission and pays the rider from them; on short, cheap orders the platform can make a loss on delivery (the ledger records it). Please confirm or give the pilot numbers.
+
+**Owner answer (2026-12-18):** confirmed (₱35 + ₱10 per km after the first 2 km, plus tips), editable in the admin console. The values already live in the `dispatch` flag; Phase 14.6 gives them labelled fields, and the owner asked whether that is a new module or an existing one: it is the existing **Settings** page.
 
 ### Q30. Riders signing in on the hosted app (owner action before rider testing)
 Riders sign in with a texted code only: the placeholder code (Q20) is for customers and refuses riders on purpose. Until `SEMAPHORE_API_KEY` is set in Vercel, riders cannot sign in on production. For a demo before SMS is live, add the rider's number in Supabase → Authentication → Phone → **Test phone numbers and OTPs** (number without "+", a 6-digit code), then approve them as a rider (they need a `riders` row with status `active`; approve under `/admin/riders`). Ten ready-made demo riders come from **Actions → Load demo riders**; their numbers and the steps are in `docs/DEMO.md` §4. Remove test numbers before launch.
@@ -192,6 +186,8 @@ Without these, the board still updates live and in-app messages work, but there 
 ### Q26. Penalty for stores that miss the 3-minute confirmation (decision needed)
 docs/BUSINESS.md §5.4 says an unconfirmed order is "auto-cancelled with penalty". Phase 6 cancels it, refunds the customer and records `merchant_timeout` on the order, but charges nothing yet. **Question:** what is the penalty (a fee per miss, a strike count before suspension, a lower ranking in the feed)? Phase 10 (finance) can apply it from these records.
 
+**Owner answer (2026-12-18):** **strikes, no fee during the pilot.** Each `merchant_timeout` counts as a strike against the store (Phase 14.6). Still to confirm: how many strikes alert the coordinator. Suggested default, editable in Settings: alert at **3 strikes in 7 days**, no automatic suspension.
+
 ### Q27. Phase 6 timing and Phase 7 hand-off (recorded)
 Stores confirm at 60/120/180 seconds as BUILD_PLAN says. Since Phase 7 riders pick up and deliver, so the board's Picked up column fills. Customers can cancel only until the store accepts; after that, support (coordinator/admin) cancels (Phase 8 console).
 
@@ -205,6 +201,8 @@ Owner 2026-11-06: no PayMongo account yet; launch testing starts with **cash on 
 
 ### Q21. Failed payments and the 15-minute timeout (decision taken; please confirm the minutes)
 PayMongo's `payment.failed` event names a payment intent, not the checkout session Klik Go stores, and the customer can still retry on the same session, so Klik Go acknowledges and ignores it. PayMongo sends no event when a session expires. Instead, `pg_cron` cancels any order still awaiting payment after **15 minutes** (PayMongo's own session lasts 30), so a store never sees an unpaid order and the promo is released. If a payment still arrives later, Klik Go refunds it in full automatically and the customer sees it as refunded. **Question:** is 15 minutes right for the pilot? It is one value in `private.cancel_unpaid_orders` (a migration to change).
+
+**Owner answer (2026-12-18):** change to **about 25 minutes**, editable in the admin console (Phase 14.6). 25 minutes stays under PayMongo's 30-minute session, so a late payment is still refunded as described.
 
 ### Q23. Holding customer payments before paying merchants — legal check (owner)
 Online payments go to Klik Go's PayMongo account and are paid out to merchants and riders later (Phase 10). Collecting money on behalf of merchants may bring rules on payment systems and e-money (BSP, Republic Act 11127 National Payment Systems Act), on official receipts and VAT (BIR), and PayMongo's own marketplace terms. This is not legal advice: please ask a Philippine lawyer or accountant before taking live payments, and tell us if payouts should instead go through a PayMongo split/marketplace product (that would be one more `IPaymentGateway`).
@@ -245,6 +243,8 @@ When the hosted Supabase project exists (Supabase Pro before taking real orders,
 ### Q14. Email provider for staff invites — later
 Invites currently return a one-time link that the admin shares (e.g. Viber). For branded invite and recovery emails, pick a provider (Resend or Postmark free tiers, or Supabase custom SMTP). It plugs in behind a new `IEmailSender` port; no flow changes.
 
+**Owner update (2026-12-18):** still comparing providers. Prices checked 2026-12-18: Resend is free up to 3,000 emails a month (100 a day), $20 a month for 50,000; Postmark gives 100 a month free and $15 a month for 10,000.
+
 ### Q15. BUILD_PLAN says applications create `merchants(status=pending)` — recorded conflict (decision taken)
 The Phase 3 prompt says the partner form "creates merchants(status=pending)". `merchants.owner_id` is a required link to an account, and an applicant has none yet (staff join by invite only). Phase 3 therefore stores applications in `merchant_applications`; approval creates the merchant (status `active`, closed until the owner opens it), the owner's account and the invite in one transaction. The `pending` merchant status stays for stores that an admin pauses before they are live. Say if you want it the other way round.
 
@@ -262,6 +262,8 @@ Phase 4 status: the pin maps (partner form, customer address) use Leaflet with O
 
 ### Q18. Default commission
 BUILD_PLAN says the default commission comes "from fee_rules", but `fee_rules` only holds delivery, small-order and service fees. The approval form defaults to **20%** (`DEFAULT_COMMISSION_BPS`, Appendix A's example) and the admin can change it per store. If you want a per-zone default, a `commission_default_bps` column on `zones` is a small follow-up.
+
+**Owner answer (2026-12-18):** 20% is fine for now, and the default for new stores should be editable in the admin console (Phase 14.6). Each store keeps its own rate.
 
 ### Q20. Placeholder sign-in code while SMS is off (owner decision 2026-11-05; remove before launch)
 Owner request: "for customers accept any PH number for the meantime and add a placeholder code to proceed".
@@ -286,6 +288,32 @@ BUILD_PLAN §6 Phase 4 names vaul for the item sheet and next-pwa/Serwist for th
 - **Dependabot and pnpm 12:** if Dependabot cannot parse the pnpm 12 lockfile, its PRs will fail to open; then update deps with `pnpm update --latest` in a chore PR.
 
 ## Resolved
+
+### Q41. Admin operations 14.2b: canvas actions mapped to the business rules — resolved 2026-12-18
+The canvas gives every list Create / Edit / Delete. KlikGo keeps money and order history, so **nothing is hard-deleted**; each Delete became the reversible action below, always with a reason in the activity log.
+- **Orders.** Delete → **cancel with a reason** (the state machine decides which statuses can still be cancelled). Edit → **reassign the rider and add a note**: prices, items and addresses are snapshotted when the order is placed, so they are not editable. Create → **manual phone order** for a customer who already has an account and a saved address, **cash on delivery only** (online payment needs the customer's own device). Tell us if you need orders for walk-in people with no account.
+- **Orders stage strip.** The canvas's "Picked up" stage is built as **"Ready for pickup"** (food ready, rider not there yet) and **"On the way"** is our `picked_up`. "Finding rider" = accepted, preparing or ready with no rider.
+- **Orders live board** moved from `/admin/orders` to **`/admin/orders/live`** (linked from the Orders header); `/admin/orders` is the canvas list.
+- **Sales.** No edit (payments are facts). Create = a **ledger adjustment** (credit or charge to a store or rider, ₱1 to ₱100,000, paid or netted with the next weekly payout) or a **refund** through the payment partner for an order paid online. Delete = **reverse** an adjustment (books the opposite adjustment once); sale rows cannot be deleted. The canvas's merchant filter is an **area** filter plus search by store name.
+- **Sales figures.** Gross = order total for orders that were not rejected, cancelled or left unpaid; **KlikGo commission** = the store's commission once delivery settled the order (pending orders show "—"); **take rate** = commission ÷ gross.
+- **Riders.** Add rider = **someone who already signed in to the rider app** with that number; they join as an applicant and still upload KYC documents (staff never create rider logins). Edit = vehicle, plate and home area (not while carrying an order). Delete → **suspend**. "Documents expiring" → **"Documents to review"** (as in Q40). The KYC queue moved to **`/admin/riders/review`**.
+- **Merchants.** Add merchant = a **partner application** entered by an admin, so review, commission and the owner's invite still happen; the **Pending review** tab lists applications (`/admin/merchants` now opens it). Edit = name, category, phone, address and a **commission change with a start date** (orders already placed keep their rate; the commission range is 0–50%). Delete → **suspend** (reactivate from the drawer). The canvas's "Closed today" status = an active store that is not open right now. Owner email shows for applications only (store owners' emails live in Auth, not on the store).
+- **Payouts.** Statuses: draft → **Scheduled**, approved → **Processing** (no step sets "approved" yet, so the tab stays empty until a bank-file export exists), paid → **Paid**, failed → **On hold**. Create = **settle a finished week** (one payout per payee, once per week). Edit = **mark paid with the transfer reference** (a paid payout never changes). Delete → **put on hold**: the money goes back to the payee's balance and is paid in the next batch. Only the last four digits of account numbers are shown, and CSV downloads leave them out. "Next batch" = the day after the current Manila week ends.
+- **Coordinators** see Orders, Riders and Merchants for their areas (read-only for merchants) and the cash hand-in on `/admin/finance`; Sales and Payouts are admin-only. The week-by-week finance console moved to **`/admin/finance/weekly`** (linked as "Weekly view").
+- **Canvas buttons in purple** ("Edit order" and friends) are built in **action blue**, as the brief says purple is never a button fill.
+
+**Owner answer (2026-12-18):** confirmed (nothing is hard-deleted; each Delete is the reversible action above).
+
+### Q34. Rewards numbers and guards — resolved 2026-12-18
+- **Stamps:** one per delivered order of **₱150 or more** before fees (so tiny orders can't farm stamps); **10 stamps = one free delivery**. BUSINESS §4.2 gives "every 10th order" but no minimum.
+- **Referral reward:** **₱50 off** for both friends after the friend's first **delivered** order (cash orders count once delivered). Rewards are single-use vouchers that last **90 days**, rather than a wallet balance: no new money path, and they show up in Rewards with "Use at checkout".
+- **Referral guards:** codes only before a customer's first order; one referral per phone handset (device id); no reward when the first order goes to within **50 m** of the referrer's saved address or past drop-off. Phone numbers are already one per account.
+- **Promo abuse:** "once per customer" counts the account, its phone number and the device together. The device id is a random value the app keeps on the phone, stored only as a hash; clearing the browser makes a new one, so it is a deterrent, not proof.
+- **First-N-orders promos** (BUILD_PLAN lists "FirstNOrders" as a strategy) are an eligibility rule here, so any discount type can be limited to a customer's first N orders.
+- **Rider ratings of customers** are seen by admins and the rider only, never by the customer. Low ratings (2 or less) of anyone open a coordinator ticket.
+Tell us if any number should change or become a console setting.
+
+**Owner answer (2026-12-18):** confirmed as built.
 
 ### Q8. Pilot zones — resolved 2026-11-05
 **Answer: the whole of Makati City, the whole of San Marcelino (Zambales) and the whole of San Fernando (Pampanga).** Migration `20261108100000_launch_zones.sql` adds the three zones (active) with PSA/PSGC 3Q 2026 boundaries (`faeldon/philippines-json-maps`, MIT, checksum verified), simplified to ~5 m. Makati excludes the ten EMBO barangays that the Supreme Court placed under Taguig (the dataset's barangay list agrees; its city outline did not, so the zone is the city outline minus those barangays, ~18.3 km²). Types and maximum delivery radius: Makati and San Fernando are `city` (8 km), San Marcelino is `provincial` (20 km). The seed's stores, riders and customers moved into Makati; the placeholder zone is gone. Fees are still the pilot defaults (₱39 base, ₱10/km) until Phase 5 pricing.
