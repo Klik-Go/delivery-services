@@ -1,9 +1,11 @@
-import { CONSOLE_PERMISSIONS } from "@klikgo/types";
+import { CONSOLE_MODULES, CONSOLE_PERMISSIONS, modulePermissions } from "@klikgo/types";
 import { describe, expect, it } from "vitest";
 import { AuthorizationService } from "./authorization-service";
 import {
   BUILT_IN_CONSOLE_PERMISSIONS,
+  canHandOut,
   consolePermissionsOf,
+  grantReach,
   isConsoleRoleBase,
   isFullAdmin,
   permission,
@@ -100,5 +102,49 @@ describe("console permissions", () => {
     expect(authz.can(user([admin]), tools)).toBe(true);
     expect(authz.can(user([marketing]), tools)).toBe(false);
     expect(authz.can(user([coordinator]), tools)).toBe(false);
+  });
+});
+
+describe("ready-made module roles (Phase 14.7)", () => {
+  const moduleRole = (module: (typeof CONSOLE_MODULES)[number]): RoleGrant => ({
+    ...admin,
+    consoleRole: { id: `module-${module}`, name: module, permissions: modulePermissions(module) },
+  });
+
+  it("gives each module role every operation of its own module and nothing else", () => {
+    for (const module of CONSOLE_MODULES) {
+      const held = [...consolePermissionsOf(user([moduleRole(module)]))];
+      expect(held).toEqual(CONSOLE_PERMISSIONS.filter((p) => p.startsWith(`${module}.`)));
+      expect(isFullAdmin(user([moduleRole(module)]))).toBe(false);
+    }
+    expect(modulePermissions("logs")).toEqual(["logs.view"]);
+    expect(modulePermissions("riders")).toEqual([
+      "riders.view",
+      "riders.create",
+      "riders.edit",
+      "riders.delete",
+    ]);
+  });
+
+  it("works out what one grant opens in the console", () => {
+    expect(grantReach("admin", null)).toBe("full");
+    expect(grantReach("coordinator", null)).toEqual(BUILT_IN_CONSOLE_PERMISSIONS.coordinator);
+    expect(grantReach("admin", ["promos.view"])).toEqual(["promos.view"]);
+    expect(grantReach("coordinator", ["orders.view", "sales.view"])).toEqual(["orders.view"]);
+    expect(grantReach("merchant_owner", null)).toEqual([]);
+  });
+
+  it("lets a full admin hand out anything", () => {
+    expect(canHandOut(user([admin]), "full")).toBe(true);
+    expect(canHandOut(user([admin]), CONSOLE_PERMISSIONS)).toBe(true);
+  });
+
+  it("lets a narrowed admin hand out only what they hold, and never full admin", () => {
+    const usersAdmin = user([moduleRole("users")]);
+    expect(canHandOut(usersAdmin, ["users.view", "users.edit"])).toBe(true);
+    expect(canHandOut(usersAdmin, [])).toBe(true);
+    expect(canHandOut(usersAdmin, ["users.view", "promos.view"])).toBe(false);
+    expect(canHandOut(usersAdmin, BUILT_IN_CONSOLE_PERMISSIONS.coordinator)).toBe(false);
+    expect(canHandOut(usersAdmin, "full")).toBe(false);
   });
 });

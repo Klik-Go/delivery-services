@@ -39,11 +39,24 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | 🟡 In progress (PR open against `main`) | [Klik-Go/delivery-services#52](https://github.com/Klik-Go/delivery-services/pull/52) | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q44); fil strings need a native-speaker check |
 | 14.5 | Support messages (in-app Get help form + Google Sheet copy) | 🟡 In review (PR open against `main`) | [#55](https://github.com/Klik-Go/delivery-services/pull/55) | Built at the owner's request (2026-12-18). Sheet copy is off until the owner adds a Google service account key in Vercel (Q46); fil strings need a native-speaker check |
-| 14.6 | Business settings in the admin console (order times, unpaid timeout, rider pay and coaching, default commission, store strikes, Pabili) | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#57](https://github.com/Klik-Go/delivery-services/pull/57) | Built at the owner's request (2026-12-18, "Start Phase 14.6"). Settings are rows of `feature_flags`, edited on the existing Settings page; strike count default 3 in 7 days waits on the owner (Q26); fil strings need a native-speaker check |
+| 14.6 | Business settings in the admin console (order times, unpaid timeout, rider pay and coaching, default commission, store strikes, Pabili) | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#57](https://github.com/Klik-Go/delivery-services/pull/57) | Built at the owner's request (2026-12-18, "Start Phase 14.6"). Settings are rows of `feature_flags`, edited on the existing Settings page; the owner confirmed 3 strikes in 7 days (Q26); fil strings need a native-speaker check |
+| 14.7 | A ready-made role for each console module | 🟡 In review (PR open against `main`) | PR_LINK | Built at the owner's request (2026-12-18, Q45). 12 read-only roles on Admin, one per section; holders of a narrowed role can't hand out more than they hold; migration waits on the production deploy approval; fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.7 — A ready-made role for each console module (branch `claude/project-thread-u3vtx5`, parallel session)
+Started 2026-12-18 at the owner's request (Q45: "one control per module"), from `main` after #57. Choices to confirm: OPEN_QUESTIONS Q45 "Built (Phase 14.7)".
+- [x] Migration `20261219100000_module_roles.sql`: `console_roles.module` (unique; its check pins the role to Admin and to every permission of its section), 12 seeded roles from Orders admin to Activity logs admin, a trigger that refuses editing, archiving or deleting them, and a rename to "… (custom)" for any custom role that already had one of the names; Prisma schema, ERD and `LATEST_MIGRATION` updated
+- [x] `MODULE_ROLE_NAMES` and `modulePermissions()` in `packages/types`; the Roles service lists the ready-made roles under Built-in and refuses changing them; the Users screen offers them first
+- [x] New guard: someone narrowed by a console role only gives, changes or takes away access within their own permissions (`canHandOut`, `grantReach`), so a Users admin can't make a full admin and a Roles admin can't fill a role with permissions they lack
+- [x] Roles screen: "Ready-made" pill, read-only drawer with a note, names in English and Filipino
+- [x] Tests: Vitest (permission helpers, roles and users services, the console gate for every module role over every `/api/admin` route and page), DB tests (the 12 roles match `MODULE_ROLE_NAMES`; changes refused), Cucumber (`features/admin/console-access.feature`: Riders admin, read-only roles, Users admin can't invite a full admin), Playwright (`e2e/console-access.spec.ts`)
+- [x] Q26 recorded: the owner confirmed 3 missed confirms in 7 days
+- [ ] Owner: approve the production database deploy after merge; confirm the Q45 choices; native-speaker check of the new fil strings
+
+Next: owner review of the 14.7 PR.
+
 ### Phase 14.6 — Business settings (branch `claude/project-thread-0z55d5`, parallel session)
 Started 2026-12-18 at the owner's request ("Start Phase 14.6"), from `main` after #56. Every value is editable on the existing admin Settings page (no new module), saved as a `feature_flags` row, checked by its zod schema and audited with the old and new values.
 - [x] Settings groups with labelled fields in pesos, minutes, seconds and percent: order times (confirm, prep, pickup, ride, delivery target), store confirm timers, unpaid online orders, dispatch and rider pay, rider coaching, stores (default commission, strike count and window), Pabili, KYC retention, invite-only and pilot scope
@@ -51,9 +64,10 @@ Started 2026-12-18 at the owner's request ("Start Phase 14.6"), from `main` afte
 - [x] `IBusinessSettings` port (core) with `PrismaBusinessSettings` (10-second cache, cleared on save) and an in-memory fake; the console's delivery target, SLA colours and coaching rule, the default commission on approval, and the order-notification minutes now read it
 - [x] Merchants screen and export: missed orders in the strike window, marked when a store is at or over the count
 - [x] Tests ([#57](https://github.com/Klik-Go/delivery-services/pull/57)): Vitest (types, core services, notifications), DB tests (`order-lifecycle`, `checkout`, `console-records`, `ops-repositories`), Cucumber `features/admin/settings.feature` (delivery target, unpaid-order wait and its 29-minute cap)
-- [ ] Owner: confirm the strike count (Q26); native-speaker check of the new fil strings
+- [x] Owner confirmed the strike count: 3 missed confirms in 7 days (Q26, 2026-12-18)
+- [ ] Owner: native-speaker check of the new fil strings
 
-Next: owner review of the 14.6 PR.
+Merged to `main` in #57 (2026-12-18).
 
 ### Phase 14.5 — Support messages (branch `claude/project-thread-lsw82z`, parallel session)
 Started 2026-12-18 at the owner's request ("the messages from contact support page save them into spreadsheets", built into KlikGo), from `main` after #54. Choices and the owner's Google setup: OPEN_QUESTIONS Q46.
@@ -504,13 +518,13 @@ The owner answered the open choices on 2026-12-18 (answers recorded in place in 
 
 | Phase | Name | Status | Answers it covers |
 |---|---|---|---|
-| 14.6 | Business settings in the admin console (order times, unpaid timeout 25 min, rider pay and coaching, default commission, store strikes, Pabili) | 🟡 In review (moved to the table above) | Q18, Q21, Q26, Q29, Q32, Q38, Q40 |
-| 14.7 | A ready-made role for each console module | ⬜ Not started | Q45 |
+| 14.6 | Business settings in the admin console (order times, unpaid timeout 25 min, rider pay and coaching, default commission, store strikes, Pabili) | ✅ Done (moved to the table above) | Q18, Q21, Q26, Q29, Q32, Q38, Q40 |
+| 14.7 | A ready-made role for each console module | 🟡 In review (moved to the table above) | Q45 |
 | 14.8 | Hide phone numbers typed into chats | ⬜ Not started | Q44 |
 | 14.9 | Monthly statement download (PDF) | ⬜ Not started | Q42 |
 | 14.10 | Points and tiers, recorded but not shown until the owner launches them | ⬜ Not started | Q42 |
 
-Still with the owner: the calling provider (Q44, calls stay off), the invite email provider (Q14, still comparing), how many store strikes alert the coordinator (Q26), and a UI/UX review after the complete demo (Q39). The sign-in code by phone call stays off.
+Still with the owner: the calling provider (Q44, calls stay off), the invite email provider (Q14, still comparing), and a UI/UX review after the complete demo (Q39). The sign-in code by phone call stays off.
 
 ## Business validation (parallel, doc §8)
 - [ ] 20–30 customer interviews in the pilot barangay

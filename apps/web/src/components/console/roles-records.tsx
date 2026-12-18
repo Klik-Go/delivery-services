@@ -64,7 +64,8 @@ const TEXTAREA =
 
 /**
  * Admin canvas "Roles and permissions". Built-in roles (admin, area coordinator, merchant owner
- * and staff, rider) are shown read-only: the code and the database define them. A custom role is
+ * and staff, rider) are shown read-only: the code and the database define them. Each module's
+ * ready-made role ("Riders admin", Phase 14.7) is read-only too, and listed with them. A custom role is
  * built on the admin role (all areas) or the coordinator role (their area) and switches some of
  * its console modules off, so it never grants more than its base. Custom roles are archived, not
  * deleted, once nobody holds them.
@@ -102,14 +103,29 @@ export function RolesRecords(): JSX.Element {
   const typePill = (row: Row): JSX.Element =>
     row.builtIn ? (
       <StatusPill tone="action" label={t("type.builtIn")} />
+    ) : row.module ? (
+      <StatusPill tone="action" label={t("type.readyMade")} />
     ) : row.archivedAt ? (
       <StatusPill tone="muted" label={t("type.archived")} />
     ) : (
       <StatusPill tone="certified" label={t("type.custom")} />
     );
-  const nameOf = (row: Row): string => (row.builtIn ? tAccess(`roles.${row.builtIn}`) : row.name);
+  const nameOf = (row: Row): string =>
+    row.builtIn
+      ? tAccess(`roles.${row.builtIn}`)
+      : row.module
+        ? t("moduleRole.name", { module: tAccess(`modules.${row.module}`) })
+        : row.name;
   const descriptionOf = (row: Row): string | null =>
-    row.builtIn ? t(`builtInDescription.${row.builtIn}`) : row.description;
+    row.builtIn
+      ? t(`builtInDescription.${row.builtIn}`)
+      : row.module
+        ? row.module === "logs"
+          ? t("moduleRole.logsDescription")
+          : t("moduleRole.description", { module: tAccess(`modules.${row.module}`) })
+        : row.description;
+  /** Built-in and ready-made roles can only be viewed. */
+  const readOnly = (row: Row): boolean => row.builtIn !== null || row.module !== null;
   const permissionCount = (row: Row): string =>
     row.permissions.length === 0
       ? t("noConsole")
@@ -238,7 +254,7 @@ export function RolesRecords(): JSX.Element {
                 onDelete: can("roles.delete") ? setArchiving : undefined,
                 deleteLabel: t("archive"),
                 deleteIcon: Archive,
-                can: (_action, row) => row.builtIn === null && row.archivedAt === null,
+                can: (_action, row) => !readOnly(row) && row.archivedAt === null,
               }}
             />
             <Pagination
@@ -258,7 +274,7 @@ export function RolesRecords(): JSX.Element {
         eyebrow={t("details")}
         title={viewing ? nameOf(viewing) : ""}
         footer={
-          viewing && !viewing.builtIn ? (
+          viewing && !readOnly(viewing) ? (
             viewing.archivedAt ? (
               can("roles.delete") ? (
                 <Button
@@ -308,6 +324,8 @@ export function RolesRecords(): JSX.Element {
           <div className="flex flex-col gap-5">
             {viewing.builtIn ? (
               <p className="text-record text-ink-muted">{t("builtInNote")}</p>
+            ) : viewing.module ? (
+              <p className="text-record text-ink-muted">{t("moduleRole.note")}</p>
             ) : null}
             <DetailGrid
               items={[
@@ -330,7 +348,7 @@ export function RolesRecords(): JSX.Element {
             {viewing.permissions.length > 0 ? (
               <PermissionTable granted={viewing.permissions} />
             ) : null}
-            {viewing.builtIn ? null : (
+            {readOnly(viewing) ? null : (
               <ActivityList
                 url={`/api/admin/console/roles/${viewing.id}/activity`}
                 queryKey={["console-activity", "roles", viewing.id]}
@@ -459,7 +477,7 @@ interface RoleDraft {
 }
 
 function draftOf(row: Row | null): RoleDraft {
-  if (!row || row.builtIn) {
+  if (!row || row.builtIn || row.module) {
     return {
       name: "",
       baseRole: "admin",

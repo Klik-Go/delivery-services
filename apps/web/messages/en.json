@@ -3110,7 +3110,7 @@
   },
   "ConsoleRoles": {
     "title": "Roles and permissions",
-    "lead": "Built-in roles come with KlikGo. Custom roles switch off parts of the admin or coordinator role.",
+    "lead": "Built-in roles come with KlikGo, with a ready-made admin role for each section. Custom roles switch off parts of the admin or coordinator role.",
     "create": "Add role",
     "kpis": "Role figures",
     "kpi": {
@@ -3152,7 +3152,8 @@
     "type": {
       "builtIn": "Built-in",
       "custom": "Custom",
-      "archived": "Archived"
+      "archived": "Archived",
+      "readyMade": "Ready-made"
     },
     "builtInDescription": {
       "admin": "Runs KlikGo: every area, every console section and the platform tools.",
@@ -3160,6 +3161,12 @@
       "merchant_owner": "Runs their store in the merchant app: menu, orders, staff and payouts.",
       "merchant_staff": "Works the store's orders and menu in the merchant app.",
       "rider": "Takes deliveries in the rider app."
+    },
+    "moduleRole": {
+      "name": "{module} admin",
+      "description": "Everything in {module}: view, add, edit and delete. Nothing else in the console.",
+      "logsDescription": "Reads the activity logs. Nothing else in the console.",
+      "note": "Ready-made roles can only be viewed. Give one to someone on the Users screen, or add a custom role for a different mix."
     },
     "noConsole": "No console access",
     "permissionCount": "{count} of {total}",

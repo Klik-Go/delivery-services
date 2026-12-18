@@ -6,6 +6,7 @@ import {
   CONSOLE_USER_TABS,
   INVITABLE_ROLES,
   type AppRole,
+  type ConsoleModule,
   type ConsoleUserTab,
 } from "@klikgo/types";
 import { Button } from "@klikgo/ui";
@@ -58,6 +59,18 @@ interface AssignableRole {
   readonly id: string;
   readonly name: string;
   readonly baseRole: "admin" | "coordinator";
+  /** Set for a module's ready-made role ("Riders admin"), shown in the reader's language. */
+  readonly module: ConsoleModule | null;
+}
+
+/** A console role's name as the Users screen shows it. */
+function useRoleLabel(): (role: AssignableRole) => string {
+  const tRoles = useTranslations("ConsoleRoles");
+  const tAccess = useTranslations("ConsoleAccess");
+  return (role) =>
+    role.module
+      ? tRoles("moduleRole.name", { module: tAccess(`modules.${role.module}`) })
+      : role.name;
 }
 
 const INPUT =
@@ -65,7 +78,7 @@ const INPUT =
 
 const CONSOLE_BASES: readonly AppRole[] = ["admin", "coordinator"];
 
-/** The custom console roles an admin or coordinator grant can use. */
+/** The console roles (ready-made and custom) an admin or coordinator grant can use. */
 function useAssignableRoles(enabled: boolean): readonly AssignableRole[] {
   const tRecords = useTranslations("Records");
   const roles = useQuery({
@@ -526,6 +539,7 @@ function InviteDialog({
   const tAccess = useTranslations("ConsoleAccess");
   const tRecords = useTranslations("Records");
   const assignable = useAssignableRoles(open);
+  const roleLabel = useRoleLabel();
   const ids = {
     name: useId(),
     email: useId(),
@@ -672,7 +686,7 @@ function InviteDialog({
               <option value="">{t("fullRole", { role: tAccess(`roles.${draft.role}`) })}</option>
               {roleChoices.map((option) => (
                 <option key={option.id} value={option.id}>
-                  {option.name}
+                  {roleLabel(option)}
                 </option>
               ))}
             </SelectInput>
@@ -741,6 +755,7 @@ function EditUserDialog({
   const tAccess = useTranslations("ConsoleAccess");
   const tRecords = useTranslations("Records");
   const assignable = useAssignableRoles(row !== null);
+  const roleLabel = useRoleLabel();
   const ids = { name: useId(), reason: useId() };
   const roleSelect = useId();
   const [name, setName] = useState("");
@@ -830,7 +845,7 @@ function EditUserDialog({
                 .filter((option) => option.baseRole === grant.role)
                 .map((option) => (
                   <option key={option.id} value={option.id}>
-                    {option.name}
+                    {roleLabel(option)}
                   </option>
                 ))}
             </SelectInput>

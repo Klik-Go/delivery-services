@@ -62,6 +62,32 @@ export const ConsolePermissionSchema = z.custom<ConsolePermission>(
   "Unknown permission.",
 );
 
+/** Every permission of one module, in matrix order ("riders" → riders.view … riders.delete). */
+export function modulePermissions(module: ConsoleModule): ConsolePermission[] {
+  return operationsOf(module).map((op): ConsolePermission => `${module}.${op}`);
+}
+
+/**
+ * Phase 14.7: the ready-made role of each module, built on the admin role with every operation of
+ * that module and nothing else. They are console_roles rows (column `module`) seeded by
+ * supabase/migrations/20261219100000_module_roles.sql with these names (a DB test checks), and
+ * they can't be edited or archived.
+ */
+export const MODULE_ROLE_NAMES: Readonly<Record<ConsoleModule, string>> = {
+  orders: "Orders admin",
+  sales: "Sales admin",
+  riders: "Riders admin",
+  merchants: "Merchants admin",
+  tags: "Product tags admin",
+  promos: "Promo codes admin",
+  areas: "Allowed areas admin",
+  payouts: "Payouts admin",
+  users: "Users admin",
+  roles: "Roles admin",
+  reports: "Reports admin",
+  logs: "Activity logs admin",
+};
+
 /** The roles a custom console role can be built on: all areas (admin) or one area (coordinator). */
 export const CONSOLE_ROLE_BASES = ["admin", "coordinator"] as const;
 export type ConsoleRoleBase = (typeof CONSOLE_ROLE_BASES)[number];

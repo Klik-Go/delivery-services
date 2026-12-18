@@ -66,3 +66,34 @@ export function isFullAdmin(user: SessionUser): boolean {
 export function permission(module: ConsoleModule, op: ConsoleOperation): ConsolePermission {
   return `${module}.${op}`;
 }
+
+/** What a grant opens in the console: "full" for the admin role in full, otherwise its permissions. */
+export type ConsoleReach = "full" | readonly ConsolePermission[];
+
+/**
+ * The reach of one grant: the admin role in full is "full" (every permission and the platform
+ * tools); a coordinator in full has the coordinator's permissions; a console role keeps only what
+ * its base role has; merchant, rider and customer grants reach nothing in the console.
+ * `consoleRolePermissions` is null when the grant has no console role.
+ */
+export function grantReach(
+  role: AppRole,
+  consoleRolePermissions: readonly ConsolePermission[] | null,
+): ConsoleReach {
+  if (!isConsoleRoleBase(role)) return [];
+  const builtIn = BUILT_IN_CONSOLE_PERMISSIONS[role];
+  if (consoleRolePermissions === null) return role === "admin" ? "full" : builtIn;
+  return builtIn.filter((permission) => consoleRolePermissions.includes(permission));
+}
+
+/**
+ * True when this person may give, change or take away access of this reach. A full admin may;
+ * anyone narrowed by a console role (a "Users admin", say) only within their own console
+ * permissions, so nobody can hand out, or take from someone else, more than they hold.
+ */
+export function canHandOut(user: SessionUser, reach: ConsoleReach): boolean {
+  if (isFullAdmin(user)) return true;
+  if (reach === "full") return false;
+  const mine = consolePermissionsOf(user);
+  return reach.every((permission) => mine.has(permission));
+}

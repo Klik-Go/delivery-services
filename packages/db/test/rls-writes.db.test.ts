@@ -67,6 +67,43 @@ describeDb("row-level security: what each role may change", () => {
     expect(update).toMatch(/permission denied/);
   });
 
+  it("ready-made console roles can't be changed, archived or deleted, even by the server", async () => {
+    const [riders] = (
+      await db().query<{ id: string }>(
+        `select id from public.console_roles where module = 'riders'`,
+      )
+    ).rows;
+    if (!riders) throw new Error("Riders admin role missing");
+    const renamed = await failureOf(db(), () =>
+      db().query(`update public.console_roles set name = 'Fleet' where id = $1`, [riders.id]),
+    );
+    expect(renamed).toMatch(/ready-made console role Riders admin cannot be changed/);
+    const archived = await failureOf(db(), () =>
+      db().query(`update public.console_roles set archived_at = now() where id = $1`, [riders.id]),
+    );
+    expect(archived).toMatch(/cannot be changed/);
+    const deleted = await failureOf(db(), () =>
+      db().query(`delete from public.console_roles where id = $1`, [riders.id]),
+    );
+    expect(deleted).toMatch(/cannot be deleted/);
+    const widened = await failureOf(db(), () =>
+      db().query(
+        `insert into public.console_roles (name, base_role, permissions, module)
+         values ('Riders plus', 'admin', array['riders.view', 'orders.view'], 'reports')`,
+      ),
+    );
+    expect(widened).toMatch(/console_roles_module_check/);
+    const promoted = await failureOf(db(), () =>
+      db().query(`update public.console_roles set module = 'tags' where id = $1`, [w.consoleRole]),
+    );
+    expect(promoted).toMatch(/cannot become a ready-made role/);
+    const given = await db().query(
+      `update public.user_roles set console_role_id = $1 where user_id = $2 and role = 'admin'`,
+      [riders.id, w.users.admin],
+    );
+    expect(given.rowCount).toBe(1);
+  });
+
   it("a grant only carries a console role of its own base role, and only known permissions", async () => {
     const wrongBase = await failureOf(db(), () =>
       db().query(

@@ -6,12 +6,20 @@ import type {
   IConsoleRolesQuery,
 } from "@klikgo/core";
 import { Prisma, type PrismaClient } from "@klikgo/db";
-import { CONSOLE_PERMISSIONS, type ConsolePermission, type ConsoleRoleBase } from "@klikgo/types";
+import {
+  CONSOLE_MODULES,
+  CONSOLE_PERMISSIONS,
+  type ConsoleModule,
+  type ConsolePermission,
+  type ConsoleRoleBase,
+} from "@klikgo/types";
 import { num } from "./console-sql";
 
 const KNOWN = new Set<string>(CONSOLE_PERMISSIONS);
 const known = (values: readonly string[]): ConsolePermission[] =>
   values.filter((value): value is ConsolePermission => KNOWN.has(value));
+const moduleOf = (value: string | null): ConsoleModule | null =>
+  CONSOLE_MODULES.find((module) => module === value) ?? null;
 
 interface RoleRow {
   id: string;
@@ -19,6 +27,7 @@ interface RoleRow {
   description: string | null;
   base_role: ConsoleRoleBase;
   permissions: string[];
+  module: string | null;
   archived_at: Date | null;
   updated_at: Date;
   users: bigint;
@@ -28,7 +37,7 @@ const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
 /**
- * Custom console roles. Holder counts include active accounts only, matching who the role
+ * Console roles: custom ones and each module's ready-made role (Phase 14.7). Holder counts include active accounts only, matching who the role
  * actually narrows (a disabled person holds no role). Unique names come from the database index
  * on lower(btrim(name)), so two admins racing on one name get a clean "taken".
  */
@@ -38,7 +47,7 @@ export class PrismaConsoleRoles implements IConsoleRolesQuery {
   private async select(where: Prisma.Sql): Promise<CustomRoleRecord[]> {
     const rows = await this.prisma.$queryRaw<RoleRow[]>`
       select cr.id, cr.name, cr.description, cr.base_role::text as base_role, cr.permissions,
-             cr.archived_at, cr.updated_at,
+             cr.module, cr.archived_at, cr.updated_at,
              (select count(distinct ur.user_id)
                 from public.user_roles ur
                 join public.profiles p on p.id = ur.user_id and p.status = 'active'
@@ -48,6 +57,7 @@ export class PrismaConsoleRoles implements IConsoleRolesQuery {
        order by lower(cr.name), cr.id`;
     return rows.map((row) => ({
       id: row.id,
+      module: moduleOf(row.module),
       name: row.name,
       description: row.description,
       baseRole: row.base_role,

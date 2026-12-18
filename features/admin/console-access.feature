@@ -1,7 +1,8 @@
 @auth @ops
 Feature: Admins manage who can do what in the console
-  Admins invite staff, give a teammate only part of the admin or coordinator role, and take
-  access away when someone leaves (admin canvas "Users", "Roles and permissions" and
+  Admins invite staff, give a teammate only part of the admin or coordinator role (a custom role,
+  or the ready-made admin role of one section such as "Riders admin"), and take access away when
+  someone leaves (admin canvas "Users", "Roles and permissions" and
   "Activity logs"; docs/BUSINESS.md §9 and §10). A custom role only switches console sections
   off: it can never reach beyond the role it is built on, and the database's row-level security
   stays the outer limit. Nobody is deleted: disabling an account ends its access on the next
@@ -36,6 +37,31 @@ Feature: Admins manage who can do what in the console
     Then the archived Roles list shows "Marketing desk"
     When the admin restores the role "Marketing desk" because "Campaign is back"
     Then the Roles list shows "Marketing desk" as a custom role with 1 permission
+
+  Scenario: A ready-made Riders admin runs riders and nothing else
+    Given an admin is signed in
+    And a second admin "Mara Lim" is signed in
+    Then the Roles list shows "Riders admin" as a ready-made role with 4 permissions
+    When the admin narrows Mara Lim to "Riders admin" because "Runs the fleet"
+    Then Mara Lim can open the Riders list
+    But Mara Lim is refused the Orders list with code "FORBIDDEN"
+    And Mara Lim is refused the Promo codes list with code "FORBIDDEN"
+    And Mara Lim is refused the Users list with code "FORBIDDEN"
+
+  Scenario: Ready-made roles can't be changed or archived
+    Given an admin is signed in
+    When the admin renames the role "Riders admin" to "Fleet" because "Shorter name"
+    Then the request is refused with code "CONFLICT"
+    When the admin archives the role "Riders admin" because "Not needed"
+    Then the request is refused with code "CONFLICT"
+
+  Scenario: A Users admin can't make anyone a full admin
+    Given an admin is signed in
+    And a second admin "Mara Lim" is signed in
+    And the admin narrowed Mara Lim to "Users admin" because "Runs staff accounts"
+    Then Mara Lim can open the Users list
+    When Mara Lim invites a full admin
+    Then the request is refused with code "FORBIDDEN"
 
   Scenario: Disabling someone ends their access at once, and enabling gives it back
     Given an admin is signed in

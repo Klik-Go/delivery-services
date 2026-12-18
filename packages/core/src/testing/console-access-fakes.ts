@@ -1,6 +1,9 @@
 import {
   CONSOLE_LOG_TABS,
+  CONSOLE_MODULES,
   CONSOLE_USER_TABS,
+  MODULE_ROLE_NAMES,
+  modulePermissions,
   type ConsoleLogTab,
   type ConsoleUserTab,
 } from "@klikgo/types";
@@ -30,7 +33,7 @@ import type {
 const page = <T>(rows: readonly T[], window: PageWindow): T[] =>
   rows.slice(window.offset, window.offset + window.limit);
 
-/** Custom console roles in memory (names unique, ignoring case). */
+/** Console roles in memory (names unique, ignoring case); empty until a test adds some. */
 export class FakeConsoleRoles implements IConsoleRolesQuery {
   readonly roles: CustomRoleRecord[] = [];
   holders: Record<BuiltInRole, number> = {
@@ -68,8 +71,33 @@ export class FakeConsoleRoles implements IConsoleRolesQuery {
   create(fields: CustomRoleFields, _createdBy: string): Promise<string | null> {
     if (this.taken(fields.name, null)) return Promise.resolve(null);
     const id = `role-${String(this.roles.length + 1)}`;
-    this.roles.push({ id, ...fields, users: 0, archivedAt: null, updatedAt: this.now() });
+    this.roles.push({
+      id,
+      module: null,
+      ...fields,
+      users: 0,
+      archivedAt: null,
+      updatedAt: this.now(),
+    });
     return Promise.resolve(id);
+  }
+
+  /** Adds each module's ready-made role (ids "module-riders"…), as the Phase 14.7 migration does. */
+  seedModuleRoles(): this {
+    for (const module of CONSOLE_MODULES) {
+      this.roles.push({
+        id: `module-${module}`,
+        module,
+        name: MODULE_ROLE_NAMES[module],
+        description: null,
+        baseRole: "admin",
+        permissions: modulePermissions(module),
+        users: 0,
+        archivedAt: null,
+        updatedAt: this.now(),
+      });
+    }
+    return this;
   }
 
   update(roleId: string, patch: CustomRolePatch): Promise<"ok" | "missing" | "name_taken"> {

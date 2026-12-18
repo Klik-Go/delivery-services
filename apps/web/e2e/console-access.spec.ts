@@ -196,4 +196,58 @@ test.describe("Feature: users, roles and activity logs", () => {
       await helper.dispose();
     }
   });
+
+  test("a ready-made Riders admin is read-only on Roles, and narrows an admin to riders", async ({
+    page,
+    context,
+    browser,
+    baseURL,
+  }, testInfo) => {
+    const project = testInfo.project.name;
+    const helperName = `Rina ${suffix(project)}`;
+    const admin = await signedInStaff(baseURL ?? "", "admin", { fullName: "Jha Reyes" });
+    const helper = await signedInStaff(baseURL ?? "", "admin", { fullName: helperName });
+    await context.addCookies((await admin.storageState()).cookies);
+
+    try {
+      // 1. Phase 14.7: each section has a ready-made role, listed with the built-in ones.
+      await page.goto("/admin/roles");
+      await page.getByRole("tab", { name: /^Built-in/ }).click();
+      await page.getByRole("searchbox").fill("Riders admin");
+      await expect(page.getByRole("button", { name: "Edit: Riders admin" })).toHaveCount(0);
+      await page.getByRole("button", { name: "View: Riders admin" }).first().click();
+      const drawer = page.getByRole("dialog");
+      await expect(
+        drawer.getByText("Ready-made roles can only be viewed.", { exact: false }),
+      ).toBeVisible();
+      await expect(drawer.getByRole("button", { name: "Edit" })).toHaveCount(0);
+      expect(await seriousViolations(page)).toEqual([]);
+      await shot(page, `phase-14-7-riders-admin-light-${project}`, false);
+      await page.keyboard.press("Escape");
+
+      // 2. Give the second admin the Riders admin role from the Users screen.
+      await page.goto("/admin/users");
+      await page.getByRole("searchbox").fill(helperName);
+      await page.getByRole("button", { name: `Edit: ${helperName}` }).click();
+      const edit = page.getByRole("dialog", { name: `Edit ${helperName}` });
+      await edit.getByLabel(/^Console access as Admin/).selectOption({ label: "Riders admin" });
+      await edit.getByLabel("Reason").fill("Runs the fleet");
+      await edit.getByRole("button", { name: "Save changes" }).click();
+      await expect(edit).toBeHidden();
+
+      // 3. They keep riders and lose everything else (page and API).
+      const narrowed = await browser.newContext();
+      await narrowed.addCookies((await helper.storageState()).cookies);
+      const helperPage = await narrowed.newPage();
+      await helperPage.goto("/admin/riders");
+      await expect(helperPage.getByTestId("console-riders")).toBeVisible();
+      await helperPage.goto("/admin/orders");
+      await expect(helperPage.getByTestId("console-forbidden")).toBeVisible();
+      expect((await helper.get("/api/admin/console/promos")).status()).toBe(403);
+      await narrowed.close();
+    } finally {
+      await admin.dispose();
+      await helper.dispose();
+    }
+  });
 });
