@@ -78,7 +78,8 @@ function initialValues(group: SettingGroup | null, rollout: Rollout): Record<str
     group.fields.map((field) => {
       const value = rollout[field.key];
       if (field.kind === "choices") {
-        return [field.key, Array.isArray(value) ? value.map(String) : []] as const;
+        const list: readonly unknown[] = Array.isArray(value) ? (value as unknown[]) : [];
+        return [field.key, list.map((item) => String(item))] as const;
       }
       if (field.kind === "choice")
         return [field.key, typeof value === "string" ? value : ""] as const;
@@ -251,7 +252,7 @@ function KnownField({
     t.has(`choices.${field.key}.${choice}`) ? t(`choices.${field.key}.${choice}`) : choice;
 
   if (field.kind === "choices") {
-    const picked = Array.isArray(value) ? value : [];
+    const picked: readonly string[] = typeof value === "string" ? [] : value;
     return (
       <fieldset className="flex flex-col gap-1">
         <legend className="text-ink text-sm font-semibold">{label}</legend>
