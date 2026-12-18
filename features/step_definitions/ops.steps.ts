@@ -473,6 +473,25 @@ async function setBusinessSetting(
 }
 
 When(
+  "the admin sets the {string} setting {string} to {float}",
+  async function (this: KlikWorld, key: string, field: string, value: number) {
+    await setBusinessSetting(this, key, field, value);
+  },
+);
+
+Then(
+  "the {string} setting {string} is saved as {float}",
+  async function (this: KlikWorld, key: string, field: string, value: number) {
+    assert.equal(this.response().status, 200, this.response().bodyText);
+    const [flag] = await this.db.query<{ value: string }>(
+      "select rollout ->> $2 as value from public.feature_flags where key = $1",
+      [key, field],
+    );
+    assert.equal(Number(flag?.value), value);
+  },
+);
+
+When(
   "the admin sets the delivery time target to {int} minutes",
   async function (this: KlikWorld, minutes: number) {
     await setBusinessSetting(this, "order_times", "target_minutes", minutes);
