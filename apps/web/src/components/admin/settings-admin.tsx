@@ -75,18 +75,14 @@ function initialValues(group: SettingGroup | null, rollout: Rollout): Record<str
     );
   }
   return Object.fromEntries(
-    group.fields.map((field) => {
+    group.fields.map((field): readonly [string, FieldValue] => {
       const value = rollout[field.key];
       if (field.kind === "choices") {
         const list: readonly unknown[] = Array.isArray(value) ? (value as unknown[]) : [];
-        return [field.key, list.map((item) => String(item))] as const;
+        return [field.key, list.map((item) => String(item))];
       }
-      if (field.kind === "choice")
-        return [field.key, typeof value === "string" ? value : ""] as const;
-      return [
-        field.key,
-        typeof value === "number" ? String(shownValue(field.stored, value)) : "",
-      ] as const;
+      if (field.kind === "choice") return [field.key, typeof value === "string" ? value : ""];
+      return [field.key, typeof value === "number" ? String(shownValue(field.stored, value)) : ""];
     }),
   );
 }
