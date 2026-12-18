@@ -456,6 +456,40 @@ Phase 12 — Pilot launch readiness (docs/BUSINESS.md §3.3 Tier 1, §4.2 Phase 
 Output docs/LAUNCH.md with the go/no-go checklist and current status.
 ```
 
+### Phases 14.6–14.10: owner answers of 2026-12-18
+The owner (Jha) answered the open choices in OPEN_QUESTIONS Q18, Q21, Q26, Q29, Q32, Q34, Q38–Q42, Q44 and Q45 on 2026-12-18. These five phases build what the answers ask for. Each is one PR from `main`, with the shared header, in the order below (14.5 is support messages, PR #55). Order chosen: 14.6 first because it covers most answers and changes live behaviour (the unpaid timeout).
+
+#### Phase 14.6: Business settings in the admin console
+**Goal:** the numbers the owner wants to adjust become labelled fields on the existing **Settings** page (no new console module), grouped by area, checked before saving and recorded in Activity logs.
+**Deliverables:**
+- Order times: store confirmation (3 min, with the SMS at 1 min and the coordinator alert at 2), pickup 10 min after the food is ready, the ride 30 min after pickup, the whole-order target 35 min on the dashboard (Q32, Q40). The board, the coaching list and the dashboard read them from settings instead of constants in `packages/core/src/ops`.
+- Unpaid online orders: cancelled after **25 minutes** (was 15), read by `private.cancel_unpaid_orders` from settings; must stay below PayMongo's 30-minute session (Q21).
+- Rider pay (₱35 + ₱10/km after 2 km, already in the `dispatch` flag) and rider coaching (below 3.5 stars with at least 5 ratings) (Q29, Q32).
+- Stores: default commission for new stores (20%, `DEFAULT_COMMISSION_BPS` today; per-store rates unchanged) (Q18). Strikes for missed confirmations: every `merchant_timeout` counts; no fee; coordinator alert at a set count in a set window (suggested 3 in 7 days, owner to confirm), shown on the store's drawer (Q26).
+- Pabili limits (already in the `pabili` flag) as labelled fields (Q38).
+- Optional, same pattern: stamp and referral numbers (Q34), if the owner wants them editable.
+**Acceptance:** an admin changes each value with peso, minute or percent fields (no JSON); impossible values are refused with a clear message; the change applies without a deploy and shows in Activity logs; existing defaults stay the same except the unpaid timeout (25 min); Cucumber covers one change per group.
+
+#### Phase 14.7: A ready-made role for each console module
+**Goal:** one controller role per console module, as the owner asked ("1 control per module": riders, merchants and so on).
+**Deliverables:** a built-in role for each module in `CONSOLE_MODULES` (Orders, Sales, Riders, Merchants, Product tags, Promo codes, Allowed areas, Payouts, Users, Roles, Reports, Activity logs), each with every operation in its own module and none outside it, built on Admin like custom roles (so it only narrows Admin and RLS stays the limit). They show in Roles and permissions, can be given to a user, and cannot be edited or archived.
+**Acceptance:** a user with only "Riders admin" can view, add, edit and suspend riders and gets "Your role doesn't include this." everywhere else, on pages and on `/api/admin/*`; Cucumber and route tests prove one module role per kind of module.
+
+#### Phase 14.8: Hide phone numbers typed into chats
+**Goal:** a phone number typed into an order chat is hidden from the other side (Q44).
+**Deliverables:** Philippine mobile and landline numbers (`09…`, `+63…`, spaced or dashed) are shown masked to the other side (for example `0917 ••• ••67`); the sender sees their own text as typed; push and inbox alerts never carry message text (already true).
+**Acceptance:** unit tests over number formats (including false positives such as order codes and prices); Cucumber: a customer types their number and the rider sees it masked.
+
+#### Phase 14.9: Monthly statement download
+**Goal:** customers can download a statement per Manila month from Transactions (Q42).
+**Deliverables:** "Download statement" on each month in Transactions; a PDF with the month's payments, refunds, reward savings and totals in pesos, generated on the server for the signed-in customer only; no phone number or address beyond what the receipt already shows.
+**Acceptance:** the PDF totals match the Transactions screen for the same month; another customer's statement can't be fetched; Playwright downloads one on Pixel 7 and desktop.
+
+#### Phase 14.10: Points and tiers, recorded but not shown
+**Goal:** start keeping points now so tiers have history, while the owner decides when customers see them (Q42).
+**Deliverables:** a points ledger (RLS, one row per delivered order, reversed on refund) with the earning rate as a setting (suggested 1 point per ₱10 of item subtotal); Silver and Gold thresholds as settings; a **Launch points** switch in Settings, off by default, so the customer app shows nothing until it is on; admins see totals; a one-off backfill from past delivered orders so history is complete whenever this ships. Stamps and referrals stay as they are. BUSINESS.md gets the new rewards rule once the owner sets the numbers.
+**Acceptance:** delivering an order adds points, a refund removes them, the backfill gives the same totals as live earning, and with the switch off no customer screen or API shows points.
+
 ### Later phases (after the pilot proves contribution is positive)
 - **13 — Pabili mode** (if not done in the pilot): free-text shopping list, receipt photo, item-cost cap, COD float.
 - **14 — Expo rider app** (background location with TaskManager, push via FCM) once you have more than about 5 riders or GPS gaps.

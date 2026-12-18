@@ -472,6 +472,19 @@ Deliverables:
 - [x] `docs/BRAND.md` updated; `/dev/ui` story page; global `not-found.tsx`.
 - [x] CI green on stack #35 → #36 → #38 → #39; screenshots in `docs/screenshots/redesign-r{0,1,5}/`; final report `docs/REDESIGN.md`.
 
+## Planned next: owner answers of 2026-12-18
+The owner answered the open choices on 2026-12-18 (answers recorded in place in `docs/OPEN_QUESTIONS.md`; Q34 and Q41 moved to Resolved). The work they ask for is planned as five phases in `docs/BUILD_PLAN.md` ("Phases 14.6–14.10"), in this order. Each moves into the table above when its PR opens.
+
+| Phase | Name | Status | Answers it covers |
+|---|---|---|---|
+| 14.6 | Business settings in the admin console (order times, unpaid timeout 25 min, rider pay and coaching, default commission, store strikes, Pabili) | ⬜ Not started | Q18, Q21, Q26, Q29, Q32, Q38, Q40 |
+| 14.7 | A ready-made role for each console module | ⬜ Not started | Q45 |
+| 14.8 | Hide phone numbers typed into chats | ⬜ Not started | Q44 |
+| 14.9 | Monthly statement download (PDF) | ⬜ Not started | Q42 |
+| 14.10 | Points and tiers, recorded but not shown until the owner launches them | ⬜ Not started | Q42 |
+
+Still with the owner: the calling provider (Q44, calls stay off), the invite email provider (Q14, still comparing), how many store strikes alert the coordinator (Q26), and a UI/UX review after the complete demo (Q39). The sign-in code by phone call stays off.
+
 ## Business validation (parallel, doc §8)
 - [ ] 20–30 customer interviews in the pilot barangay
 - [ ] 10–15 merchant surveys (commission tolerance, packaging, subscription interest)
