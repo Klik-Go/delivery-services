@@ -11,3 +11,5 @@ supabase/.temp
 supabase/.branches
 # Docs are hand-edited prose; keep diffs intentional.
 *.md
+# Standalone diagram assets/tools (not part of the JS/TS workspace).
+docs/diagrams/

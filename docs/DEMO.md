@@ -10,6 +10,12 @@ what data comes with it.
   the owner and live only in Vercel or Supabase settings. Never write them here.
 - Phone numbers are shown as `+63 917 000 xxxx`. Type them as `0917 000 xxxx` or `+639170000xxx`.
 
+## Use case diagram
+
+Actors and use cases for a stakeholder walkthrough:
+[use-case-diagram.svg](diagrams/use-case/use-case-diagram.svg)
+([PNG](diagrams/use-case/use-case-diagram.png), [re-render notes](diagrams/use-case/README.md)).
+
 ## 1. How each role signs in
 
 | Role | Sign-in page | On your machine | On the hosted app |
