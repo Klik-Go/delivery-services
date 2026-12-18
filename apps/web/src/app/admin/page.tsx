@@ -1,23 +1,25 @@
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { OpsBoard } from "@/components/admin/ops-board";
+import { ConsoleOverviewView } from "@/components/console/console-overview";
 import { OpsPage } from "@/components/admin/ops-page";
-import { getInviteOptions } from "@/server/admin/invite-options";
+import { toWire } from "@/components/admin/wire";
 import { getContainer } from "@/server/container";
 
 export const dynamic = "force-dynamic";
 
-/** The console's home: live orders with SLA colours and the map of riders and orders. */
+/** The console's home (admin canvas "Dashboard overview"); the first paint has the figures. */
 export default async function AdminPage(): Promise<JSX.Element> {
-  const t = await getTranslations("Ops.board");
-  const { zones } = await getInviteOptions();
+  const t = await getTranslations("Overview");
   return (
-    <OpsPage path="/admin" title={t("title")} lead={t("lead")}>
-      {({ user, isAdmin }) => {
-        const mine = isAdmin
-          ? zones
-          : zones.filter((zone) => getContainer().authz.zoneIdsOf(user).includes(zone.id));
-        return <OpsBoard zones={mine} />;
+    <OpsPage path="/admin" title={t("title")} lead={t("lead")} heading={false}>
+      {async ({ user, isAdmin }) => {
+        const overview = await getContainer().consoleOverview.overview(user);
+        return (
+          <ConsoleOverviewView
+            initial={overview.ok ? toWire(overview.value) : null}
+            isAdmin={isAdmin}
+          />
+        );
       }}
     </OpsPage>
   );

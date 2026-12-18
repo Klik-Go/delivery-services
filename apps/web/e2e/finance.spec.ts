@@ -122,7 +122,7 @@ test.describe("Feature: finance", () => {
     );
 
     const admin = await staffPage(browser, baseURL ?? "", project, "admin");
-    await admin.goto(`/admin/finance?week=${week.start}`);
+    await admin.goto(`/admin/finance/weekly?week=${week.start}`);
     await admin.getByRole("button", { name: "Settle this week" }).click();
     const row = admin.locator(`[data-payout="${party.store}"]`);
     await expect(row).toContainText("₱300.00");

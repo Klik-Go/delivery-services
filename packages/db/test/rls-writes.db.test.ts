@@ -48,6 +48,53 @@ describeDb("row-level security: what each role may change", () => {
     expect(status).toMatch(/permission denied/);
   });
 
+  it("console roles are written by the server only, even by admins", async () => {
+    const insert = await asUser(db(), w.users.admin, () =>
+      failureOf(db(), () =>
+        db().query(
+          `insert into public.console_roles (name, base_role, permissions) values ('Sneaky', 'admin', '{}')`,
+        ),
+      ),
+    );
+    expect(insert).toMatch(/permission denied/);
+    const update = await asUser(db(), w.users.admin, () =>
+      failureOf(db(), () =>
+        db().query(`update public.console_roles set permissions = '{}' where id = $1`, [
+          w.consoleRole,
+        ]),
+      ),
+    );
+    expect(update).toMatch(/permission denied/);
+  });
+
+  it("a grant only carries a console role of its own base role, and only known permissions", async () => {
+    const wrongBase = await failureOf(db(), () =>
+      db().query(
+        `update public.user_roles set console_role_id = $1 where user_id = $2 and role = 'coordinator'`,
+        [w.consoleRole, w.users.coordA],
+      ),
+    );
+    expect(wrongBase).toMatch(/is for admin, not coordinator/);
+    const merchantGrant = await failureOf(db(), () =>
+      db().query(
+        `update public.user_roles set console_role_id = $1 where user_id = $2 and role = 'merchant_owner'`,
+        [w.consoleRole, w.users.ownerA],
+      ),
+    );
+    expect(merchantGrant).toMatch(/is for admin, not merchant_owner/);
+    const unknown = await failureOf(db(), () =>
+      db().query(
+        `insert into public.console_roles (name, base_role, permissions) values ('Odd', 'admin', array['orders.fly'])`,
+      ),
+    );
+    expect(unknown).toMatch(/console_roles_permissions_check/);
+    const fine = await db().query(
+      `update public.user_roles set console_role_id = $1 where user_id = $2 and role = 'admin'`,
+      [w.consoleRole, w.users.admin],
+    );
+    expect(fine.rowCount).toBe(1);
+  });
+
   it("nobody can grant themself a role from the client", async () => {
     const err = await asUser(db(), w.users.customer1, () =>
       failureOf(db(), () =>
@@ -154,7 +201,47 @@ describeDb("row-level security: what each role may change", () => {
     expect(theirs).toMatch(/row-level security/);
   });
 
-  it("payout accounts, payouts and cash hand-ins are written by the server only", async () => {
+  it("store members tag their own items with live tags only; the tag list is written by the server", async () => {
+    const tag = (item: string, tagId: string) => () =>
+      db().query(`insert into public.menu_item_tags (menu_item_id, tag_id) values ($1, $2)`, [
+        item,
+        tagId,
+      ]);
+    // Store A's item already carries every world tag; start from store B's item instead.
+    const own = await asUser(db(), w.users.ownerB, tag(w.items.B, w.tags.live));
+    expect(own.rowCount).toBe(1);
+    const untag = await asUser(db(), w.users.ownerB, () =>
+      db().query(`delete from public.menu_item_tags where menu_item_id = $1`, [w.items.B]),
+    );
+    expect(untag.rowCount).toBe(1);
+    for (const [user, attempt] of [
+      [w.users.staffA, tag(w.items.B, w.tags.live)],
+      [w.users.ownerB, tag(w.items.B, w.tags.hidden)],
+      [w.users.ownerB, tag(w.items.B, w.tags.archived)],
+      [w.users.customer1, tag(w.items.B, w.tags.live)],
+    ] as const) {
+      expect(await asUser(db(), user, () => failureOf(db(), attempt))).toMatch(
+        /row-level security/,
+      );
+    }
+    // Another store's links cannot be removed (RLS hides them from the delete).
+    const theirs = await asUser(db(), w.users.ownerB, () =>
+      db().query(`delete from public.menu_item_tags where menu_item_id = $1`, [w.items.A]),
+    );
+    expect(theirs.rowCount).toBe(0);
+    for (const user of [w.users.ownerA, w.users.admin, w.users.customer1]) {
+      const error = await asUser(db(), user, () =>
+        failureOf(db(), () =>
+          db().query(
+            `insert into public.product_tags (name, slug, type) values ('Sneaky', 'sneaky', 'badge')`,
+          ),
+        ),
+      );
+      expect(error).toMatch(/permission denied/);
+    }
+  });
+
+  it("payout accounts, payouts, ledger adjustments and cash hand-ins are written by the server only", async () => {
     for (const user of [w.users.ownerA, w.users.riderA1, w.users.admin, w.users.coordA]) {
       const attempts = [
         () =>
@@ -168,9 +255,47 @@ describeDb("row-level security: what each role may change", () => {
           db().query(`update public.payouts set status = 'paid', reference = 'X', paid_at = now()`),
         () =>
           db().query(
+            `insert into public.ledger_adjustments (party_type, party_id, amount_centavos, reason, txn_id)
+           values ('merchant', $1, 100000, 'Sneaky credit', gen_random_uuid())`,
+            [w.merchantA],
+          ),
+        () => db().query(`update public.ledger_adjustments set amount_centavos = 99999999`),
+        () =>
+          db().query(
             `insert into public.cod_remittances (rider_id, zone_id, amount_centavos, reference, ledger_txn_id)
            values ($1, $2, 1, 'x', gen_random_uuid())`,
             [w.riders.A1, w.zoneA],
+          ),
+      ];
+      for (const attempt of attempts) {
+        const error = await asUser(db(), user, () => failureOf(db(), attempt));
+        expect(error).toMatch(/permission denied/);
+      }
+    }
+  });
+
+  it("chats, read marks and call requests are written by the server only", async () => {
+    for (const user of [w.users.customer1, w.users.ownerA, w.users.riderA1, w.users.admin]) {
+      const attempts = [
+        () =>
+          db().query(
+            `insert into public.chat_messages (order_id, channel, sender_id, sender_side, body)
+             values ($1, 'store', $2, 'customer', 'Sneaky')`,
+            [w.order1, user],
+          ),
+        () => db().query(`update public.chat_messages set body = 'Edited'`),
+        () => db().query(`delete from public.chat_messages`),
+        () =>
+          db().query(
+            `insert into public.chat_reads (order_id, channel, user_id, last_read_at)
+             values ($1, 'rider', $2, now())`,
+            [w.order1, user],
+          ),
+        () =>
+          db().query(
+            `insert into public.call_requests (order_id, caller_id, caller_side, callee_side, status)
+             values ($1, $2, 'customer', 'rider', 'connecting')`,
+            [w.order4, user],
           ),
       ];
       for (const attempt of attempts) {

@@ -60,6 +60,7 @@ model audit_logs {
 
   @@index([actor_id, created_at(sort: Desc)], map: "audit_logs_actor_idx")
   @@index([entity_type, entity_id, created_at(sort: Desc)], map: "audit_logs_entity_idx")
+  @@index([created_at(sort: Desc), id(sort: Desc)], map: "audit_logs_created_idx")
   @@schema("public")
 }
 
@@ -224,6 +225,7 @@ model menu_items {
   sort            Int               @default(0)
   created_at      DateTime          @default(now()) @db.Timestamptz(6)
   updated_at      DateTime          @default(now()) @db.Timestamptz(6)
+  menu_item_tags  menu_item_tags[]
   menu_categories menu_categories   @relation(fields: [category_id, merchant_id], references: [id, merchant_id], onDelete: Cascade, onUpdate: NoAction)
   merchants       merchants         @relation(fields: [merchant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   modifier_groups modifier_groups[]
@@ -439,7 +441,11 @@ model orders {
   delivery_proof_path                                     String?
   rewards_processed_at                                    DateTime?                    @db.Timestamptz(6)
   kind                                                    order_kind                   @default(store)
+  call_requests                                           call_requests[]
+  chat_messages                                           chat_messages[]
+  chat_reads                                              chat_reads[]
   dispatch_offers                                         dispatch_offers[]
+  ledger_adjustments                                      ledger_adjustments[]
   ledger_entries                                          ledger_entries[]
   loyalty_stamps_loyalty_stamps_order_idToorders          loyalty_stamps?              @relation("loyalty_stamps_order_idToorders")
   loyalty_stamps_loyalty_stamps_redeemed_order_idToorders loyalty_stamps[]             @relation("loyalty_stamps_redeemed_order_idToorders")
@@ -542,12 +548,17 @@ model profiles {
   rating_count                                      Int                         @default(0)
   referral_code                                     String?                     @unique
   addresses                                         addresses[]
+  call_requests                                     call_requests[]
+  chat_messages                                     chat_messages[]
+  chat_reads                                        chat_reads[]
   cod_remittances                                   cod_remittances[]
   consents                                          consents[]
+  console_roles                                     console_roles[]
   device_push_subscriptions                         device_push_subscriptions[]
   feature_flags                                     feature_flags[]
   invites_invites_accepted_byToprofiles             invites[]                   @relation("invites_accepted_byToprofiles")
   invites_invites_invited_byToprofiles              invites[]                   @relation("invites_invited_byToprofiles")
+  ledger_adjustments                                ledger_adjustments[]
   loyalty_stamps                                    loyalty_stamps[]
   merchant_applications                             merchant_applications[]
   merchants                                         merchants[]
@@ -559,6 +570,7 @@ model profiles {
   payouts                                           payouts[]
   pilot_invites_pilot_invites_created_byToprofiles  pilot_invites[]             @relation("pilot_invites_created_byToprofiles")
   pilot_invites_pilot_invites_redeemed_byToprofiles pilot_invites?              @relation("pilot_invites_redeemed_byToprofiles")
+  product_tags                                      product_tags[]
   users                                             users                       @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   promo_redemptions                                 promo_redemptions[]
   promos                                            promos[]
@@ -748,6 +760,7 @@ model riders {
   status_reason              String?
   payout_account_name        String?
   pabili_float_centavos      Int                          @default(0)
+  chat_messages              chat_messages[]
   cod_remittances            cod_remittances[]
   dispatch_offers            dispatch_offers[]
   orders                     orders[]
@@ -765,17 +778,19 @@ model riders {
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model user_roles {
-  id                                       String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id                                  String     @db.Uuid
+  id                                       String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                                  String         @db.Uuid
   role                                     app_role
-  merchant_id                              String?    @db.Uuid
-  zone_id                                  String?    @db.Uuid
-  granted_by                               String?    @db.Uuid
-  created_at                               DateTime   @default(now()) @db.Timestamptz(6)
-  profiles_user_roles_granted_byToprofiles profiles?  @relation("user_roles_granted_byToprofiles", fields: [granted_by], references: [id], onUpdate: NoAction)
-  merchants                                merchants? @relation(fields: [merchant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  profiles_user_roles_user_idToprofiles    profiles   @relation("user_roles_user_idToprofiles", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  zones                                    zones?     @relation(fields: [zone_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  merchant_id                              String?        @db.Uuid
+  zone_id                                  String?        @db.Uuid
+  granted_by                               String?        @db.Uuid
+  created_at                               DateTime       @default(now()) @db.Timestamptz(6)
+  console_role_id                          String?        @db.Uuid
+  console_roles                            console_roles? @relation(fields: [console_role_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  profiles_user_roles_granted_byToprofiles profiles?      @relation("user_roles_granted_byToprofiles", fields: [granted_by], references: [id], onUpdate: NoAction)
+  merchants                                merchants?     @relation(fields: [merchant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profiles_user_roles_user_idToprofiles    profiles       @relation("user_roles_user_idToprofiles", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  zones                                    zones?         @relation(fields: [zone_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([user_id, role, merchant_id, zone_id], map: "user_roles_unique")
   @@schema("public")
@@ -815,6 +830,9 @@ model zones {
   coordinator_id        String?                  @db.Uuid
   created_at            DateTime                 @default(now()) @db.Timestamptz(6)
   updated_at            DateTime                 @default(now()) @db.Timestamptz(6)
+  city                  String?
+  region                String?
+  launches_on           DateTime?                @db.Date
   cod_remittances       cod_remittances[]
   fee_rules             fee_rules[]
   invites               invites[]
@@ -1141,6 +1159,143 @@ model pabili_requests {
   @@schema("public")
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ledger_adjustments {
+  id                       String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                   Int                 @unique @default(autoincrement())
+  party_type               ledger_party
+  party_id                 String              @db.Uuid
+  order_id                 String?             @db.Uuid
+  amount_centavos          Int
+  reason                   String
+  txn_id                   String              @unique @db.Uuid
+  reverses_id              String?             @unique @db.Uuid
+  created_by               String?             @db.Uuid
+  created_at               DateTime            @default(now()) @db.Timestamptz(6)
+  profiles                 profiles?           @relation(fields: [created_by], references: [id], onUpdate: NoAction)
+  orders                   orders?             @relation(fields: [order_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledger_adjustments       ledger_adjustments? @relation("ledger_adjustmentsToledger_adjustments", fields: [reverses_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  other_ledger_adjustments ledger_adjustments? @relation("ledger_adjustmentsToledger_adjustments")
+
+  @@index([created_at(sort: Desc)], map: "ledger_adjustments_created_idx")
+  @@index([party_type, party_id, created_at(sort: Desc)], map: "ledger_adjustments_party_idx")
+  @@schema("public")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model menu_item_tags {
+  menu_item_id String       @db.Uuid
+  tag_id       String       @db.Uuid
+  created_at   DateTime     @default(now()) @db.Timestamptz(6)
+  menu_items   menu_items   @relation(fields: [menu_item_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  product_tags product_tags @relation(fields: [tag_id], references: [id], onUpdate: NoAction)
+
+  @@id([menu_item_id, tag_id])
+  @@index([tag_id], map: "menu_item_tags_tag_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model product_tags {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  slug           String            @unique
+  type           product_tag_type
+  color          product_tag_color @default(purple)
+  is_visible     Boolean           @default(true)
+  description    String?
+  archived_at    DateTime?         @db.Timestamptz(6)
+  created_by     String?           @db.Uuid
+  created_at     DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime          @default(now()) @db.Timestamptz(6)
+  menu_item_tags menu_item_tags[]
+  profiles       profiles?         @relation(fields: [created_by], references: [id], onUpdate: NoAction)
+
+  @@index([type, name], map: "product_tags_type_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model call_requests {
+  id           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id     String              @db.Uuid
+  caller_id    String?             @db.Uuid
+  caller_side  chat_side
+  callee_side  chat_side
+  status       call_request_status
+  provider_ref String?
+  created_at   DateTime            @default(now()) @db.Timestamptz(6)
+  profiles     profiles?           @relation(fields: [caller_id], references: [id], onUpdate: NoAction)
+  orders       orders              @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([caller_id, created_at(sort: Desc)], map: "call_requests_caller_idx")
+  @@index([order_id, created_at(sort: Desc)], map: "call_requests_order_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model chat_messages {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id    String       @db.Uuid
+  channel     chat_channel
+  rider_id    String?      @db.Uuid
+  sender_id   String?      @db.Uuid
+  sender_side chat_side
+  body        String
+  created_at  DateTime     @default(now()) @db.Timestamptz(6)
+  orders      orders       @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  riders      riders?      @relation(fields: [rider_id], references: [id], onUpdate: NoAction)
+  profiles    profiles?    @relation(fields: [sender_id], references: [id], onUpdate: NoAction)
+
+  @@index([created_at], map: "chat_messages_created_idx")
+  @@index([order_id, channel, created_at], map: "chat_messages_thread_idx")
+  @@schema("public")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model chat_reads {
+  order_id     String       @db.Uuid
+  channel      chat_channel
+  user_id      String       @db.Uuid
+  last_read_at DateTime     @db.Timestamptz(6)
+  orders       orders       @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profiles     profiles     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([order_id, channel, user_id])
+  @@index([user_id], map: "chat_reads_user_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model console_roles {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  description String?
+  base_role   app_role
+  permissions String[]     @default([])
+  archived_at DateTime?    @db.Timestamptz(6)
+  created_by  String?      @db.Uuid
+  created_at  DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime     @default(now()) @db.Timestamptz(6)
+  profiles    profiles?    @relation(fields: [created_by], references: [id], onUpdate: NoAction)
+  user_roles  user_roles[]
+
+  @@schema("public")
+}
+
 enum app_role {
   customer
   rider
@@ -1209,6 +1364,7 @@ enum ledger_account {
   customer_deposits
   payouts_due
   platform_cash
+  manual_adjustments
 
   @@schema("public")
 }
@@ -1367,6 +1523,51 @@ enum pabili_item_status {
   pending
   bought
   unavailable
+
+  @@schema("public")
+}
+
+enum product_tag_color {
+  purple
+  indigo
+  sky
+  green
+  amber
+  pink
+  red
+  brown
+
+  @@schema("public")
+}
+
+enum product_tag_type {
+  cuisine
+  dietary
+  category
+  badge
+
+  @@schema("public")
+}
+
+enum call_request_status {
+  connecting
+  unavailable
+  failed
+
+  @@schema("public")
+}
+
+enum chat_channel {
+  store
+  rider
+
+  @@schema("public")
+}
+
+enum chat_side {
+  customer
+  store
+  rider
 
   @@schema("public")
 }

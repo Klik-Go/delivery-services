@@ -102,14 +102,14 @@ export type FeeRulePatchInput = z.infer<typeof FeeRulePatchSchema>;
 // Stores and riders
 // ---------------------------------------------------------------------------
 
-/** POST /api/admin/merchants/:id/status */
+/** POST /api/admin/stores/:id/status */
 export const MerchantStatusChangeSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("suspended"), reason: OpsReasonSchema }),
   z.object({ status: z.literal("active"), reason: OpsReasonSchema.optional() }),
 ]);
 export type MerchantStatusChangeInput = z.infer<typeof MerchantStatusChangeSchema>;
 
-/** POST /api/admin/merchants/:id/commission — the new rate and when it starts. */
+/** POST /api/admin/stores/:id/commission — the new rate and when it starts. */
 export const MerchantCommissionSchema = z.object({
   commissionBps: z.number().int().min(0).max(5000),
   effectiveFrom: z.iso.datetime({ offset: true }),

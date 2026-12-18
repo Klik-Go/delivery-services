@@ -11,7 +11,10 @@ const check = process.argv.includes("--check");
 
 /** Domain groups, in reading order. Every public table must appear exactly once. */
 const DOMAINS = [
-  ["People, roles and zones", ["profiles", "user_roles", "invites", "zones", "addresses"]],
+  [
+    "People, roles and zones",
+    ["profiles", "user_roles", "console_roles", "invites", "zones", "addresses"],
+  ],
   [
     "Merchants and menus",
     [
@@ -20,6 +23,8 @@ const DOMAINS = [
       "merchant_closures",
       "menu_categories",
       "menu_items",
+      "menu_item_tags",
+      "product_tags",
       "modifier_groups",
       "modifier_options",
     ],
@@ -48,6 +53,7 @@ const DOMAINS = [
       "support_tickets",
     ],
   ],
+  ["Chats and calls", ["chat_messages", "chat_reads", "call_requests"]],
   [
     "Payments and money",
     [
@@ -56,6 +62,7 @@ const DOMAINS = [
       "refunds",
       "webhook_events",
       "ledger_entries",
+      "ledger_adjustments",
       "payouts",
       "payout_lines",
       "payout_accounts",

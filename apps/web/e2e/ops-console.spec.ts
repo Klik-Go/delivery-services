@@ -142,7 +142,7 @@ test.describe("Feature: coordinator and admin console", () => {
       zoneId: await makatiId(),
     });
     const consoleTab = await consolePage(browser, baseURL ?? "", testInfo, coordinator);
-    await consoleTab.goto("/admin");
+    await consoleTab.goto("/admin/orders/live");
     await expect(consoleTab.getByRole("heading", { level: 1, name: "Live orders" })).toBeVisible();
     const card = consoleTab.locator(`[data-code="${order.code}"]`);
     await expect(card).toBeVisible({ timeout: 15_000 });
@@ -224,7 +224,7 @@ test.describe("Feature: coordinator and admin console", () => {
       zoneId: await makatiId(),
     });
     const consoleTab = await consolePage(browser, baseURL ?? "", testInfo, coordinator);
-    await consoleTab.goto("/admin/riders");
+    await consoleTab.goto("/admin/riders/review");
     const card = consoleTab.locator(`[data-rider="${name}"]`);
     await expect(card).toBeVisible();
     expect(await seriousViolations(consoleTab)).toEqual([]);
@@ -254,7 +254,7 @@ test.describe("Feature: coordinator and admin console", () => {
     const project = testInfo.project.name as Project;
     const admin = await signedInStaff(baseURL ?? "", "admin");
     const consoleTab = await consolePage(browser, baseURL ?? "", testInfo, admin);
-    await consoleTab.goto("/admin/zones");
+    await consoleTab.goto("/admin/zones/manage");
     await expect(consoleTab.locator('[data-zone="makati"]')).toBeVisible();
     await expect(consoleTab.locator('[data-rule="Up to 2 km"]')).toBeVisible();
     expect(await seriousViolations(consoleTab)).toEqual([]);
@@ -262,9 +262,10 @@ test.describe("Feature: coordinator and admin console", () => {
     await consoleTab.goto("/admin/settings");
     await expect(consoleTab.locator('[data-flag="dispatch"]')).toBeVisible();
     expect(await seriousViolations(consoleTab)).toEqual([]);
+    // The old Staff page now lives in Users.
     await consoleTab.goto("/admin/staff");
-    await expect(consoleTab.getByRole("heading", { name: "Invite staff" })).toBeVisible();
-    await expect(consoleTab.getByTestId("ops-staff")).toBeVisible();
+    await expect(consoleTab).toHaveURL(/\/admin\/users$/);
+    await expect(consoleTab.getByTestId("console-users")).toBeVisible();
     expect(await seriousViolations(consoleTab)).toEqual([]);
     await consoleTab.context().close();
     await admin.dispose();

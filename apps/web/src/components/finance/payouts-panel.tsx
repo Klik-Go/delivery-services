@@ -115,7 +115,7 @@ function Statement(props: {
       <div className="flex flex-wrap gap-4">
         <button
           type="button"
-          className="text-action min-h-tap font-semibold underline"
+          className="text-link min-h-tap font-semibold underline"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
@@ -123,7 +123,7 @@ function Statement(props: {
         </button>
         <a
           href={`${props.base}/${props.payoutId}/export`}
-          className="text-action min-h-tap inline-flex items-center font-semibold"
+          className="text-link min-h-tap inline-flex items-center font-semibold"
         >
           {t("csv")}
         </a>

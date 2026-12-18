@@ -123,6 +123,8 @@ export const LEDGER_ACCOUNTS = [
   // Phase 10: payouts approved but not yet sent, and Klik Go's own cash (bank and e-wallet).
   "payouts_due",
   "platform_cash",
+  // Phase 14: hand-made credits and charges to stores and riders (console Sales screen).
+  "manual_adjustments",
 ] as const;
 export const LedgerAccountSchema = z.enum(LEDGER_ACCOUNTS);
 export type LedgerAccount = z.infer<typeof LedgerAccountSchema>;
@@ -169,6 +171,40 @@ export const PABILI_ITEM_STATUSES = ["pending", "bought", "unavailable"] as cons
 export const PabiliItemStatusSchema = z.enum(PABILI_ITEM_STATUSES);
 export type PabiliItemStatus = z.infer<typeof PabiliItemStatusSchema>;
 
+/** Which conversation of an order: the customer with the store, or with the rider (Phase 14.4). */
+export const CHAT_CHANNELS = ["store", "rider"] as const;
+export const ChatChannelSchema = z.enum(CHAT_CHANNELS);
+export type ChatChannel = z.infer<typeof ChatChannelSchema>;
+
+/** Who wrote a chat message: the order's customer, the store's team or the rider. */
+export const CHAT_SIDES = ["customer", "store", "rider"] as const;
+export const ChatSideSchema = z.enum(CHAT_SIDES);
+export type ChatSide = z.infer<typeof ChatSideSchema>;
+
+/** How a masked call request ended at the calling provider (no phone numbers are kept). */
+export const CALL_REQUEST_STATUSES = ["connecting", "unavailable", "failed"] as const;
+export const CallRequestStatusSchema = z.enum(CALL_REQUEST_STATUSES);
+export type CallRequestStatus = z.infer<typeof CallRequestStatusSchema>;
+
+/** What a product tag describes (admin console → Product tags). */
+export const PRODUCT_TAG_TYPES = ["cuisine", "dietary", "category", "badge"] as const;
+export const ProductTagTypeSchema = z.enum(PRODUCT_TAG_TYPES);
+export type ProductTagType = z.infer<typeof ProductTagTypeSchema>;
+
+/** The chip colour a tag gets in the apps; each maps to a design token. */
+export const PRODUCT_TAG_COLORS = [
+  "purple",
+  "indigo",
+  "sky",
+  "green",
+  "amber",
+  "pink",
+  "red",
+  "brown",
+] as const;
+export const ProductTagColorSchema = z.enum(PRODUCT_TAG_COLORS);
+export type ProductTagColor = z.infer<typeof ProductTagColorSchema>;
+
 /** Every enum above, keyed by its Postgres type name (used by the DB parity test). */
 export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   app_role: APP_ROLES,
@@ -196,6 +232,11 @@ export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   refund_status: REFUND_STATUSES,
   order_kind: ORDER_KINDS,
   pabili_item_status: PABILI_ITEM_STATUSES,
+  chat_channel: CHAT_CHANNELS,
+  chat_side: CHAT_SIDES,
+  call_request_status: CALL_REQUEST_STATUSES,
+  product_tag_type: PRODUCT_TAG_TYPES,
+  product_tag_color: PRODUCT_TAG_COLORS,
 };
 
 /**

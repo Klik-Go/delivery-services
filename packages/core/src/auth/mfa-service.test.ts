@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { FakeAuthGateway, InMemoryRateLimiter } from "../testing";
+import { FakeAuthGateway, FakeSignInAudit, InMemoryRateLimiter } from "../testing";
 import { MfaService } from "./mfa-service";
 
 describe("MfaService", () => {
@@ -42,5 +42,13 @@ describe("MfaService", () => {
       await service.verify({ userId: "u-1", factorId: "factor-1", code: "000000" });
     const next = await service.verify({ userId: "u-1", factorId: "factor-1", code: "123456" });
     expect(next.ok).toBe(false);
+  });
+
+  it("records a sign-in once the second factor is verified, and not for a wrong code", async () => {
+    const signIns = new FakeSignInAudit();
+    const audited = new MfaService({ gateway, rateLimiter: new InMemoryRateLimiter(), signIns });
+    await audited.verify({ userId: "u-1", factorId: "factor-1", code: "000000" });
+    await audited.verify({ userId: "u-1", factorId: "factor-1", code: "123456" });
+    expect(signIns.signedInUsers).toEqual(["u-1"]);
   });
 });

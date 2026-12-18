@@ -90,7 +90,7 @@ function TicketCard({ ticket }: { readonly ticket: Wire<SupportTicket> }): JSX.E
         {when} ·{" "}
         <Link
           href={`/admin/orders/${ticket.orderId}`}
-          className="text-ink decoration-action font-semibold underline underline-offset-2"
+          className="text-ink decoration-link font-semibold underline underline-offset-2"
         >
           {ticket.orderCode}
         </Link>

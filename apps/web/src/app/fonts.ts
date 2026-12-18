@@ -55,6 +55,33 @@ export const jetbrainsMono = localFont({
 });
 
 /**
+ * Space Grotesk for headings (page titles, section heads, display figures). Self-hosted via
+ * @fontsource like Inter. Exposed as `--font-space-grotesk`, which the `font-heading` token reads.
+ */
+export const spaceGrotesk = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  display: "swap",
+  variable: "--font-space-grotesk",
+  adjustFontFallback: "Arial",
+});
+
+/**
  * Lilita One, the KGo logo typeface (SIL Open Font License, via @fontsource). Self-hosted by
  * next/font so it loads from our origin (CSP `font-src 'self'`) with no request to Google.
  * Exposed as `--font-lilita-one`, which the `font-display` token reads. Use only on BrandLogo

@@ -1,15 +1,16 @@
 import { formatPeso } from "@klikgo/core";
-import { PhotoFallback } from "@klikgo/ui";
-import { Banknote, ChevronLeft, Clock, MapPin, Star } from "lucide-react";
+import { ArrowLeft, Banknote, Clock, MapPin, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
+import { Initials } from "@/components/customer/chips";
 import { OpeningLabel } from "@/components/customer/opening-label";
 import { StoreMenu } from "@/components/customer/store-menu";
 import { FunnelStep } from "@/components/hardening/telemetry";
+import { formatDistance } from "@/lib/format-distance";
 import { getContainer } from "@/server/container";
 import { readDeliveryLocation } from "@/server/customer/location";
 
@@ -28,11 +29,19 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return data ? { title: data.store.name, description: data.store.description ?? undefined } : {};
 }
 
-/** Store page: hero, info strip (arrival, fee, rating), sticky category tabs and the item sheet. */
+/**
+ * Store page (canvas: Store menu): identity row, a four-number strip (rating, arrival, fee,
+ * distance), open state and address, sticky category tabs and the item sheet.
+ */
 export default async function StorePage({ params }: Params): Promise<JSX.Element> {
   const data = await load((await params).slug);
   if (!data) notFound();
-  const [t, location] = await Promise.all([getTranslations("Customer"), readDeliveryLocation()]);
+  const [t, tApp, tCategories, location] = await Promise.all([
+    getTranslations("Customer"),
+    getTranslations("CustomerApp.store"),
+    getTranslations("Customer.categories"),
+    readDeliveryLocation(),
+  ]);
   const { store, menu } = data;
   const card = location
     ? (await getContainer().feed.feed(location.location, null)).stores.find(
@@ -40,67 +49,118 @@ export default async function StorePage({ params }: Params): Promise<JSX.Element
       )
     : undefined;
 
+  const stats = card
+    ? [
+        card.ratingCount > 0
+          ? {
+              key: "rating",
+              value: `★ ${card.ratingAvg.toFixed(1)}`,
+              label: tApp("ratings", { count: card.ratingCount }),
+            }
+          : { key: "rating", value: t("new"), label: tApp("noRatings") },
+        {
+          key: "eta",
+          value: t("eta", { min: card.eta.min, max: card.eta.max }),
+          label: tApp("arrives"),
+        },
+        { key: "fee", value: formatPeso(card.deliveryFeeCentavos), label: tApp("delivery") },
+        { key: "away", value: formatDistance(card.distanceMeters), label: tApp("away") },
+      ]
+    : [
+        {
+          key: "prep",
+          value: `~${String(store.defaultPrepMinutes)} min`,
+          label: tApp("readyIn"),
+        },
+      ];
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-screen-md flex-col gap-4 px-4 pt-4">
+    <main className="mx-auto flex min-h-dvh w-full max-w-screen-md flex-col gap-4 px-4 pt-3">
       <FunnelStep name="store_viewed" storeId={store.merchantId} />
-      <Link
-        href="/"
-        className="text-action min-h-tap inline-flex items-center gap-1 self-start font-semibold"
-      >
-        <ChevronLeft aria-hidden className="size-5" />
-        Klik Go
-      </Link>
-      <div className="rounded-panel bg-canvas relative aspect-[16/7] w-full overflow-hidden">
-        {card?.coverUrl ? (
-          <Image
-            src={card.coverUrl}
-            alt=""
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 768px"
-            className="object-cover"
-          />
-        ) : (
-          <PhotoFallback name={store.name} className="absolute inset-0 text-5xl" />
-        )}
+      <div className="flex items-center justify-between gap-2">
+        <Link
+          href="/"
+          aria-label={tApp("back")}
+          className="text-ink hover:bg-sheet-alt rounded-control size-tap inline-flex items-center justify-center"
+        >
+          <ArrowLeft aria-hidden className="size-5" />
+        </Link>
+        <Link
+          href="/search"
+          aria-label={tApp("searchMenu")}
+          className="text-ink hover:bg-sheet-alt rounded-control size-tap inline-flex items-center justify-center"
+        >
+          <Search aria-hidden className="size-5" />
+        </Link>
       </div>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-document text-ink">{store.name}</h1>
-        {store.description ? <p className="text-ink-muted">{store.description}</p> : null}
-        <ul className="text-ink flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Store info">
-          {card ? (
-            <>
-              <li className="inline-flex items-center gap-1">
-                <Clock aria-hidden className="size-4" />
-                {t("eta", { min: card.eta.min, max: card.eta.max })}
-              </li>
-              <li className="inline-flex items-center gap-1">
-                <MapPin aria-hidden className="size-4" />
-                {t("fee", { fee: formatPeso(card.deliveryFeeCentavos) })}
-              </li>
-              {card.ratingCount > 0 ? (
-                <li className="inline-flex items-center gap-1">
-                  <Star aria-hidden className="text-accent-600 size-4" fill="currentColor" />
-                  {t("rating", { rating: card.ratingAvg.toFixed(1), count: card.ratingCount })}
-                </li>
-              ) : null}
-            </>
+      <header className="flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          {card?.coverUrl ? (
+            <span className="rounded-panel bg-canvas relative size-16 shrink-0 overflow-hidden">
+              {/* A thumbnail, not a hero: the store's name is the first thing to paint. */}
+              <Image src={card.coverUrl} alt="" fill sizes="64px" className="object-cover" />
+            </span>
           ) : (
-            <li className="inline-flex items-center gap-1">
-              <Clock aria-hidden className="size-4" />
-              {t("store.prep", { minutes: store.defaultPrepMinutes })}
-            </li>
+            <Initials name={store.name} className="rounded-panel text-title size-16" />
           )}
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h1 className="text-document text-ink">{store.name}</h1>
+            <p className="text-record text-ink-muted line-clamp-2">
+              {tCategories(store.category)}
+              {store.description ? ` · ${store.description}` : ""}
+            </p>
+          </div>
+        </div>
+        <dl
+          aria-label={tApp("info")}
+          className={`bg-sheet border-rule rounded-panel shadow-panel divide-rule grid divide-x border ${stats.length === 4 ? "grid-cols-4" : "grid-cols-1"}`}
+          data-testid="store-stats"
+        >
+          {stats.map((stat) => (
+            <div key={stat.key} className="flex flex-col-reverse items-center gap-0.5 px-1 py-2.5">
+              <dt className="text-label text-ink-muted text-center">{stat.label}</dt>
+              <dd className="text-record text-ink text-center font-mono font-semibold tabular-nums">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="text-record text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-1">
+          {card ? (
+            card.opening.open ? (
+              <span className="bg-certified-wash text-certified rounded-control text-label px-2 py-0.5 font-semibold">
+                {tApp("openNow")}
+              </span>
+            ) : (
+              <OpeningLabel opening={card.opening} />
+            )
+          ) : null}
+          {store.addressLine ? (
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <MapPin aria-hidden className="size-4 shrink-0" />
+              <span className="truncate">{store.addressLine}</span>
+            </span>
+          ) : null}
           {store.acceptsCod ? (
-            <li className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1">
               <Banknote aria-hidden className="size-4" />
               {t("store.cod")}
-            </li>
+            </span>
           ) : null}
-        </ul>
-        {card ? <OpeningLabel opening={card.opening} /> : null}
+        </div>
+        {card?.freeDelivery ? (
+          <p className="bg-accent text-ink rounded-panel text-record px-3 py-2 font-semibold">
+            {t("promoFree")}
+          </p>
+        ) : null}
         {card && !card.opening.open ? (
-          <p className="text-ink-muted text-sm">{t("store.closedNotice")}</p>
+          <div
+            className="bg-awaiting-wash border-awaiting/30 rounded-panel flex items-start gap-3 border px-3 py-3"
+            data-testid="store-closed"
+          >
+            <Clock aria-hidden className="text-awaiting mt-0.5 size-5 shrink-0" />
+            <p className="text-record text-ink">{t("store.closedNotice")}</p>
+          </div>
         ) : null}
       </header>
       <StoreMenu

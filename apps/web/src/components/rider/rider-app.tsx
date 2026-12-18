@@ -20,6 +20,7 @@ import { fetchData, requestJson } from "@/lib/post-json";
 import { useLiveTopic } from "@/lib/realtime";
 import { googleMapsLink, secondsLeft, wazeLink } from "@/lib/rider-location";
 import { RateCustomers } from "@/components/retention/rate-customers";
+import { CustomerContact } from "@/components/chat/customer-contact";
 import { PabiliFloat } from "./pabili-float";
 import { PabiliShopping } from "./pabili-job";
 import { SwipeConfirm } from "./swipe-confirm";
@@ -106,7 +107,7 @@ export function RiderApp(): JSX.Element {
             {online ? t("online") : t("offline")}
           </p>
           {live === "live" && online ? (
-            <span className="bg-action-wash text-action rounded-control text-label px-2 py-1 font-semibold">
+            <span className="bg-action-wash text-link rounded-control text-label px-2 py-1 font-semibold">
               {t("live")}
             </span>
           ) : null}
@@ -115,7 +116,7 @@ export function RiderApp(): JSX.Element {
           <div className="flex flex-col gap-2">
             <p className="text-ink">{t("pendingApproval")}</p>
             {rider.status === "pending_kyc" ? (
-              <Link href="/become-a-rider" className="text-action font-semibold">
+              <Link href="/become-a-rider" className="text-link font-semibold">
                 {t("applyLink")}
               </Link>
             ) : null}
@@ -162,7 +163,7 @@ export function RiderApp(): JSX.Element {
       ) : null}
       <Link
         href="/rider/payouts"
-        className="text-action min-h-tap inline-flex items-center font-semibold"
+        className="text-link min-h-tap inline-flex items-center font-semibold"
       >
         {t("payouts")}
       </Link>
@@ -218,7 +219,7 @@ function OfferCard({
         </span>
       </div>
       <p
-        className="text-action text-document font-mono font-semibold tabular-nums"
+        className="text-link text-document font-mono font-semibold tabular-nums"
         data-testid="offer-pay"
       >
         {t("earn", { amount: formatPeso(offer.earningsCentavos) })}
@@ -228,7 +229,7 @@ function OfferCard({
       ) : null}
       {offer.kind === "pabili" ? (
         <p
-          className="bg-action-wash text-action rounded-panel p-3 font-semibold"
+          className="bg-action-wash text-link rounded-panel p-3 font-semibold"
           data-testid="offer-pabili"
         >
           {tPabili("offer", { amount: formatPeso(offer.budgetCentavos) })}
@@ -373,6 +374,7 @@ function JobCard({
             <Phone className="size-4" aria-hidden /> {job.contactPhone} · {t("callSoon")}
           </p>
         ) : null}
+        <CustomerContact orderId={job.orderId} />
       </div>
       <NavLinks to={toStore ? job.store.location : job.dropoff.location} />
 

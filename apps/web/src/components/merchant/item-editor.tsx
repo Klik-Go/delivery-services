@@ -15,7 +15,7 @@ import { requestJson } from "@/lib/post-json";
 import type { MenuItemData } from "./menu-types";
 
 const inputClass =
-  "border-ink-muted/40 focus:border-brand-800 text-ink min-h-tap rounded-xl border-2 bg-white px-3";
+  "border-ink-muted/40 focus:border-action text-ink min-h-tap rounded-xl border-2 bg-sheet px-3";
 
 /** An item's form values from what the menu API returned. */
 function toInput(item: MenuItemData): MenuItemInput {
@@ -133,7 +133,7 @@ export function ItemEditor({
       onSubmit={(event) => void onSubmit(event)}
       noValidate
       aria-label={item ? t("editItem") : t("addItem")}
-      className="rounded-card border-brand-200 flex flex-col gap-3 border-2 bg-white p-4"
+      className="rounded-card border-rule bg-sheet flex flex-col gap-3 border-2 p-4"
     >
       <TextField
         label={t("itemName")}

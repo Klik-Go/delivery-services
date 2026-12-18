@@ -1,7 +1,13 @@
 import type { Logger } from "../ports/logger";
 import { RateLimitedError, ValidationError, type AppError } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
-import type { IAuthGateway, IInviteRepository, IRateLimiter, RateLimitRule } from "./ports";
+import type {
+  IAuthGateway,
+  IInviteRepository,
+  IRateLimiter,
+  ISignInAudit,
+  RateLimitRule,
+} from "./ports";
 
 /** Password attempts per email and per network. */
 export const STAFF_LOGIN_PER_EMAIL: RateLimitRule = { limit: 10, windowSeconds: 900 };
@@ -22,6 +28,8 @@ export class StaffAuthService {
       invites: IInviteRepository;
       rateLimiter: IRateLimiter;
       logger: Logger;
+      /** Writes failed attempts on existing accounts to the activity log. */
+      signIns?: ISignInAudit;
     },
   ) {}
 
@@ -49,7 +57,10 @@ export class StaffAuthService {
       );
     }
     const signedIn = await this.deps.gateway.signInWithPassword(email, input.password);
-    if (!signedIn.ok) return signedIn;
+    if (!signedIn.ok) {
+      if (signedIn.error.code === "UNAUTHORIZED") await this.deps.signIns?.failed(email);
+      return signedIn;
+    }
     return ok({ next: MFA_STEP });
   }
 

@@ -29,7 +29,7 @@ export function IndexRail({ groups, className, renderLink }: IndexRailProps): JS
     <nav
       aria-label="Sections"
       className={cn(
-        "bg-masthead text-masthead-ink w-index hidden shrink-0 flex-col gap-5 px-3 py-4 lg:flex",
+        "bg-masthead text-masthead-ink border-rule w-index hidden shrink-0 flex-col gap-5 border-r px-3 py-4 lg:flex",
         className,
       )}
     >
@@ -41,8 +41,8 @@ export function IndexRail({ groups, className, renderLink }: IndexRailProps): JS
               const classNameEntry = cn(
                 "text-record flex h-control min-h-control items-center justify-between gap-2 rounded-control px-3",
                 entry.current
-                  ? "bg-sheet text-masthead font-medium"
-                  : "text-masthead-muted hover:bg-white/10 hover:text-masthead-ink",
+                  ? "bg-aura-wash text-aura-strong ring-aura-ring/40 font-semibold ring-1 ring-inset"
+                  : "text-masthead-muted hover:bg-masthead-ink/10 hover:text-masthead-ink",
               );
               return <li key={entry.href}>{renderLink(entry, classNameEntry)}</li>;
             })}
@@ -72,7 +72,7 @@ export function IndexRailDisclosure({
 }: IndexRailDisclosureProps): JSX.Element {
   return (
     <details className={cn("lg:hidden", className)}>
-      <summary className="text-record text-masthead-ink h-tap min-h-tap rounded-control flex cursor-pointer list-none items-center px-3 hover:bg-white/10">
+      <summary className="text-record text-masthead-ink h-tap min-h-tap rounded-control hover:bg-masthead-ink/10 flex cursor-pointer list-none items-center px-3">
         {label}
       </summary>
       <div className="border-masthead-muted/30 mt-2 flex flex-col gap-4 border-t pt-3">
@@ -84,8 +84,8 @@ export function IndexRailDisclosure({
                 const classNameEntry = cn(
                   "text-record flex h-tap min-h-tap items-center justify-between gap-2 rounded-control px-3",
                   entry.current
-                    ? "bg-sheet text-masthead font-medium"
-                    : "text-masthead-muted hover:bg-white/10 hover:text-masthead-ink",
+                    ? "bg-aura-wash text-aura-strong ring-aura-ring/40 font-semibold ring-1 ring-inset"
+                    : "text-masthead-muted hover:bg-masthead-ink/10 hover:text-masthead-ink",
                 );
                 return <li key={entry.href}>{renderLink(entry, classNameEntry)}</li>;
               })}

@@ -21,10 +21,7 @@ export default async function RewardsPage(): Promise<JSX.Element> {
     <main className="mx-auto flex min-h-dvh w-full max-w-screen-sm flex-col gap-4 px-4 py-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-ink text-2xl font-bold">{t("title")}</h1>
-        <Link
-          href="/orders"
-          className="text-action min-h-tap inline-flex items-center font-semibold"
-        >
+        <Link href="/orders" className="text-link min-h-tap inline-flex items-center font-semibold">
           {t("orders")}
         </Link>
       </div>

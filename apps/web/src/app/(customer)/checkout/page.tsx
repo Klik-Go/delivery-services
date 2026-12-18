@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -49,11 +49,11 @@ export default async function CheckoutPage({
         <Link
           href="/cart"
           aria-label={t("back")}
-          className="text-action min-h-tap min-w-tap grid place-items-center"
+          className="text-ink hover:bg-sheet-alt rounded-control size-tap inline-flex shrink-0 items-center justify-center"
         >
-          <ChevronLeft aria-hidden className="size-6" />
+          <ArrowLeft aria-hidden className="size-5" />
         </Link>
-        <h1 className="text-ink text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-title text-ink">{t("title")}</h1>
       </div>
       <CheckoutView
         dropoff={location?.location ?? preferred?.location ?? null}

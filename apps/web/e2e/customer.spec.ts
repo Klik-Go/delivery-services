@@ -148,7 +148,7 @@ test.describe("Feature: store page and cart", () => {
     await prompt.getByRole("button", { name: "Keep my cart" }).click();
 
     await page.goto("/cart");
-    await expect(page.getByRole("link", { name: "Kape't Tinapay" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Kape't Tinapay", exact: true })).toBeVisible();
     await expect(page.getByTestId("line-total")).toHaveText(peso("40.00"), { timeout: 15_000 });
 
     await page.goto("/s/aling-nenas-karinderya");
@@ -158,7 +158,9 @@ test.describe("Feature: store page and cart", () => {
     await page.getByRole("button", { name: "Start new cart" }).click();
 
     await page.goto("/cart");
-    await expect(page.getByRole("link", { name: "Aling Nena's Karinderya" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Aling Nena's Karinderya", exact: true }),
+    ).toBeVisible();
     await expect(page.getByTestId("line-total")).toHaveText(peso("105.00"), { timeout: 15_000 });
   });
 

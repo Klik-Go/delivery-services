@@ -4,10 +4,12 @@ import { formatPeso, type BoardOrder } from "@klikgo/core";
 import { PREP_TIME_CHIPS, REJECT_REASONS } from "@klikgo/types";
 import { Button } from "@klikgo/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Volume2, VolumeX } from "lucide-react";
+import { BellRing, MessageCircle, Volume2, VolumeX } from "lucide-react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { FormError } from "@/components/auth/form-error";
+import { chatHref } from "@/components/chat/chat-wire";
 import { PushOptIn } from "@/components/push-opt-in";
 import { OrderAlarm } from "@/lib/order-alarm";
 import { fetchData, requestJson } from "@/lib/post-json";
@@ -100,7 +102,7 @@ export function OrderBoard({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-control text-label px-2 py-1 font-semibold ${live === "live" ? "bg-action-wash text-action" : "bg-sheet-alt text-ink-muted"}`}
+            className={`rounded-control text-label px-2 py-1 font-semibold ${live === "live" ? "bg-action-wash text-link" : "bg-sheet-alt text-ink-muted"}`}
             data-testid="live-state"
           >
             {live === "live" ? t("live") : t("polling")}
@@ -168,6 +170,7 @@ function OrderCard({
   readonly onChanged: () => void;
 }): JSX.Element {
   const t = useTranslations("Merchant.orders");
+  const tChat = useTranslations("Chat");
   const tMethod = useTranslations("Customer.checkout.method");
   const locale = useLocale();
   const now = useNow();
@@ -219,7 +222,7 @@ function OrderCard({
 
   return (
     <article
-      className={`flex flex-col gap-3 rounded-2xl border-2 p-4 ${isNew ? "border-brand-600 bg-white" : "border-surface-muted bg-white"}`}
+      className={`flex flex-col gap-3 rounded-2xl border-2 p-4 ${isNew ? "border-brand-600 bg-sheet" : "border-rule bg-sheet"}`}
       aria-label={t("orderLabel", { code: order.code })}
       data-testid="board-order"
       data-code={order.code}
@@ -278,6 +281,12 @@ function OrderCard({
         {formatPeso(order.totalCentavos)} · {tMethod(order.paymentMethod)}
         {order.paymentMethod === "cod" ? ` · ${t("collectCash")}` : ` · ${t("paid")}`}
       </p>
+      <Button asChild variant="ghost" className="self-start">
+        <Link href={chatHref("merchant", order.id, "store")} data-testid="board-chat">
+          <MessageCircle aria-hidden className="size-5" />
+          {tChat("messageCustomer")}
+        </Link>
+      </Button>
 
       {isNew && !rejecting ? (
         <div className="flex flex-col gap-2">

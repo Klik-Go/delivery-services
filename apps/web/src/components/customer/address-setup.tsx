@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@klikgo/ui";
-import { LocateFixed, Search } from "lucide-react";
+import { LocateFixed, MapPinOff, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type JSX } from "react";
@@ -9,6 +9,7 @@ import { FormError } from "@/components/auth/form-error";
 import { TextField } from "@/components/auth/text-field";
 import { PinMap, type Pin } from "@/components/map/pin-map";
 import { postJson, requestJson } from "@/lib/post-json";
+import { Chip } from "./chips";
 
 interface Suggestion {
   readonly id: string;
@@ -35,6 +36,7 @@ export function AddressSetup({
   const t = useTranslations("Customer.address");
   const tCustomer = useTranslations("Customer");
   const tFallback = useTranslations("Hardening.fallback");
+  const tApp = useTranslations("CustomerApp.address");
   const router = useRouter();
   const [pin, setPin] = useState<Pin>(initial ?? DEFAULT_PIN);
   const [query, setQuery] = useState("");
@@ -46,8 +48,10 @@ export function AddressSetup({
   const [outOfArea, setOutOfArea] = useState(false);
   // The maps provider is down: say so and let the customer drop the pin (docs/BUSINESS.md §12).
   const [searchDown, setSearchDown] = useState(!placesEnabled);
+  const [labelKind, setLabelKind] = useState<"home" | "work" | "other">("home");
+  const [isDefault, setIsDefault] = useState(true);
   const [form, setForm] = useState({
-    label: "Home",
+    label: tApp("labels.home"),
     landmark: "",
     street: "",
     barangay: "",
@@ -140,7 +144,7 @@ export function AddressSetup({
     if (signedIn) {
       const saved = await postJson(
         "/api/addresses",
-        { ...form, location: pin, isDefault: true },
+        { ...form, location: pin, isDefault },
         t("failed"),
       );
       if (!saved.ok) {
@@ -153,42 +157,52 @@ export function AddressSetup({
     router.refresh();
   }
 
-  if (outOfArea) return <WaitlistForm pin={pin} message={tCustomer("notInArea")} />;
+  if (outOfArea)
+    return (
+      <WaitlistForm
+        pin={pin}
+        message={tCustomer("notInArea")}
+        onPickAnother={() => setOutOfArea(false)}
+      />
+    );
+  const pickLabel = (kind: "home" | "work" | "other"): void => {
+    setLabelKind(kind);
+    setForm((current) => ({ ...current, label: kind === "other" ? "" : tApp(`labels.${kind}`) }));
+  };
 
   const set = (field: keyof typeof form) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 pb-24">
       {placesEnabled ? (
         <div className="relative">
-          <label className="text-ink flex flex-col gap-1 text-sm font-semibold">
-            {t("search")}
-            <span className="relative">
-              <Search
-                aria-hidden
-                className="text-ink-muted absolute top-1/2 left-3 size-5 -translate-y-1/2"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                className="border-ink-muted/40 focus:border-brand-800 text-ink min-h-tap w-full rounded-xl border-2 pr-3 pl-10"
-                autoComplete="off"
-              />
-            </span>
+          <label className="relative block">
+            <span className="sr-only">{t("search")}</span>
+            <Search
+              aria-hidden
+              className="text-ink-muted absolute top-1/2 left-4 size-5 -translate-y-1/2"
+            />
+            <input
+              type="search"
+              value={query}
+              placeholder={tApp("searchPlaceholder")}
+              onChange={(event) => setQuery(event.target.value)}
+              className="border-rule-strong bg-sheet focus:border-action text-ink text-body min-h-tap placeholder:text-ink-faint w-full rounded-full border pr-4 pl-11"
+              autoComplete="off"
+            />
           </label>
           {suggestions.length > 0 ? (
-            <ul className="rounded-card border-brand-100 absolute z-[1100] mt-1 w-full overflow-hidden border-2 bg-white shadow-lg">
+            <ul className="rounded-panel border-rule bg-sheet shadow-overlay absolute z-[1100] mt-1 w-full overflow-hidden border">
               {suggestions.map((s) => (
-                <li key={s.id}>
+                <li key={s.id} className="border-rule border-b last:border-b-0">
                   <button
                     type="button"
                     onClick={() => void choose(s)}
-                    className="min-h-tap hover:bg-brand-50 w-full px-3 py-2 text-left"
+                    className="min-h-tap hover:bg-sheet-alt w-full px-4 py-2 text-left"
                   >
-                    <span className="text-ink block font-semibold">{s.primary}</span>
+                    <span className="text-ink text-body block font-semibold">{s.primary}</span>
                     {s.secondary ? (
-                      <span className="text-ink-muted block text-sm">{s.secondary}</span>
+                      <span className="text-ink-muted text-record block">{s.secondary}</span>
                     ) : null}
                   </button>
                 </li>
@@ -198,24 +212,46 @@ export function AddressSetup({
         </div>
       ) : null}
       {searchDown ? (
-        <p role="status" className="bg-accent-100 text-ink rounded-lg p-3 text-sm font-semibold">
+        <p
+          role="status"
+          className="bg-awaiting-wash border-awaiting/30 text-ink text-record rounded-panel border p-3 font-semibold"
+        >
           {tFallback("addressSearchDown")}
         </p>
       ) : null}
-      <PinMap value={pin} onChange={setPin} label={t("mapLabel")} />
-      <Button variant="secondary" onClick={locate} disabled={locating} className="self-start">
-        <LocateFixed aria-hidden className="size-5" />
-        {locating ? t("locating") : t("useMyLocation")}
-      </Button>
+      <div className="rounded-panel border-rule shadow-panel overflow-hidden border">
+        <PinMap value={pin} onChange={setPin} label={t("mapLabel")} />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Button variant="secondary" onClick={locate} disabled={locating} className="w-full">
+          <LocateFixed aria-hidden className="size-5" />
+          {locating ? t("locating") : tApp("useCurrent")}
+        </Button>
+        <p className="text-label text-ink-muted text-center">{tApp("dragHint")}</p>
+      </div>
       {signedIn ? (
-        <div className="flex flex-col gap-3">
-          <TextField
-            label={t("landmark")}
-            name="landmark"
-            required
-            value={form.landmark}
-            onChange={set("landmark")}
-          />
+        <section
+          aria-labelledby="address-details"
+          className="bg-sheet border-rule rounded-panel shadow-panel flex flex-col gap-3 border p-4"
+        >
+          <h2 id="address-details" className="text-body text-ink font-semibold">
+            {tApp("details")}
+          </h2>
+          <div role="radiogroup" aria-label={tApp("labelGroup")} className="flex flex-wrap gap-2">
+            {(["home", "work", "other"] as const).map((kind) => (
+              <Chip
+                key={kind}
+                selected={labelKind === kind}
+                onClick={() => pickLabel(kind)}
+                testId={`address-label-${kind}`}
+              >
+                {tApp(`labels.${kind}`)}
+              </Chip>
+            ))}
+          </div>
+          {labelKind === "other" ? (
+            <TextField label={t("label")} name="label" value={form.label} onChange={set("label")} />
+          ) : null}
           <TextField
             label={t("street")}
             name="street"
@@ -239,6 +275,14 @@ export function AddressSetup({
             />
           </div>
           <TextField
+            label={t("landmark")}
+            name="landmark"
+            required
+            value={form.landmark}
+            onChange={set("landmark")}
+          />
+          <TextField label={t("notes")} name="notes" value={form.notes} onChange={set("notes")} />
+          <TextField
             label={t("contactPhone")}
             name="contactPhone"
             type="tel"
@@ -248,24 +292,39 @@ export function AddressSetup({
             value={form.contactPhone}
             onChange={set("contactPhone")}
           />
-          <TextField label={t("label")} name="label" value={form.label} onChange={set("label")} />
-          <TextField label={t("notes")} name="notes" value={form.notes} onChange={set("notes")} />
-        </div>
+          <label className="min-h-tap flex items-center justify-between gap-3">
+            <span className="text-body text-ink">{tApp("makeDefault")}</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={isDefault}
+              onChange={(event) => setIsDefault(event.target.checked)}
+              className="accent-brand-800 size-5"
+            />
+          </label>
+        </section>
       ) : (
-        <p className="text-ink-muted text-sm">
+        <p className="text-ink-muted text-record">
           {t("guestNote")}{" "}
           <a
             href="/auth/sign-in?next=%2Faddress"
-            className="text-ink decoration-action font-semibold underline underline-offset-2"
+            className="text-ink decoration-link font-semibold underline underline-offset-2"
           >
             {t("signIn")}
           </a>
         </p>
       )}
       <FormError message={error} />
-      <Button size="lg" onClick={() => void save()} disabled={saving}>
-        {saving ? t("saving") : t("save")}
-      </Button>
+      <div className="bg-sheet border-rule fixed inset-x-0 bottom-0 z-[1000] border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <Button
+          size="tap"
+          onClick={() => void save()}
+          disabled={saving}
+          className="mx-auto flex w-full max-w-screen-sm"
+        >
+          {saving ? t("saving") : t("save")}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -274,11 +333,15 @@ export function AddressSetup({
 export function WaitlistForm({
   pin,
   message,
+  onPickAnother,
 }: {
   readonly pin: Pin;
   readonly message: string;
+  /** Back to the map to drop the pin somewhere else (shown inside the address screen). */
+  readonly onPickAnother?: (() => void) | undefined;
 }): JSX.Element {
   const t = useTranslations("Customer.waitlist");
+  const tApp = useTranslations("CustomerApp.address");
   const [form, setForm] = useState({ name: "", phone: "", email: "", barangay: "", city: "" });
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -299,12 +362,16 @@ export function WaitlistForm({
   return (
     <section
       aria-labelledby="waitlist-heading"
-      className="bg-sheet-alt rounded-card flex flex-col gap-3 p-4"
+      className="bg-sheet border-rule rounded-panel shadow-panel flex flex-col gap-3 border p-4"
     >
-      <p role="status" className="bg-accent-100 text-ink rounded-xl p-3 font-semibold">
+      <p
+        role="status"
+        className="bg-awaiting-wash border-awaiting/30 text-ink text-record rounded-control flex items-start gap-2 border p-3 font-semibold"
+      >
+        <MapPinOff aria-hidden className="text-awaiting mt-0.5 size-5 shrink-0" />
         {message}
       </p>
-      <h2 id="waitlist-heading" className="text-ink text-xl font-bold">
+      <h2 id="waitlist-heading" className="text-title text-ink">
         {t("title")}
       </h2>
       {state === "done" ? (
@@ -313,7 +380,7 @@ export function WaitlistForm({
         </p>
       ) : (
         <>
-          <p className="text-ink-muted text-sm">{t("lead")}</p>
+          <p className="text-ink-muted text-record">{t("lead")}</p>
           <TextField label={t("name")} name="name" value={form.name} onChange={set("name")} />
           <TextField
             label={t("phone")}
@@ -348,6 +415,11 @@ export function WaitlistForm({
           </Button>
         </>
       )}
+      {onPickAnother ? (
+        <Button variant="ghost" onClick={onPickAnother}>
+          {tApp("pickAnother")}
+        </Button>
+      ) : null}
     </section>
   );
 }

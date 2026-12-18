@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { mapTileOrigin } from "./lib/map-tiles";
+import { supportPageOrigin } from "./lib/support-page";
 import { buildContentSecurityPolicy, generateNonce } from "./security/csp";
 import { guardApiRequest } from "./server/http/api-gate";
 import { REQUEST_ID_HEADER, resolveRequestId } from "./server/http/request-id";
@@ -26,6 +27,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     isDev: process.env.NODE_ENV === "development",
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
     tileOrigin: mapTileOrigin(process.env.NEXT_PUBLIC_MAP_TILE_URL),
+    supportOrigin: supportPageOrigin(process.env.NEXT_PUBLIC_SUPPORT_PAGE_URL),
   });
 
   // request.headers already carries refreshed cookies (request.cookies.set updates it).

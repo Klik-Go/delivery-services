@@ -12,9 +12,13 @@ Cardinality: `||` exactly one, `|o` zero or one, `o{` zero or many. `auth_users`
 ```mermaid
 erDiagram
   profiles ||--o{ addresses : "user_id"
+  profiles |o--o{ call_requests : "caller_id"
+  profiles |o--o{ chat_messages : "sender_id"
+  profiles ||--o{ chat_reads : "user_id"
   profiles |o--o{ cod_remittances : "received_by"
   zones ||--o{ cod_remittances : "zone_id"
   profiles ||--o{ consents : "user_id"
+  profiles |o--o{ console_roles : "created_by"
   profiles ||--o{ device_push_subscriptions : "user_id"
   profiles |o--o{ feature_flags : "updated_by"
   zones ||--o{ fee_rules : "zone_id"
@@ -22,6 +26,7 @@ erDiagram
   profiles |o--o{ invites : "invited_by"
   merchants |o--o{ invites : "merchant_id"
   zones |o--o{ invites : "zone_id"
+  profiles |o--o{ ledger_adjustments : "created_by"
   profiles ||--o{ loyalty_stamps : "customer_id"
   profiles |o--o{ merchant_applications : "reviewed_by"
   zones |o--o{ merchant_applications : "zone_id"
@@ -36,6 +41,7 @@ erDiagram
   profiles |o--o{ payouts : "paid_by"
   profiles |o--o{ pilot_invites : "created_by"
   profiles |o--o| pilot_invites : "redeemed_by"
+  profiles |o--o{ product_tags : "created_by"
   auth_users ||--o| profiles : "id"
   profiles ||--o{ promo_redemptions : "user_id"
   profiles |o--o{ promos : "owner_id"
@@ -50,6 +56,7 @@ erDiagram
   profiles |o--o{ settlement_runs : "started_by"
   profiles |o--o{ support_tickets : "resolved_by"
   zones ||--o{ support_tickets : "zone_id"
+  console_roles |o--o{ user_roles : "console_role_id"
   profiles |o--o{ user_roles : "granted_by"
   merchants |o--o{ user_roles : "merchant_id"
   profiles ||--o{ user_roles : "user_id"
@@ -76,6 +83,18 @@ erDiagram
     uuid zone_id FK, UK
     uuid granted_by FK
     timestamptz created_at
+    uuid console_role_id FK
+  }
+  console_roles {
+    uuid id PK
+    text name
+    text description
+    app_role base_role
+    text_array permissions
+    timestamptz archived_at
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
   }
   invites {
     uuid id PK
@@ -105,6 +124,9 @@ erDiagram
     uuid coordinator_id FK
     timestamptz created_at
     timestamptz updated_at
+    text city
+    text region
+    date launches_on
   }
   addresses {
     uuid id PK
@@ -129,6 +151,8 @@ erDiagram
 erDiagram
   merchants |o--o{ invites : "merchant_id"
   merchants ||--o{ menu_categories : "merchant_id"
+  menu_items ||--o{ menu_item_tags : "menu_item_id"
+  product_tags ||--o{ menu_item_tags : "tag_id"
   menu_categories ||--o{ menu_items : "category_id, merchant_id"
   merchants ||--o{ menu_items : "merchant_id"
   merchants |o--o{ merchant_applications : "merchant_id"
@@ -141,6 +165,7 @@ erDiagram
   modifier_groups ||--o{ modifier_options : "modifier_group_id"
   menu_items |o--o{ order_items : "menu_item_id"
   merchants |o--o{ orders : "merchant_id"
+  profiles |o--o{ product_tags : "created_by"
   merchants |o--o{ promos : "merchant_id"
   merchants |o--o{ user_roles : "merchant_id"
   merchant_applications {
@@ -220,6 +245,24 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
   }
+  menu_item_tags {
+    uuid menu_item_id PK, FK
+    uuid tag_id PK, FK
+    timestamptz created_at
+  }
+  product_tags {
+    uuid id PK
+    text name
+    text slug UK
+    product_tag_type type
+    product_tag_color color
+    bool is_visible
+    text description
+    timestamptz archived_at
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+  }
   modifier_groups {
     uuid id PK
     uuid menu_item_id FK
@@ -247,6 +290,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+  riders |o--o{ chat_messages : "rider_id"
   riders ||--o{ cod_remittances : "rider_id"
   riders ||--o{ dispatch_offers : "rider_id"
   riders |o--o{ orders : "rider_id"
@@ -314,8 +358,12 @@ erDiagram
 
 ```mermaid
 erDiagram
+  orders ||--o{ call_requests : "order_id"
+  orders ||--o{ chat_messages : "order_id"
+  orders ||--o{ chat_reads : "order_id"
   orders ||--o{ dispatch_offers : "order_id"
   riders ||--o{ dispatch_offers : "rider_id"
+  orders |o--o{ ledger_adjustments : "order_id"
   orders |o--o{ ledger_entries : "order_id"
   orders ||--o| loyalty_stamps : "order_id"
   orders |o--o{ loyalty_stamps : "redeemed_order_id"
@@ -475,6 +523,45 @@ erDiagram
   }
 ```
 
+## Chats and calls
+
+```mermaid
+erDiagram
+  profiles |o--o{ call_requests : "caller_id"
+  orders ||--o{ call_requests : "order_id"
+  orders ||--o{ chat_messages : "order_id"
+  riders |o--o{ chat_messages : "rider_id"
+  profiles |o--o{ chat_messages : "sender_id"
+  orders ||--o{ chat_reads : "order_id"
+  profiles ||--o{ chat_reads : "user_id"
+  chat_messages {
+    uuid id PK
+    uuid order_id FK
+    chat_channel channel
+    uuid rider_id FK
+    uuid sender_id FK
+    chat_side sender_side
+    text body
+    timestamptz created_at
+  }
+  chat_reads {
+    uuid order_id PK, FK
+    chat_channel channel PK
+    uuid user_id PK, FK
+    timestamptz last_read_at
+  }
+  call_requests {
+    uuid id PK
+    uuid order_id FK
+    uuid caller_id FK
+    chat_side caller_side
+    chat_side callee_side
+    call_request_status status
+    text provider_ref
+    timestamptz created_at
+  }
+```
+
 ## Payments and money
 
 ```mermaid
@@ -482,6 +569,9 @@ erDiagram
   profiles |o--o{ cod_remittances : "received_by"
   riders ||--o{ cod_remittances : "rider_id"
   zones ||--o{ cod_remittances : "zone_id"
+  profiles |o--o{ ledger_adjustments : "created_by"
+  orders |o--o{ ledger_adjustments : "order_id"
+  ledger_adjustments |o--o| ledger_adjustments : "reverses_id"
   orders |o--o{ ledger_entries : "order_id"
   orders ||--o| order_delivery_pins : "order_id"
   orders ||--o| payments : "order_id"
@@ -547,6 +637,19 @@ erDiagram
     int4 credit_centavos
     uuid order_id FK
     text memo
+    timestamptz created_at
+  }
+  ledger_adjustments {
+    uuid id PK
+    int4 number UK
+    ledger_party party_type
+    uuid party_id
+    uuid order_id FK
+    int4 amount_centavos
+    text reason
+    uuid txn_id UK
+    uuid reverses_id FK, UK
+    uuid created_by FK
     timestamptz created_at
   }
   payouts {
@@ -818,17 +921,23 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 |---|---|---|
 | `addresses` | on | `addresses_admin_select` (select · authenticated)<br>`addresses_owner_all` (all · authenticated) |
 | `audit_logs` | on | `audit_logs_select_admin` (select · authenticated) |
+| `call_requests` | on | `call_requests_select` (select · authenticated) |
+| `chat_messages` | on | `chat_messages_select` (select · authenticated) |
+| `chat_reads` | on | `chat_reads_select` (select · authenticated) |
 | `cod_remittances` | on | `cod_remittances_select` (select · authenticated) |
 | `consents` | on | `consents_select` (select · authenticated) |
+| `console_roles` | on | `console_roles_select_admin` (select · authenticated) |
 | `device_push_subscriptions` | on | `device_push_subscriptions_own` (all · authenticated) |
 | `dispatch_offers` | on | `dispatch_offers_select` (select · authenticated) |
 | `feature_flags` | on | `feature_flags_select` (select · authenticated) |
 | `fee_rules` | on | `fee_rules_select` (select · anon, authenticated) |
 | `invites` | on | `invites_select` (select · authenticated) |
 | `job_runs` | on | `job_runs_select_admin` (select · authenticated) |
+| `ledger_adjustments` | on | `ledger_adjustments_select` (select · authenticated) |
 | `ledger_entries` | on | `ledger_entries_select` (select · authenticated) |
 | `loyalty_stamps` | on | `loyalty_stamps_select` (select · authenticated) |
 | `menu_categories` | on | `menu_categories_member_write` (all · authenticated)<br>`menu_categories_select` (select · anon, authenticated) |
+| `menu_item_tags` | on | `menu_item_tags_member_delete` (delete · authenticated)<br>`menu_item_tags_member_insert` (insert · authenticated)<br>`menu_item_tags_select` (select · anon, authenticated) |
 | `menu_items` | on | `menu_items_member_write` (all · authenticated)<br>`menu_items_select` (select · anon, authenticated) |
 | `merchant_applications` | on | `merchant_applications_admin_select` (select · authenticated)<br>`merchant_applications_coordinator_select` (select · authenticated) |
 | `merchant_closures` | on | `merchant_closures_member_write` (all · authenticated)<br>`merchant_closures_select` (select · anon, authenticated) |
@@ -849,6 +958,7 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 | `payout_lines` | on | `payout_lines_select` (select · authenticated) |
 | `payouts` | on | `payouts_select` (select · authenticated) |
 | `pilot_invites` | on | `pilot_invites_select` (select · authenticated) |
+| `product_tags` | on | `product_tags_select` (select · anon, authenticated) |
 | `profiles` | on | `profiles_select_own` (select · authenticated)<br>`profiles_select_zone_riders` (select · authenticated)<br>`profiles_update_own` (update · authenticated) |
 | `promo_redemptions` | on | `promo_redemptions_select` (select · authenticated) |
 | `promos` | on | `promos_select_admin` (select · authenticated)<br>`promos_select_owner` (select · authenticated) |

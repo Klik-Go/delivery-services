@@ -5,6 +5,7 @@ import {
   type IDeliveryProofStorage,
   type IReceiptStorage,
   type IAccountAuthAdmin,
+  type ICallBridge,
   type IKycFileRemover,
   type IKycStorage,
   type IMenuParser,
@@ -86,6 +87,22 @@ export class UnconfiguredAccountAuthAdmin implements IAccountAuthAdmin {
   softDelete(): Promise<Result<void, AppError>> {
     return Promise.resolve(
       err(new ServiceUnavailableError("Account deletion isn't set up yet. Contact support.")),
+    );
+  }
+}
+
+/**
+ * Private calls before a calling provider is chosen (OPEN_QUESTIONS Q43): every call answers
+ * "not set up yet" (503), and the app offers chat instead. Nobody's number is used or kept.
+ */
+export class UnconfiguredCallBridge implements ICallBridge {
+  connect(): Promise<Result<{ readonly providerRef: string | null }, AppError>> {
+    return Promise.resolve(
+      err(
+        new ServiceUnavailableError(
+          "Private calls aren't switched on yet. Send a chat message instead.",
+        ),
+      ),
     );
   }
 }

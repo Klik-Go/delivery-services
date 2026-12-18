@@ -1,20 +1,29 @@
 "use client";
 
 import { formatPeso, type CartQuote } from "@klikgo/core";
-import { Button, EmptyState, Price, Sheet, SheetSection, TotalRow } from "@klikgo/ui";
+import { Button, Price, Skeleton } from "@klikgo/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Minus, Plus } from "lucide-react";
+import {
+  ArrowLeft,
+  MapPin,
+  Minus,
+  Plus,
+  ReceiptText,
+  ShoppingBag,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { JSX } from "react";
-import { FormError } from "@/components/auth/form-error";
+import type { JSX, ReactNode } from "react";
 import { useCart } from "@/lib/cart-store";
 import { requestJson } from "@/lib/post-json";
 import { useHydrated } from "@/lib/use-hydrated";
+import { StatePanel } from "./states";
 
 /**
- * The cart. Every number on this screen comes from the server's quote (/api/cart/quote); the
- * device only remembers which dishes and choices were picked.
+ * The cart (canvas: Cart). Every number on this screen comes from the server's quote
+ * (/api/cart/quote); the device only remembers which dishes and choices were picked.
  */
 export function CartView({
   dropoff,
@@ -22,8 +31,9 @@ export function CartView({
   readonly dropoff: { lat: number; lng: number } | null;
 }): JSX.Element {
   const t = useTranslations("Customer.cart");
+  const tApp = useTranslations("CustomerApp.cart");
   const hydrated = useHydrated();
-  const { store, lines, setQuantity } = useCart();
+  const { store, lines, setQuantity, clear } = useCart();
   const request =
     store && dropoff && lines.length > 0
       ? {
@@ -46,128 +56,265 @@ export function CartView({
     },
   });
 
-  if (!hydrated) return <p className="text-ink-muted text-body">{t("pricing")}</p>;
-  if (!store || lines.length === 0) {
+  const header = (subtitle: ReactNode, action?: ReactNode): JSX.Element => (
+    <header className="flex items-center gap-2">
+      <Link
+        href={store ? `/s/${store.slug}` : "/"}
+        aria-label={tApp("back")}
+        className="text-ink hover:bg-sheet-alt rounded-control size-tap inline-flex shrink-0 items-center justify-center"
+      >
+        <ArrowLeft aria-hidden className="size-5" />
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h1 className="text-title text-ink">{t("title")}</h1>
+        {subtitle}
+      </div>
+      {action}
+    </header>
+  );
+
+  if (!hydrated)
     return (
-      <EmptyState
-        title={t("empty")}
-        action={
-          <Button asChild>
-            <Link href="/">{t("browse")}</Link>
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-4" aria-busy aria-label={t("pricing")}>
+        {header(null)}
+        <Skeleton className="h-40 w-full" rounded="panel" />
+        <Skeleton className="h-32 w-full" rounded="panel" />
+      </div>
     );
-  }
-  if (!dropoff) {
+
+  if (!store || lines.length === 0)
     return (
-      <EmptyState
-        title={t("needAddress")}
-        action={
-          <Button asChild>
-            <Link href="/address">{t("needAddress")}</Link>
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-4">
+        {header(null)}
+        <StatePanel
+          icon={<ShoppingBag />}
+          title={tApp("emptyTitle")}
+          lead={tApp("emptyLead")}
+          testId="cart-empty"
+          action={
+            <div className="flex flex-col items-center gap-2">
+              <Button asChild>
+                <Link href="/">{tApp("browse")}</Link>
+              </Button>
+              <Button asChild variant="ghost">
+                <Link href="/orders">{tApp("orderAgain")}</Link>
+              </Button>
+            </div>
+          }
+        />
+      </div>
     );
-  }
+
+  const storeLink = (
+    <Link
+      href={`/s/${store.slug}`}
+      className="text-record text-link truncate font-medium hover:underline"
+    >
+      {store.name}
+    </Link>
+  );
+  const clearButton = (
+    <Button variant="ghost" size="sm" className="min-h-tap" onClick={clear}>
+      {tApp("clear")}
+    </Button>
+  );
+
+  if (!dropoff)
+    return (
+      <div className="flex flex-col gap-4">
+        {header(storeLink, clearButton)}
+        <StatePanel
+          icon={<MapPin />}
+          title={t("needAddress")}
+          lead={tApp("needAddressLead")}
+          testId="cart-no-address"
+          action={
+            <Button asChild>
+              <Link href="/address">{tApp("setAddress")}</Link>
+            </Button>
+          }
+        />
+      </div>
+    );
 
   const data = quote.data;
   const priced = new Map(
     data?.lines.map((l) => [`${l.itemId}:${[...l.optionIds].sort().join(":")}`, l]),
   );
   const issues = new Map(data?.issues.map((i) => [i.itemId, i.code]));
+  const canCheckout = Boolean(data?.deliverable && data.issues.length === 0);
+
   return (
-    <div className="flex flex-col gap-4">
-      <Link href={`/s/${store.slug}`} className="text-title text-action hover:underline">
-        {store.name}
-      </Link>
-      <Sheet>
-        <ul className="flex flex-col" aria-busy={quote.isFetching}>
-          {lines.map((line, index) => {
+    <div className="flex flex-col gap-4 pb-24">
+      {header(storeLink, clearButton)}
+
+      {data && data.issues.length > 0 ? (
+        <div
+          role="status"
+          className="bg-awaiting-wash border-awaiting/30 rounded-panel flex items-start gap-3 border px-3 py-3"
+          data-testid="cart-issues"
+        >
+          <TriangleAlert aria-hidden className="text-awaiting mt-0.5 size-5 shrink-0" />
+          <p className="text-record text-ink">{tApp("issuesLead")}</p>
+        </div>
+      ) : null}
+
+      <section
+        aria-labelledby="cart-items"
+        className="bg-sheet border-rule rounded-panel shadow-panel border"
+      >
+        <h2 id="cart-items" className="sr-only">
+          {tApp("items")}
+        </h2>
+        <ul className="divide-rule divide-y" aria-busy={quote.isFetching}>
+          {lines.map((line) => {
             const server = priced.get(`${line.itemId}:${[...line.optionIds].sort().join(":")}`);
             const issue = issues.get(line.itemId);
             return (
-              <li key={line.key}>
-                <SheetSection first={index === 0} className="flex items-center gap-3">
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-body text-ink font-semibold">{line.name}</span>
-                    {line.optionNames.length > 0 ? (
-                      <span className="text-record text-ink-muted">
-                        {line.optionNames.join(", ")}
-                      </span>
-                    ) : null}
-                    {issue ? (
-                      <span className="text-record text-seal font-semibold">
-                        {t(`issue.${issue}`)}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="min-h-tap min-w-tap px-0"
-                      aria-label={`${t("remove")}: ${line.name}`}
-                      onClick={() => setQuantity(line.key, line.quantity - 1)}
-                    >
-                      <Minus aria-hidden className="size-4" />
-                    </Button>
-                    <span className="text-body w-6 text-center font-mono font-semibold tabular-nums">
-                      {line.quantity}
+              <li key={line.key} className="flex items-center gap-3 px-3 py-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-body text-ink font-semibold">{line.name}</span>
+                  {line.optionNames.length > 0 ? (
+                    <span className="text-record text-ink-muted">
+                      {line.optionNames.join(", ")}
                     </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="min-h-tap min-w-tap px-0"
-                      aria-label={`+1 ${line.name}`}
-                      onClick={() => setQuantity(line.key, line.quantity + 1)}
-                    >
-                      <Plus aria-hidden className="size-4" />
-                    </Button>
-                  </div>
-                  <span className="w-20 text-right" data-testid="line-total">
+                  ) : null}
+                  {issue ? (
+                    <span className="text-record text-seal font-semibold">
+                      {t(`issue.${issue}`)}
+                    </span>
+                  ) : null}
+                  <span data-testid="line-total" className="mt-0.5">
                     <Price
                       value={server ? formatPeso(server.lineTotalCentavos) : "—"}
                       className="font-semibold"
                     />
                   </span>
-                </SheetSection>
+                </div>
+                <div
+                  role="group"
+                  aria-label={tApp("quantityOf", { name: line.name })}
+                  className="border-rule bg-sheet-alt flex items-center rounded-full border"
+                >
+                  <button
+                    type="button"
+                    className="text-ink size-tap inline-flex items-center justify-center rounded-full"
+                    aria-label={
+                      line.quantity === 1
+                        ? tApp("removeItem", { name: line.name })
+                        : `${t("remove")}: ${line.name}`
+                    }
+                    onClick={() => setQuantity(line.key, line.quantity - 1)}
+                  >
+                    {line.quantity === 1 ? (
+                      <Trash2 aria-hidden className="text-seal size-4" />
+                    ) : (
+                      <Minus aria-hidden className="size-4" />
+                    )}
+                  </button>
+                  <span
+                    className="text-body w-6 text-center font-mono font-semibold tabular-nums"
+                    aria-live="polite"
+                  >
+                    {line.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    className="text-ink size-tap inline-flex items-center justify-center rounded-full"
+                    aria-label={`+1 ${line.name}`}
+                    onClick={() => setQuantity(line.key, line.quantity + 1)}
+                  >
+                    <Plus aria-hidden className="size-4" />
+                  </button>
+                </div>
               </li>
             );
           })}
         </ul>
-      </Sheet>
+        <Link
+          href={`/s/${store.slug}`}
+          className="border-rule text-link min-h-tap text-record flex items-center gap-2 border-t px-3 font-semibold hover:underline"
+        >
+          <Plus aria-hidden className="size-4" />
+          {tApp("addMore", { store: store.name })}
+        </Link>
+      </section>
 
-      {quote.isError ? <FormError message={quote.error.message} /> : null}
+      {quote.isError ? (
+        <StatePanel
+          icon={<ReceiptText />}
+          tone="seal"
+          title={tApp("quoteFailed")}
+          lead={quote.error.message}
+          testId="cart-quote-error"
+          action={
+            <Button variant="secondary" onClick={() => void quote.refetch()}>
+              {tApp("retry")}
+            </Button>
+          }
+        />
+      ) : null}
+
       {data ? (
-        <Sheet>
-          <SheetSection first className="flex flex-col gap-2" data-testid="quote">
-            <Row label={t("subtotal")} value={data.subtotalCentavos} />
-            <Row label={t("delivery")} value={data.deliveryFeeCentavos} />
-            {data.smallOrderFeeCentavos > 0 ? (
-              <Row label={t("smallOrder")} value={data.smallOrderFeeCentavos} />
-            ) : null}
-            {data.serviceFeeCentavos > 0 ? (
-              <Row label={t("service")} value={data.serviceFeeCentavos} />
-            ) : null}
-            <TotalRow label={t("total")} amount={formatPeso(data.totalCentavos)} />
-          </SheetSection>
-        </Sheet>
-      ) : (
-        <p className="text-ink-muted text-body">{t("pricing")}</p>
-      )}
-      {data && !data.deliverable ? <FormError message={t("notDeliverable")} /> : null}
-      <p className="text-label text-ink-muted">{t("priceNote")}</p>
-      {data?.deliverable && data.issues.length === 0 ? (
-        <Button size="tap" asChild>
-          <Link href="/checkout">{t("checkout")}</Link>
-        </Button>
-      ) : (
-        <Button size="tap" disabled>
-          {t("checkout")}
-        </Button>
-      )}
+        <section
+          aria-labelledby="cart-summary"
+          className="bg-sheet border-rule rounded-panel shadow-panel flex flex-col gap-2 border px-4 py-4"
+          data-testid="quote"
+        >
+          <h2 id="cart-summary" className="text-label text-ink-muted">
+            {tApp("summary")}
+          </h2>
+          <Row label={t("subtotal")} value={data.subtotalCentavos} />
+          <Row label={t("delivery")} value={data.deliveryFeeCentavos} />
+          {data.smallOrderFeeCentavos > 0 ? (
+            <Row label={t("smallOrder")} value={data.smallOrderFeeCentavos} />
+          ) : null}
+          {data.serviceFeeCentavos > 0 ? (
+            <Row label={t("service")} value={data.serviceFeeCentavos} />
+          ) : null}
+          <div className="border-rule text-ink mt-1 flex items-baseline justify-between border-t pt-3">
+            <span className="text-body font-semibold">{t("total")}</span>
+            <span className="text-title font-mono font-semibold tabular-nums">
+              {formatPeso(data.totalCentavos)}
+            </span>
+          </div>
+          <p className="text-label text-ink-muted">{t("priceNote")}</p>
+        </section>
+      ) : quote.isFetching ? (
+        <Skeleton className="h-36 w-full" rounded="panel" aria-label={t("pricing")} />
+      ) : null}
+
+      {data && !data.deliverable ? (
+        <StatePanel
+          icon={<MapPin />}
+          tone="seal"
+          title={t("notDeliverable")}
+          lead={tApp("notDeliverableLead")}
+          testId="cart-not-deliverable"
+          action={
+            <Button asChild variant="secondary">
+              <Link href="/address">{tApp("changeAddress")}</Link>
+            </Button>
+          }
+        />
+      ) : null}
+
+      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 pb-3">
+        <div className="mx-auto max-w-screen-sm">
+          {canCheckout && data ? (
+            <Button size="tap" asChild className="shadow-overlay w-full justify-between">
+              <Link href="/checkout">
+                <span>{tApp("goToCheckout")}</span>
+                <span className="font-mono tabular-nums">{formatPeso(data.totalCentavos)}</span>
+              </Link>
+            </Button>
+          ) : (
+            <Button size="tap" disabled className="w-full">
+              {tApp("goToCheckout")}
+            </Button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

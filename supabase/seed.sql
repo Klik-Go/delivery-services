@@ -182,6 +182,25 @@ begin
   insert into public.promos (code, type, min_subtotal_centavos, starts_at, ends_at, zone_id, is_featured) values
     ('LIBREHATID', 'free_delivery', 20000, now() - interval '1 day', now() + interval '60 days', v_zone, true);
 
+  -- Product tags (admin console → Product tags) and a few tagged dishes for the customer app.
+  insert into public.product_tags (name, slug, type, color, description) values
+    ('Filipino', 'filipino', 'cuisine', 'amber', 'Home-style Filipino dishes.'),
+    ('Coffee', 'coffee', 'category', 'brown', 'Hot and iced coffee.'),
+    ('Milk tea', 'milk-tea', 'category', 'pink', null),
+    ('Vegetarian', 'vegetarian', 'dietary', 'green', 'No meat or fish.'),
+    ('Best seller', 'best-seller', 'badge', 'purple', 'Shown as a badge on the dish card.');
+  insert into public.product_tags (name, slug, type, color, is_visible, description) values
+    ('Holiday bundle', 'holiday-bundle', 'badge', 'red', false, 'Ready for the December bundles.');
+  insert into public.menu_item_tags (menu_item_id, tag_id)
+  select i.id, t.id
+  from public.menu_items i
+  join public.product_tags t on (t.slug, i.name) in (
+    ('filipino', 'Adobong Manok'), ('filipino', 'Sinigang na Baboy'), ('filipino', 'Pinakbet'),
+    ('filipino', 'Tapsilog'), ('filipino', 'Halo-halo'), ('vegetarian', 'Pinakbet'),
+    ('coffee', 'Kapeng Barako'), ('coffee', 'Iced Coffee'), ('milk-tea', 'Wintermelon Milk Tea'),
+    ('milk-tea', 'Okinawa Milk Tea'), ('best-seller', 'Adobong Manok'), ('best-seller', 'Tapsilog'),
+    ('best-seller', 'Wintermelon Milk Tea'));
+
   insert into public.feature_flags (key, description, enabled) values
     ('pabili_mode', 'Pabili (buy-for-me) orders from any store (docs/BUILD_PLAN.md §4C)', false),
     ('merchant_auto_accept', 'Auto-accept orders for reliable merchants (docs/BUILD_PLAN.md §4E)', false),

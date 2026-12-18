@@ -27,12 +27,18 @@ import {
   PrismaStaff,
   PrismaZoneAdmin,
   PrismaOrderHistoryRepository,
+  PrismaCallDirectory,
+  PrismaCallLog,
+  PrismaChatRepository,
+  PrismaInboxRepository,
+  PrismaTransactionRepository,
   PrismaFinanceRepository,
   PrismaPromoAdminRepository,
   PrismaRatingRepository,
   PrismaRewardsRepository,
   PrismaTicketRepository,
   SupabasePhotoStorage,
+  UnconfiguredCallBridge,
   UnconfiguredMenuParser,
   UnconfiguredDeliveryProofStorage,
   UnconfiguredPhotoStorage,
@@ -75,6 +81,23 @@ import {
   UnconfiguredAccountAuthAdmin,
   parseSentryDsn,
   PrismaKpiRepository,
+  PrismaConsoleOverview,
+  PrismaConsoleSearch,
+  PrismaConsoleMerchants,
+  PrismaConsoleOrders,
+  PrismaConsoleAreas,
+  PrismaConsolePayouts,
+  PrismaConsolePromos,
+  PrismaConsoleTags,
+  PrismaConsoleRoles,
+  PrismaConsoleUsers,
+  PrismaConsoleLogs,
+  PrismaSignInAudit,
+  PrismaEntityActivity,
+  PrismaConsoleRiders,
+  PrismaConsoleSales,
+  PrismaLedgerAdjustments,
+  PrismaManualOrderLookup,
   PrismaPilotInviteRepository,
   PrismaPilotSettings,
   PrismaPabiliRepository,
@@ -118,6 +141,10 @@ import {
   PaymentWebhookService,
   PromoService,
   OrderHistoryService,
+  CallService,
+  ChatService,
+  InboxService,
+  TransactionService,
   ManualDisbursement,
   PayoutService,
   RemittanceService,
@@ -146,6 +173,7 @@ import {
   TrackingService,
   OrderLifecycleService,
   PushSubscriptionService,
+  type ICallBridge,
   type IMenuParser,
   type INotificationSender,
   type IPaymentGateway,
@@ -161,10 +189,26 @@ import {
   KycRetentionService,
   SystemStatusService,
   KpiService,
+  ConsoleOverviewService,
+  ConsoleSearchService,
+  ConsoleMerchantsService,
+  ConsoleOrdersService,
+  ConsoleAreasService,
+  ConsolePayoutsService,
+  ConsolePromosService,
+  ConsoleTagsService,
+  ConsoleRolesService,
+  ConsoleUsersService,
+  ConsoleLogsService,
+  type IStaffAccountGateway,
+  ConsoleRidersService,
+  ConsoleSalesService,
+  LedgerAdjustmentService,
+  ManualOrderService,
   PilotInviteService,
   type Result,
 } from "@klikgo/core";
-import { FakeMenuParser, FakePaymentGateway } from "@klikgo/core/testing";
+import { FakeCallBridge, FakeMenuParser, FakePaymentGateway } from "@klikgo/core/testing";
 import { getPrismaClient, LATEST_MIGRATION } from "@klikgo/db";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -228,6 +272,12 @@ export interface Container {
   readonly ratings: RatingService;
   readonly orderHistory: OrderHistoryService;
   readonly rewards: RewardsService;
+  /** Phase 14.3: the customer's notification inbox and money history. */
+  readonly inbox: InboxService;
+  readonly transactions: TransactionService;
+  /** Phase 14.4: order chats (customer and store, customer and rider) and private rider calls. */
+  readonly chats: ChatService;
+  readonly calls: CallService;
   readonly retentionAdmin: RetentionAdminService;
   /** Phase 10: weekly settlement, payouts and statements, cash hand-ins, reports. */
   readonly settlement: SettlementService;
@@ -252,6 +302,23 @@ export interface Container {
   /** Phase 12: the invite-only pilot and the KPI dashboard. */
   readonly pilotInvites: PilotInviteService;
   readonly kpis: KpiService;
+  readonly consoleOverview: ConsoleOverviewService;
+  readonly consoleSearch: ConsoleSearchService;
+  /** Phase 14.2b: the console's operations lists and their create/edit actions. */
+  readonly consoleOrders: ConsoleOrdersService;
+  readonly manualOrders: ManualOrderService;
+  readonly consoleSales: ConsoleSalesService;
+  readonly ledgerAdjustments: LedgerAdjustmentService;
+  readonly consoleRiders: ConsoleRidersService;
+  readonly consoleMerchants: ConsoleMerchantsService;
+  readonly consolePayouts: ConsolePayoutsService;
+  readonly consoleTags: ConsoleTagsService;
+  readonly consolePromos: ConsolePromosService;
+  readonly consoleAreas: ConsoleAreasService;
+  readonly consoleRoles: ConsoleRolesService;
+  /** Invites, resends and two-step resets need the service-role key; listing does not. */
+  readonly consoleUsers: ConsoleUsersService;
+  readonly consoleLogs: ConsoleLogsService;
   readonly pabili: PabiliService;
   /** Services bound to one request's Supabase session (cookies). */
   forRequest(supabase: SupabaseClient): RequestServices;
@@ -357,7 +424,9 @@ export function createContainer(env: ServerEnv): Container {
     logger,
   });
   const audit = new PrismaAuditLog(prisma);
+  const chatStore = new PrismaChatRepository(prisma);
   const consoleAccess = new ConsoleAccess(authz, audit);
+  const entityActivity = new PrismaEntityActivity(prisma);
   const pilotInvites = new PilotInviteService({
     invites: new PrismaPilotInviteRepository(prisma),
     settings: pilot,
@@ -421,6 +490,45 @@ export function createContainer(env: ServerEnv): Container {
     logger,
   });
 
+  const merchantOnboarding = (): Result<MerchantOnboardingService, AppError> => {
+    if (onboarding) return { ok: true, value: onboarding };
+    if (!admin) return err(notConfigured("Merchant approvals"));
+    onboarding = new MerchantOnboardingService({
+      applications: new PrismaMerchantApplicationRepository(prisma),
+      zones: new PrismaZoneLocator(prisma),
+      accounts: new SupabaseStaffAccountGateway(admin, logger),
+      rateLimiter,
+      authz,
+      clock,
+      logger,
+    });
+    return { ok: true, value: onboarding };
+  };
+  const orders = new OrderService({
+    pricing,
+    promos: new PromoService({ promos: new PrismaPromoRepository(prisma), clock }),
+    orders: orderStore,
+    gateways,
+    hasher,
+    authz,
+    clock,
+    logger,
+    notifier: notifications,
+    switches,
+    access: pilotInvites,
+    pilot,
+  });
+  const riderOnboardingStore = new PrismaRiderOnboarding(prisma);
+  const consoleRolesQuery = new PrismaConsoleRoles(prisma);
+  const staffAccounts: IStaffAccountGateway = admin
+    ? new SupabaseStaffAccountGateway(admin, logger)
+    : {
+        createInvite: () => Promise.resolve(err(notConfigured("Staff invitations"))),
+        recoveryLink: () => Promise.resolve(err(notConfigured("Staff invitations"))),
+        removeTotp: () => Promise.resolve(err(notConfigured("Two-step resets"))),
+      };
+  const signIns = new PrismaSignInAudit(prisma);
+
   return {
     logger,
     healthService: new HealthService({ clock, version: env.APP_VERSION }),
@@ -465,20 +573,7 @@ export function createContainer(env: ServerEnv): Container {
       rateLimiter,
     }),
     placesConfigured: Boolean(env.GOOGLE_MAPS_API_KEY),
-    merchantOnboarding() {
-      if (onboarding) return { ok: true, value: onboarding };
-      if (!admin) return err(notConfigured("Merchant approvals"));
-      onboarding = new MerchantOnboardingService({
-        applications: new PrismaMerchantApplicationRepository(prisma),
-        zones: new PrismaZoneLocator(prisma),
-        accounts: new SupabaseStaffAccountGateway(admin, logger),
-        rateLimiter,
-        authz,
-        clock,
-        logger,
-      });
-      return { ok: true, value: onboarding };
-    },
+    merchantOnboarding,
     inviteService() {
       if (invite) return { ok: true, value: invite };
       if (!admin) return err(notConfigured("Staff invitations"));
@@ -492,20 +587,7 @@ export function createContainer(env: ServerEnv): Container {
       });
       return { ok: true, value: invite };
     },
-    orders: new OrderService({
-      pricing,
-      promos: new PromoService({ promos: new PrismaPromoRepository(prisma), clock }),
-      orders: orderStore,
-      gateways,
-      hasher,
-      authz,
-      clock,
-      logger,
-      notifier: notifications,
-      switches,
-      access: pilotInvites,
-      pilot,
-    }),
+    orders,
     paymentWebhooks,
     lifecycle,
     dispatch,
@@ -545,7 +627,7 @@ export function createContainer(env: ServerEnv): Container {
     }),
     staffAdmin: new StaffAdminService({ access: consoleAccess, staff: new PrismaStaff(prisma) }),
     riderOnboarding: new RiderOnboardingService({
-      onboarding: new PrismaRiderOnboarding(prisma),
+      onboarding: riderOnboardingStore,
       storage: kycStorage,
       logger,
     }),
@@ -574,6 +656,28 @@ export function createContainer(env: ServerEnv): Container {
       pricing,
     }),
     rewards,
+    inbox: new InboxService({ inbox: new PrismaInboxRepository(prisma), clock }),
+    transactions: new TransactionService({
+      transactions: new PrismaTransactionRepository(prisma),
+      clock,
+    }),
+    chats: new ChatService({
+      chats: chatStore,
+      authz,
+      limiter: rateLimiter,
+      notifier: notifications,
+      recipients,
+      clock,
+      logger,
+    }),
+    calls: new CallService({
+      chats: chatStore,
+      directory: new PrismaCallDirectory(prisma),
+      bridge: callBridge(env),
+      log: new PrismaCallLog(prisma),
+      limiter: rateLimiter,
+      logger,
+    }),
     retentionAdmin: new RetentionAdminService({
       access: consoleAccess,
       tickets: new PrismaTicketRepository(prisma),
@@ -641,6 +745,106 @@ export function createContainer(env: ServerEnv): Container {
     analytics: new AnalyticsService({ analytics: analytics(env, logger), clock, logger }),
     pilotInvites,
     kpis: new KpiService({ access: consoleAccess, kpis: new PrismaKpiRepository(prisma), clock }),
+    consoleOverview: new ConsoleOverviewService({
+      access: consoleAccess,
+      query: new PrismaConsoleOverview(prisma),
+      clock,
+    }),
+    consoleSearch: new ConsoleSearchService({
+      access: consoleAccess,
+      query: new PrismaConsoleSearch(prisma),
+    }),
+    consoleOrders: new ConsoleOrdersService({
+      access: consoleAccess,
+      query: new PrismaConsoleOrders(prisma),
+      clock,
+    }),
+    manualOrders: new ManualOrderService({
+      access: consoleAccess,
+      lookup: new PrismaManualOrderLookup(prisma),
+      orders,
+      // One key per console submission; a double click is caught by the form, not the key.
+      newKey: () => `console-${randomUUID()}`,
+    }),
+    consoleSales: new ConsoleSalesService({
+      access: consoleAccess,
+      query: new PrismaConsoleSales(prisma),
+      clock,
+    }),
+    ledgerAdjustments: new LedgerAdjustmentService({
+      access: consoleAccess,
+      adjustments: new PrismaLedgerAdjustments(prisma),
+      logger,
+    }),
+    consoleRiders: new ConsoleRidersService({
+      access: consoleAccess,
+      query: new PrismaConsoleRiders(prisma),
+      onboarding: riderOnboardingStore,
+      clock,
+    }),
+    consoleMerchants: new ConsoleMerchantsService({
+      access: consoleAccess,
+      query: new PrismaConsoleMerchants(prisma),
+      // Approvals need the service-role key, an admin-entered application does not; without the
+      // key the form explains what to configure, like the public partner form.
+      onboarding: {
+        apply: (input, context) => {
+          const service = merchantOnboarding();
+          return service.ok ? service.value.apply(input, context) : Promise.resolve(service);
+        },
+      },
+      clock,
+    }),
+    consolePayouts: new ConsolePayoutsService({
+      access: consoleAccess,
+      query: new PrismaConsolePayouts(prisma),
+      clock,
+    }),
+    consoleTags: new ConsoleTagsService({
+      access: consoleAccess,
+      query: new PrismaConsoleTags(prisma),
+      clock,
+    }),
+    consolePromos: new ConsolePromosService({
+      access: consoleAccess,
+      query: new PrismaConsolePromos(prisma),
+      activity: entityActivity,
+      clock,
+    }),
+    consoleAreas: new ConsoleAreasService({
+      access: consoleAccess,
+      query: new PrismaConsoleAreas(prisma),
+      activity: entityActivity,
+      clock,
+    }),
+    consoleRoles: new ConsoleRolesService({
+      access: consoleAccess,
+      query: consoleRolesQuery,
+      activity: entityActivity,
+      clock,
+    }),
+    consoleUsers: new ConsoleUsersService({
+      access: consoleAccess,
+      query: new PrismaConsoleUsers(prisma),
+      roles: consoleRolesQuery,
+      inviter: new InviteService({
+        accounts: staffAccounts,
+        roles: userRoles,
+        invites,
+        authz,
+        clock,
+        logger,
+      }),
+      invites,
+      accounts: staffAccounts,
+      activity: entityActivity,
+      clock,
+    }),
+    consoleLogs: new ConsoleLogsService({
+      access: consoleAccess,
+      query: new PrismaConsoleLogs(prisma),
+      clock,
+    }),
     pabili: (() => {
       const store = new PrismaPabiliRepository(prisma);
       return new PabiliService({
@@ -680,8 +884,8 @@ export function createContainer(env: ServerEnv): Container {
           : undefined;
       return {
         phoneOtp: new PhoneOtpService({ gateway, rateLimiter, logger, placeholder }),
-        staffAuth: new StaffAuthService({ gateway, invites, rateLimiter, logger }),
-        mfa: new MfaService({ gateway, rateLimiter }),
+        staffAuth: new StaffAuthService({ gateway, invites, rateLimiter, logger, signIns }),
+        mfa: new MfaService({ gateway, rateLimiter, signIns }),
         signOut: () => gateway.signOut(),
       };
     },
@@ -785,6 +989,15 @@ function menuParser(env: ServerEnv, logger: Logger): IMenuParser {
   if (env.GEMINI_API_KEY)
     return new GeminiMenuParser({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, logger });
   return new UnconfiguredMenuParser();
+}
+
+/**
+ * No calling provider is chosen yet (docs/OPEN_QUESTIONS.md), so calls say they aren't switched
+ * on. "fake" pretends to connect for local demos and tests, and is ignored on Vercel production.
+ */
+function callBridge(env: ServerEnv): ICallBridge {
+  if (env.CALL_BRIDGE === "fake" && env.VERCEL_ENV !== "production") return new FakeCallBridge();
+  return new UnconfiguredCallBridge();
 }
 
 let container: Container | undefined;

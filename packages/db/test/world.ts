@@ -42,6 +42,12 @@ export interface World {
   readonly order4: string;
   /** pabili1: customer1 @ A, a Pabili order Klik Go has taken (accepted), no rider yet. */
   readonly pabili1: string;
+  /** The "Adobo rice" menu item of each store. */
+  readonly items: Record<"A" | "B" | "pending", string>;
+  /** Product tags: a live one, a hidden one and an archived one; each is on store A's item. */
+  readonly tags: Record<"live" | "hidden" | "archived", string>;
+  /** A custom console role ("World marketing", built on admin) that nobody holds yet. */
+  readonly consoleRole: string;
 }
 
 export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<World> {
@@ -85,8 +91,14 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     location: offsetLatLng(CENTRE_A, 200),
   });
   await db.query(`update public.merchants set status = 'pending' where id = $1`, [pendingMerchant]);
-  for (const merchantId of [merchantA, merchantB, pendingMerchant]) {
+  const items: Partial<Record<"A" | "B" | "pending", string>> = {};
+  for (const [key, merchantId] of [
+    ["A", merchantA],
+    ["B", merchantB],
+    ["pending", pendingMerchant],
+  ] as const) {
     const item = await fx.menuItem({ merchantId, name: "Adobo rice", priceCentavos: 12000 });
+    items[key] = item;
     const group = await db.query<{ id: string }>(
       `insert into public.modifier_groups (menu_item_id, name, min_select, max_select, is_required)
        values ($1, 'Size', 1, 1, true) returning id`,
@@ -96,6 +108,27 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
       `insert into public.modifier_options (modifier_group_id, name, price_delta_centavos) values ($1, 'Large', 2000)`,
       [group.rows[0]?.id],
     );
+  }
+  const itemA = items.A ?? "";
+  const tagRows = await db.query<{ id: string; slug: string }>(
+    `insert into public.product_tags (name, slug, type, color, is_visible, archived_at, created_by)
+     values ('World filipino', 'world-filipino', 'cuisine', 'amber', true, null, $1),
+            ('World hidden', 'world-hidden', 'badge', 'red', false, null, $1),
+            ('World archived', 'world-archived', 'dietary', 'green', true, now(), $1)
+     returning id, slug`,
+    [admin],
+  );
+  const tag = (slug: string): string => tagRows.rows.find((r) => r.slug === slug)?.id ?? "";
+  const tags = {
+    live: tag("world-filipino"),
+    hidden: tag("world-hidden"),
+    archived: tag("world-archived"),
+  };
+  for (const tagId of Object.values(tags)) {
+    await db.query(`insert into public.menu_item_tags (menu_item_id, tag_id) values ($1, $2)`, [
+      itemA,
+      tagId,
+    ]);
   }
 
   const riderA1 = await fx.rider({
@@ -206,12 +239,52 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     );
   }
 
+  // Order chats: store and rider conversations on order1 (zone A), a store chat on order2 (zone B),
+  // what customer1 has read, and one private-line call request on the active delivery.
+  await db.query(
+    `insert into public.chat_messages (order_id, channel, rider_id, sender_id, sender_side, body)
+     values ($1, 'store', null, $2, 'customer', 'Less rice please'),
+            ($1, 'store', null, $3, 'store', 'Noted!'),
+            ($1, 'rider', $4, $5, 'rider', 'I am at the gate'),
+            ($6, 'store', null, $7, 'customer', 'Extra sauce please')`,
+    [order1, customer1, ownerA, riderA1, riderA1User, order2, customer2],
+  );
+  await db.query(
+    `insert into public.chat_reads (order_id, channel, user_id, last_read_at)
+     values ($1, 'store', $2, now()), ($3, 'store', $4, now())`,
+    [order1, customer1, order2, customer2],
+  );
+  await db.query(
+    `insert into public.call_requests (order_id, caller_id, caller_side, callee_side, status)
+     values ($1, $2, 'customer', 'rider', 'unavailable')`,
+    [order4, customer1],
+  );
+
   const ledger = `insert into public.ledger_entries (txn_id, account, party_type, party_id, debit_centavos, credit_centavos, order_id)
     values ($1, 'rider_cash_on_hand', 'rider', $2, 23900, 0, $4),
            ($1, 'merchant_payable', 'merchant', $3, 0, 20000, $4),
            ($1, 'rider_payable', 'rider', $2, 0, 3900, $4)`;
   await db.query(ledger, [crypto.randomUUID(), riderA1, merchantA, order1]);
   await db.query(ledger, [crypto.randomUUID(), riderB, merchantB, order2]);
+  // A manual adjustment for each store and rider (with its balanced ledger txn).
+  for (const [type, id, account] of [
+    ["merchant", merchantA, "merchant_payable"],
+    ["merchant", merchantB, "merchant_payable"],
+    ["rider", riderA1, "rider_payable"],
+    ["rider", riderB, "rider_payable"],
+  ] as const) {
+    const txn = crypto.randomUUID();
+    await db.query(
+      `insert into public.ledger_entries (txn_id, account, party_type, party_id, debit_centavos, credit_centavos)
+       values ($1, 'manual_adjustments', 'platform', null, 5000, 0), ($1, $4, $2, $3, 0, 5000)`,
+      [txn, type, id, account],
+    );
+    await db.query(
+      `insert into public.ledger_adjustments (party_type, party_id, amount_centavos, reason, txn_id, created_by)
+       values ($1, $2, 5000, 'Goodwill credit', $3, $4)`,
+      [type, id, txn, admin],
+    );
+  }
   const payouts = await db.query<{ id: string }>(
     `insert into public.payouts (party_type, party_id, period_start, period_end, amount_centavos, earnings_centavos)
      values ('merchant', $1, current_date - 7, current_date - 1, 20000, 20000),
@@ -367,6 +440,12 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
      on conflict (key) do nothing`,
   );
 
+  const consoleRole = await db.query<{ id: string }>(
+    `insert into public.console_roles (name, base_role, permissions, created_by)
+     values ('World marketing', 'admin', array['promos.view', 'tags.view'], $1) returning id`,
+    [admin],
+  );
+
   return {
     users: {
       customer1,
@@ -394,5 +473,8 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     order3,
     order4,
     pabili1,
+    items: { A: itemA, B: items.B ?? "", pending: items.pending ?? "" },
+    tags,
+    consoleRole: consoleRole.rows[0]?.id ?? "",
   };
 }

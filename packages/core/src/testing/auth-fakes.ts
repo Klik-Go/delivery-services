@@ -4,6 +4,7 @@ import type {
   IPhoneAccountAdmin,
   IRateLimiter,
   ISmsSender,
+  ISignInAudit,
   IStaffAccountGateway,
   IUserRoleRepository,
   MfaStatus,
@@ -144,6 +145,37 @@ export class FakeStaffAccountGateway implements IStaffAccountGateway {
     return Promise.resolve(
       ok({ userId: `user-${email}`, tokenHash: `hash-${this.invited.length}` }),
     );
+  }
+
+  readonly recoveryLinks: string[] = [];
+  /** Authenticator factors per account (what removeTotp clears). */
+  readonly totpFactors = new Map<string, number>();
+
+  recoveryLink(email: string): Promise<Result<{ tokenHash: string }, AppError>> {
+    this.recoveryLinks.push(email);
+    return Promise.resolve(ok({ tokenHash: `reset-${this.recoveryLinks.length}` }));
+  }
+
+  removeTotp(userId: string): Promise<Result<{ removed: number }, AppError>> {
+    const removed = this.totpFactors.get(userId) ?? 0;
+    this.totpFactors.delete(userId);
+    return Promise.resolve(ok({ removed }));
+  }
+}
+
+/** Collects sign-in audit events. */
+export class FakeSignInAudit implements ISignInAudit {
+  readonly signedInUsers: string[] = [];
+  readonly failedEmails: string[] = [];
+
+  signedIn(userId: string): Promise<void> {
+    this.signedInUsers.push(userId);
+    return Promise.resolve();
+  }
+
+  failed(email: string): Promise<void> {
+    this.failedEmails.push(email);
+    return Promise.resolve();
   }
 }
 

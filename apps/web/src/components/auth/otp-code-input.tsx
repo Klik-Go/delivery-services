@@ -11,6 +11,8 @@ export interface OtpCodeInputProps {
   readonly onChange: (value: string) => void;
   readonly disabled?: boolean;
   readonly invalid?: boolean;
+  /** Id of the visible label that names the six boxes as one code. */
+  readonly labelledBy?: string;
 }
 
 /**
@@ -22,6 +24,7 @@ export function OtpCodeInput({
   onChange,
   disabled = false,
   invalid = false,
+  labelledBy,
 }: OtpCodeInputProps): JSX.Element {
   const t = useTranslations("Auth");
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
@@ -50,7 +53,7 @@ export function OtpCodeInput({
   }
 
   return (
-    <div className="grid grid-cols-6 gap-2" role="group">
+    <div className="grid grid-cols-6 gap-2" role="group" aria-labelledby={labelledBy}>
       {digits.map((digit, index) => (
         <input
           // Positions are stable; the index is the identity of each box.
@@ -68,7 +71,7 @@ export function OtpCodeInput({
           onChange={(event) => setFrom(index, event.target.value)}
           onKeyDown={(event) => onKeyDown(index, event)}
           onPaste={onPaste}
-          className="border-ink-muted/40 focus:border-brand-800 focus:outline-brand-600 text-ink aria-invalid:border-danger-900 h-14 w-full min-w-0 rounded-xl border-2 text-center text-2xl font-semibold"
+          className="border-ink-muted/40 focus:border-action focus:outline-aura-ring text-ink aria-invalid:border-danger-900 h-14 w-full min-w-0 rounded-xl border-2 text-center text-2xl font-semibold"
         />
       ))}
     </div>

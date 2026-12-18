@@ -15,6 +15,7 @@ export function sessionUser(
       role: grant.role ?? "customer",
       merchantId: grant.merchantId ?? null,
       zoneId: grant.zoneId ?? null,
+      ...(grant.consoleRole ? { consoleRole: grant.consoleRole } : {}),
     })),
   };
 }

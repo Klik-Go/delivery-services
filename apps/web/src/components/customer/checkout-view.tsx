@@ -8,8 +8,17 @@ import {
   type CheckoutAddress,
   type PaymentMethod,
 } from "@klikgo/types";
-import { Button } from "@klikgo/ui";
+import { Button, cn, Skeleton } from "@klikgo/ui";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Banknote,
+  Clock,
+  CreditCard,
+  MapPin,
+  ShoppingBag,
+  Smartphone,
+  WifiOff,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -22,6 +31,8 @@ import { useCart } from "@/lib/cart-store";
 import { requestJson } from "@/lib/post-json";
 import { trackFunnel } from "@/lib/telemetry";
 import { useHydrated } from "@/lib/use-hydrated";
+import { useOnline } from "@/lib/use-online";
+import { StatePanel } from "./states";
 
 /** The address fields as the form edits them (empty strings for blanks). */
 export type CheckoutAddressDraft = { [K in keyof CheckoutAddress]-?: string };
@@ -49,6 +60,9 @@ export function CheckoutView({
   const tFallback = useTranslations("Hardening.fallback");
   const tPilot = useTranslations("Pilot.checkout");
   const tCart = useTranslations("Customer.cart");
+  const tApp = useTranslations("CustomerApp.checkout");
+  const tCartApp = useTranslations("CustomerApp.cart");
+  const online = useOnline();
   const locale = useLocale();
   const router = useRouter();
   const hydrated = useHydrated();
@@ -96,24 +110,42 @@ export function CheckoutView({
     },
   });
 
-  if (!hydrated) return <p className="text-ink-muted">{tCart("pricing")}</p>;
-  if (!store || lines.length === 0) {
+  if (!hydrated)
     return (
-      <div className="flex flex-col items-start gap-3">
-        <p className="text-ink-muted">{tCart("empty")}</p>
-        <Link href="/" className="text-action font-semibold">
-          {tCart("browse")}
-        </Link>
+      <div className="flex flex-col gap-4" aria-busy aria-label={tCart("pricing")}>
+        <Skeleton className="h-44 w-full" rounded="panel" />
+        <Skeleton className="h-28 w-full" rounded="panel" />
+        <Skeleton className="h-40 w-full" rounded="panel" />
       </div>
     );
-  }
-  if (!dropoff) {
+  if (!store || lines.length === 0)
     return (
-      <Link href="/address" className="text-action font-semibold">
-        {tCart("needAddress")}
-      </Link>
+      <StatePanel
+        icon={<ShoppingBag />}
+        title={tCartApp("emptyTitle")}
+        lead={tCartApp("emptyLead")}
+        testId="checkout-empty"
+        action={
+          <Button asChild>
+            <Link href="/">{tCartApp("browse")}</Link>
+          </Button>
+        }
+      />
     );
-  }
+  if (!dropoff)
+    return (
+      <StatePanel
+        icon={<MapPin />}
+        title={tCart("needAddress")}
+        lead={tCartApp("needAddressLead")}
+        testId="checkout-no-address"
+        action={
+          <Button asChild>
+            <Link href="/address">{tCartApp("setAddress")}</Link>
+          </Button>
+        }
+      />
+    );
 
   const data = quote.data;
   const open = data?.quote.opening.open ?? true;
@@ -133,7 +165,9 @@ export function CheckoutView({
     data.quote.issues.length === 0 &&
     method !== undefined &&
     (when === "asap" ? open : chosenSlot !== null) &&
+    online &&
     !placing;
+  const itemCount = lines.reduce((sum, l) => sum + l.quantity, 0);
 
   const place = async (address: CheckoutAddress): Promise<void> => {
     if (!cart || !method || !data) return;
@@ -166,23 +200,47 @@ export function CheckoutView({
     else router.push(`/orders/${result.data.orderId}`);
   };
 
+  // Purple marks the chosen option; it is never a button fill (docs/REDESIGN.md 14.3).
   const chip = (active: boolean): string =>
-    `min-h-tap rounded-control px-3 text-body font-semibold ${active ? "bg-action text-white" : "bg-sheet-alt text-ink border border-rule"}`;
+    cn(
+      "min-h-tap text-record inline-flex items-center rounded-full border px-3.5 font-medium transition-colors",
+      active
+        ? "border-aura-ring bg-aura-wash text-aura-strong"
+        : "border-rule bg-sheet text-ink hover:border-aura-ring",
+    );
+  const card = "bg-sheet border-rule rounded-panel shadow-panel flex flex-col gap-3 border p-4";
+  const heading = "text-ink text-body font-semibold";
 
   return (
     <form
-      className="flex flex-col gap-6 pb-28"
+      className="flex flex-col gap-4 pb-28"
       noValidate
       onSubmit={(event) => void form.handleSubmit(place)(event)}
     >
-      <section aria-labelledby="deliver-to" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 id="deliver-to" className="text-ink text-lg font-bold">
+      <p className="text-record text-ink-muted -mt-2" data-testid="checkout-store">
+        {tApp("storeLine", { store: store.name, count: itemCount })}
+      </p>
+
+      {!online ? (
+        <div
+          role="status"
+          className="bg-awaiting-wash border-awaiting/30 rounded-panel text-ink text-record flex items-start gap-3 border px-3 py-3"
+          data-testid="checkout-offline"
+        >
+          <WifiOff aria-hidden className="text-awaiting mt-0.5 size-5 shrink-0" />
+          {tApp("offline")}
+        </div>
+      ) : null}
+
+      <section aria-labelledby="deliver-to" className={card}>
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="deliver-to" className={cn(heading, "flex items-center gap-2")}>
+            <MapPin aria-hidden className="text-action size-5" />
             {t("deliverTo")}
           </h2>
           <Link
             href="/address"
-            className="text-action min-h-tap inline-flex items-center font-semibold"
+            className="text-link min-h-tap text-record inline-flex items-center font-semibold"
           >
             {t("changePin")}
           </Link>
@@ -213,9 +271,12 @@ export function CheckoutView({
         />
       </section>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-ink mb-2 text-lg font-bold">{t("when")}</legend>
-        {!open ? <p className="text-ink-muted text-sm">{t("closed")}</p> : null}
+      <fieldset className={card}>
+        <legend className={cn(heading, "float-left flex w-full items-center gap-2")}>
+          <Clock aria-hidden className="text-action size-5" />
+          {t("when")}
+        </legend>
+        {!open ? <p className="text-record text-ink-muted">{t("closed")}</p> : null}
         <div className="flex flex-wrap gap-2">
           {open ? (
             <button
@@ -238,10 +299,10 @@ export function CheckoutView({
         </div>
         {when === "schedule" ? (
           slots.length > 0 ? (
-            <label className="text-ink flex flex-col gap-1 text-sm font-semibold">
+            <label className="text-ink text-record flex flex-col gap-1 font-semibold">
               {t("slot")}
               <select
-                className="border-ink-muted/40 text-ink min-h-tap rounded-xl border-2 bg-white px-3 text-base"
+                className="border-rule-strong text-ink min-h-tap bg-sheet rounded-control text-body border px-3"
                 value={chosenSlot ?? ""}
                 onChange={(event) => setSlot(event.target.value)}
               >
@@ -253,20 +314,23 @@ export function CheckoutView({
               </select>
             </label>
           ) : (
-            <p className="text-ink-muted text-sm">{t("noSlots")}</p>
+            <p className="text-record text-ink-muted">{t("noSlots")}</p>
           )
         ) : null}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-ink mb-2 text-lg font-bold">{t("payment")}</legend>
+      <fieldset className={card}>
+        <legend className={cn(heading, "float-left flex w-full items-center gap-2")}>
+          <CreditCard aria-hidden className="text-action size-5" />
+          {t("payment")}
+        </legend>
         {data?.inviteRequired ? (
           <div
             role="status"
-            className="bg-accent-100 text-ink mb-2 flex flex-col gap-2 rounded-lg p-3 text-sm font-semibold"
+            className="bg-awaiting-wash text-ink text-record rounded-control flex flex-col gap-2 p-3 font-semibold"
           >
             {tPilot("inviteRequired")}
-            <Link href="/join?next=%2Fcheckout" className="text-action">
+            <Link href="/join?next=%2Fcheckout" className="text-link">
               {tPilot("enterCode")}
             </Link>
           </div>
@@ -274,44 +338,61 @@ export function CheckoutView({
         {data?.onlinePaymentsPaused ? (
           <p
             role="status"
-            className="bg-accent-100 text-ink mb-2 rounded-lg p-3 text-sm font-semibold"
+            className="bg-awaiting-wash text-ink text-record rounded-control p-3 font-semibold"
           >
             {tFallback("onlinePaused")}
           </p>
         ) : null}
-        {methods.map((m) => (
-          <label
-            key={m}
-            className="bg-sheet-alt min-h-tap flex items-center gap-3 rounded-xl px-4 py-2"
-          >
-            <input
-              type="radio"
-              name="paymentMethod"
-              value={m}
-              checked={method === m}
-              onChange={() => setChosenMethod(m)}
-              className="accent-brand-800 size-5"
-            />
-            <span className="text-ink font-semibold">{t(`method.${m}`)}</span>
-          </label>
-        ))}
+        {data === undefined && quote.isFetching ? (
+          <Skeleton className="h-24 w-full" rounded="control" />
+        ) : null}
+        <div className="flex flex-col gap-2">
+          {methods.map((m) => (
+            <label
+              key={m}
+              className="border-rule bg-sheet min-h-tap rounded-control has-[:checked]:border-aura-ring has-[:checked]:bg-aura-wash has-[:focus-visible]:ring-action flex items-center gap-3 border px-3 py-2 has-[:focus-visible]:ring-2"
+            >
+              <span
+                aria-hidden
+                className="bg-sheet-alt text-ink rounded-control inline-flex size-9 shrink-0 items-center justify-center"
+              >
+                {m === "cod" ? (
+                  <Banknote className="size-5" />
+                ) : m === "card" ? (
+                  <CreditCard className="size-5" />
+                ) : (
+                  <Smartphone className="size-5" />
+                )}
+              </span>
+              <span className="text-body text-ink flex-1 font-semibold">{t(`method.${m}`)}</span>
+              <input
+                type="radio"
+                name="paymentMethod"
+                value={m}
+                checked={method === m}
+                onChange={() => setChosenMethod(m)}
+                className="accent-brand-800 size-5"
+              />
+            </label>
+          ))}
+        </div>
         {method ? (
-          <p className="text-ink-muted text-sm">
+          <p className="text-record text-ink-muted">
             {method === "cod" ? t("codNote") : t("onlineNote")}
           </p>
         ) : null}
       </fieldset>
 
-      <section aria-labelledby="promo" className="flex flex-col gap-2">
-        <h2 id="promo" className="text-ink text-lg font-bold">
+      <section aria-labelledby="promo" className={card}>
+        <h2 id="promo" className={heading}>
           {t("promo")}
         </h2>
         {promoCode && data?.promo ? (
-          <div className="flex items-center justify-between">
-            <span className="text-ink font-semibold">
+          <div className="bg-certified-wash rounded-control flex items-center justify-between px-3">
+            <span className="text-ink text-record font-semibold">
               {t("promoApplied", { code: data.promo.code })}
             </span>
-            <Button type="button" variant="ghost" onClick={() => setPromoCode(null)}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setPromoCode(null)}>
               {t("removePromo")}
             </Button>
           </div>
@@ -339,8 +420,8 @@ export function CheckoutView({
         {promoCode && data?.promoError ? <FormError message={data.promoError} /> : null}
       </section>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-ink mb-2 text-lg font-bold">{t("tip")}</legend>
+      <fieldset className={card}>
+        <legend className={cn(heading, "float-left w-full")}>{t("tip")}</legend>
         <div className="flex flex-wrap gap-2">
           {[0, ...TIP_PRESETS_CENTAVOS].map((amount) => (
             <button
@@ -354,39 +435,58 @@ export function CheckoutView({
             </button>
           ))}
         </div>
-        <p className="text-ink-muted text-sm">{t("tipNote")}</p>
+        <p className="text-record text-ink-muted">{t("tipNote")}</p>
       </fieldset>
 
-      {quote.isError ? <FormError message={quote.error.message} /> : null}
+      {quote.isError ? (
+        <StatePanel
+          icon={<CreditCard />}
+          tone="seal"
+          title={tCartApp("quoteFailed")}
+          lead={quote.error.message}
+          testId="checkout-quote-error"
+          action={
+            <Button type="button" variant="secondary" onClick={() => void quote.refetch()}>
+              {tCartApp("retry")}
+            </Button>
+          }
+        />
+      ) : null}
       {data ? (
-        <dl
-          className="flex flex-col gap-1"
-          data-testid="checkout-summary"
-          aria-busy={quote.isFetching}
-        >
-          <Row label={tCart("subtotal")} value={data.quote.subtotalCentavos} />
-          <Row label={tCart("delivery")} value={data.quote.deliveryFeeCentavos} />
-          {data.quote.smallOrderFeeCentavos > 0 ? (
-            <Row label={tCart("smallOrder")} value={data.quote.smallOrderFeeCentavos} />
-          ) : null}
-          {data.quote.serviceFeeCentavos > 0 ? (
-            <Row label={tCart("service")} value={data.quote.serviceFeeCentavos} />
-          ) : null}
-          {data.promo ? <Row label={t("discount")} value={-data.promo.discountCentavos} /> : null}
-          {data.tipCentavos > 0 ? <Row label={t("tipLine")} value={data.tipCentavos} /> : null}
-          <Row label={tCart("total")} value={data.totalCentavos} strong />
-        </dl>
-      ) : (
-        <p className="text-ink-muted">{tCart("pricing")}</p>
-      )}
+        <section aria-labelledby="checkout-summary-title" className={card}>
+          <h2 id="checkout-summary-title" className="text-label text-ink-muted">
+            {tCartApp("summary")}
+          </h2>
+          <dl
+            className="flex flex-col gap-2"
+            data-testid="checkout-summary"
+            aria-busy={quote.isFetching}
+          >
+            <Row label={tCart("subtotal")} value={data.quote.subtotalCentavos} />
+            <Row label={tCart("delivery")} value={data.quote.deliveryFeeCentavos} />
+            {data.quote.smallOrderFeeCentavos > 0 ? (
+              <Row label={tCart("smallOrder")} value={data.quote.smallOrderFeeCentavos} />
+            ) : null}
+            {data.quote.serviceFeeCentavos > 0 ? (
+              <Row label={tCart("service")} value={data.quote.serviceFeeCentavos} />
+            ) : null}
+            {data.promo ? <Row label={t("discount")} value={-data.promo.discountCentavos} /> : null}
+            {data.tipCentavos > 0 ? <Row label={t("tipLine")} value={data.tipCentavos} /> : null}
+            <Row label={tCart("total")} value={data.totalCentavos} strong />
+          </dl>
+          <p className="text-label text-ink-muted">{tApp("cancelNote", { store: store.name })}</p>
+        </section>
+      ) : quote.isFetching ? (
+        <Skeleton className="h-40 w-full" rounded="panel" aria-label={tCart("pricing")} />
+      ) : null}
       {data && !data.quote.deliverable ? <FormError message={tCart("notDeliverable")} /> : null}
       {error ? <FormError message={error} /> : null}
 
-      <div className="bg-sheet fixed inset-x-0 bottom-0 border-t px-4 py-3">
+      <div className="bg-sheet border-rule fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <Button
           type="submit"
-          size="lg"
-          className="mx-auto flex w-full max-w-screen-sm"
+          size="tap"
+          className="shadow-overlay mx-auto flex w-full max-w-screen-sm"
           disabled={!canPlace}
         >
           {placing
@@ -408,9 +508,16 @@ function Row({
   readonly strong?: boolean;
 }): JSX.Element {
   return (
-    <div className={`flex justify-between ${strong ? "text-ink text-lg font-bold" : "text-ink"}`}>
+    <div
+      className={cn(
+        "text-ink flex justify-between",
+        strong ? "border-rule text-title mt-1 border-t pt-3 font-semibold" : "text-body",
+      )}
+    >
       <dt>{label}</dt>
-      <dd>{value < 0 ? `−${formatPeso(-value)}` : formatPeso(value)}</dd>
+      <dd className="font-mono tabular-nums">
+        {value < 0 ? `−${formatPeso(-value)}` : formatPeso(value)}
+      </dd>
     </div>
   );
 }

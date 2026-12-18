@@ -22,14 +22,14 @@ export default async function MenuPage({
       <div className="flex flex-wrap gap-4">
         <Link
           href={`/merchant${storeId ? `?store=${storeId}` : ""}`}
-          className="text-action font-semibold"
+          className="text-link font-semibold"
         >
           ← {tMerchant("back")}
         </Link>
         {storeId ? (
           <Link
             href={`/merchant/menu/import?store=${storeId}`}
-            className="text-action inline-flex items-center gap-1 font-semibold underline"
+            className="text-link inline-flex items-center gap-1 font-semibold underline"
           >
             <Camera aria-hidden className="size-4" />
             {t("importLink")}

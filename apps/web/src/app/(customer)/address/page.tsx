@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -18,8 +18,9 @@ export default async function AddressPage({
 }: {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<JSX.Element> {
-  const [t, tCustomer, user, location, params] = await Promise.all([
+  const [t, tApp, tCustomer, user, location, params] = await Promise.all([
     getTranslations("Customer.address"),
+    getTranslations("CustomerApp.address"),
     getTranslations("Customer"),
     getSessionUser(),
     readDeliveryLocation(),
@@ -28,15 +29,17 @@ export default async function AddressPage({
   const showWaitlist = params.waitlist === "1" && location !== null;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-screen-sm flex-col gap-4 px-4 py-4">
-      <Link
-        href="/"
-        className="text-action min-h-tap inline-flex items-center gap-1 self-start font-semibold"
-      >
-        <ChevronLeft aria-hidden className="size-5" />
-        Klik Go
-      </Link>
-      <h1 className="text-ink text-2xl font-bold">{t("title")}</h1>
-      <p className="text-ink-muted">{t("lead")}</p>
+      <div className="flex items-center gap-2">
+        <Link
+          href="/"
+          aria-label={tApp("back")}
+          className="text-ink hover:bg-sheet-alt rounded-control size-tap inline-flex shrink-0 items-center justify-center"
+        >
+          <ArrowLeft aria-hidden className="size-5" />
+        </Link>
+        <h1 className="text-title text-ink">{t("title")}</h1>
+      </div>
+      <p className="text-record text-ink-muted -mt-2">{t("lead")}</p>
       {showWaitlist ? (
         <WaitlistForm pin={location.location} message={tCustomer("notInArea")} />
       ) : (

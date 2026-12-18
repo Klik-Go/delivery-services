@@ -34,4 +34,40 @@ export class SupabaseStaffAccountGateway implements IStaffAccountGateway {
     }
     return ok({ userId: data.user.id, tokenHash: data.properties.hashed_token });
   }
+
+  /**
+   * A one-time "choose your password" token for an existing account (an invite sent again).
+   * Generating it makes earlier links for the account stop working.
+   */
+  async recoveryLink(email: string): Promise<Result<{ tokenHash: string }, AppError>> {
+    const { data, error } = await this.admin.auth.admin.generateLink({ type: "recovery", email });
+    if (error) {
+      this.logger.error("supabase.recovery_link_failed", {
+        status: error.status,
+        code: error.code,
+      });
+      return err(new AppError("INTERNAL", "Could not create a new invite link."));
+    }
+    return ok({ tokenHash: data.properties.hashed_token });
+  }
+
+  /** Removes every authenticator app on the account, so the person sets one up again. */
+  async removeTotp(userId: string): Promise<Result<{ removed: number }, AppError>> {
+    const listed = await this.admin.auth.admin.mfa.listFactors({ userId });
+    if (listed.error) {
+      this.logger.error("supabase.mfa_list_failed", { status: listed.error.status, userId });
+      return err(new AppError("INTERNAL", "Could not reset two-step sign-in."));
+    }
+    let removed = 0;
+    for (const factor of listed.data.factors) {
+      if (factor.factor_type !== "totp") continue;
+      const deleted = await this.admin.auth.admin.mfa.deleteFactor({ id: factor.id, userId });
+      if (deleted.error) {
+        this.logger.error("supabase.mfa_delete_failed", { status: deleted.error.status, userId });
+        return err(new AppError("INTERNAL", "Could not reset two-step sign-in."));
+      }
+      removed += 1;
+    }
+    return ok({ removed });
+  }
 }

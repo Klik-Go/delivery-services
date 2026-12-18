@@ -30,10 +30,126 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | R2–R4 | Visual redesign — rider, merchant, admin desk | ✅ Done (merged) | [#38](https://github.com/Klik-Go/delivery-services/pull/38) | SurfaceShell, DeskShell index rail, SLA status marks, mono earnings; merged to `main` |
 | R5 | Visual redesign — polish | ✅ Done (merged) | [#39](https://github.com/Klik-Go/delivery-services/pull/39) | Filipino short labels, rider tabs, legal/consent, role-token sweep; see `docs/REDESIGN.md` |
 | — | Docs: use case diagram for live demo | 🟡 In progress (PR open) | [#43](https://github.com/Klik-Go/delivery-services/pull/43) | Assets under `docs/diagrams/use-case/`; linked from README + `docs/DEMO.md` |
+| 14.1 | Redesign — design system, dark mode, MagicRings | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#47](https://github.com/Klik-Go/delivery-services/pull/47) | Owner canvases (admin + customer); conflicts in Q39; fil strings need a native-speaker check |
+| 14.2a | Redesign — admin console shell + dashboard overview | ✅ Done (merged to `main` with 14.2b) | [Klik-Go/delivery-services#48](https://github.com/Klik-Go/delivery-services/pull/48) | Canvas gaps and choices in Q40; fil strings need a native-speaker check |
+| 14.2b | Redesign — admin operations (Orders, Sales, Riders, Merchants, Payouts) | ✅ Done (merged to `main` with #48) | [Klik-Go/delivery-services#49](https://github.com/Klik-Go/delivery-services/pull/49) | Deviations in Q41; fil strings need a native-speaker check |
+| 14.2c | Redesign — catalog and coverage (Product tags, Promo codes, Allowed areas) | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#53](https://github.com/Klik-Go/delivery-services/pull/53) | Deviations in Q43; fil strings need a native-speaker check |
+| 14.2d | Redesign — access (Users, Roles and permissions, Activity logs) | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#54](https://github.com/Klik-Go/delivery-services/pull/54) | Custom roles narrow Admin or Coordinator; choices in Q45; fil strings need a native-speaker check |
+| 14.2e | Redesign — Reports with scheduled reports | ⬜ Not started | | After 14.2d review |
+| 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
+| 14.4 | Chats and masked calls (customer, merchant, rider) | 🟡 In progress (PR open against `main`) | [Klik-Go/delivery-services#52](https://github.com/Klik-Go/delivery-services/pull/52) | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q44); fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.4 — Chats and masked calls (branch `phase-14-chats-calls`, parallel session)
+Started 2026-12-17 at the owner's request, from `main` after #51 merged, in parallel with 14.2c (admin session). Both sessions mark their own items here and keep the other session's entries when merging.
+Source: the owner-approved customer canvas (Chats tab, chat with the store, chat with the rider, masked call). Choices and gaps: OPEN_QUESTIONS Q44.
+- [x] Database: `chat_messages`, `chat_reads` and `call_requests` with RLS (the order's customer, its store team, its rider, coordinators and admins read; only the server writes), enums `chat_channel`, `chat_side`, `call_request_status`, a Realtime `chat` event on the order, store and rider topics, messages erased with the account and purged 30 days after the order closes (`purge-old-chats` cron); RLS visibility/write tests, Prisma schema, ERD and `LATEST_MIGRATION` regenerated
+- [x] `ChatService` (two conversations per order: customer ↔ store and customer ↔ rider; only the order's own people take part; the rider chat opens once a rider has the job; chats close 24 hours after the order ends; 500-character messages; unread counts and read marks) and `CallService` (private calls customer ↔ rider through an `ICallBridge` port; numbers never leave the server; every request recorded without a number), with fakes and unit tests
+- [x] Notifications: new messages alert with the order code only, never the message text (customer: push + inbox; store and rider: push)
+- [x] BFF: `GET /api/chats`, `GET /api/orders/[orderId]/chats`, `GET`/`POST /api/orders/[orderId]/chats/[channel]`, `POST /api/orders/[orderId]/chats/[channel]/read`, `POST /api/orders/[orderId]/call`
+- [x] Customer: Chats tab with unread badge (signed in), chat list with empty, loading and couldn't-load states, chat screen (order strip, quick replies, live updates with a polling fallback, closed state with Get help), contact panel on the order screen (Message the store, Message your rider, Call your rider) and the call sheet
+- [x] Store and rider: "Message the customer" on the order board and the rider job, the same chat screen, and "Call the customer" for riders
+- [x] Private calls: `UnconfiguredCallBridge` by default ("calls are not switched on yet"); `CALL_BRIDGE=fake` outside production for tests. No calling provider is connected (owner decision, Q44)
+- [x] Evidence: Vitest (core chat 25, adapters, web route tests; all unit tests passing locally with coverage), DB tests (292 passing locally), Cucumber `features/chats/chats-and-calls.feature` (4 scenarios passing locally), Playwright `e2e/chats.spec.ts` (Pixel 7 + desktop, axe light + dark for the Chats tab and the store chat; runs in CI); `next build` passes locally
+- [ ] Owner: choose a calling provider (Q44); native-speaker check of the `Chat` fil strings
+
+Next: owner review of the 14.4 PR and Q44.
+
+### Phase 14.3 — Redesign: customer app (branch `phase-14-customer-app`, parallel session)
+Started 2026-12-16 in a second session at the owner's request, in parallel with 14.2 (admin console, other session). Based on `main`; both sessions mark their own items here and keep the other session's entries when merging.
+Source: the owner-approved customer canvas (18 screens, light default + dark, with their states). Choices and gaps: OPEN_QUESTIONS Q42.
+- [x] Data for the new screens: `InboxService` (in-app notifications, unread count, mark read) and `TransactionService` (payments, refunds and reward savings; six months of spending in Manila months, integer centavos) with Prisma repositories, fakes and `GET /api/notifications`, `POST /api/notifications/read`, `GET /api/transactions`
+- [x] App bar: logo + wordmark, "Deliver to" address row, inbox bell with unread dot, cart badge; bottom tabs with the purple pill (Orders tab also covers Transactions, Account covers Rewards)
+- [x] Home: greeting card on MagicRings (text never on the rings), live order card with the six-step bar, categories (+ Pabili), offers rail; no-address, outside-our-area and no-stores states
+- [x] Notifications: All / Orders / Account filters, unread marks, mark all as read, older pages, push opt-in; loading, empty ("All caught up") and couldn't-load states
+- [x] Transactions: this month's spent / saved / refunded / tips (count-up), spending as a purple + sky bar chart ↔ table (same numbers), All / Payments / Refunds / Rewards / Tips, detail sheet with a link to the order; loading, nothing-yet and couldn't-load states; Orders ↔ Transactions tabs
+- [x] Support: every "Get help" opens `/support`, the KlikGo support page in an in-app web view with Done, "Open in your browser" and a "Call 911 first" line; loading, offline and not-set-up states; `NEXT_PUBLIC_SUPPORT_PAGE_URL` (https only; placeholder until set); CSP `frame-src` allows only that origin. No support forms, tickets or prefill (none existed in the customer app)
+- [x] Tracking: status card with live pulse, six-step progress in a panel, delivery PIN, free-cancel note, Get help, loading and error states (rider chat and masked call buttons are 14.4)
+- [x] Account: profile (masked number), rewards and referral code, Ordering (addresses, Pabili, Orders and transactions, Rewards), Preferences (Appearance, Light first; Notifications), Support and legal (Help opens the support page), data download and delete
+- [x] Route error boundary and floating offline notice for every customer screen
+- [x] Sign in: English / Filipino switch (kept in the `NEXT_LOCALE` cookie), +63 mobile field, terms and privacy line, "Sent to 0917 …" with Change number, visible 6-digit code label and a resend countdown
+- [x] Search: rounded search box, recent searches (remove one or clear all), "Look in" category chips, All / Dishes / Stores tabs with a count, filters sheet (sort, category, free delivery, open now); loading, offline, couldn't-load and no-match states (no match offers Pabili when it is on)
+- [x] Store menu: compact header (thumbnail, rating, arrival time, delivery fee, distance, open now or closed banner) without the large hero photo, which also brings the store page back over the Lighthouse 85 bar; purple pill category tabs, add cue on each dish, clearer cart bar
+- [x] Cart: back to the store, Clear, quantity stepper (bin at 1), "Add more from {store}", summary card, sticky "Go to checkout {total}"; loading, empty (Browse stores / Order again), no-address, couldn't-price, changed-items and not-deliverable states
+- [x] Checkout and Payment: checkout in cards (address, When, payment method rows with icons, promo, tip chips, summary with the cancel rule), offline note that holds Place order; the order screen shows the payment step: waiting for the wallet, confirming after return, receipt once paid, and "didn't go through" with a retry (`paymentStage` in `src/lib/payment-stage.ts`, unit tested)
+- [x] Orders: In progress cards with Track, Past orders with All / Delivered / Cancelled chips, status pills, Rate or Rated, Order again; loading, empty and couldn't-load states
+- [x] Add address: rounded place search, map in a panel, "Use my current location" with a drag hint, Home / Work / Other label chips, default-address switch, sticky Deliver here; outside the area shows the waitlist with "Pick another spot"
+- [x] Pabili: intro card, card sections (where to buy, list, spending limit with ₱500 / ₱1,000 / ₱2,000 chips, deliver to, fees), skip-if-unavailable note, no-address state
+- [x] Evidence: Vitest (core 603, web 102, ui 23 passing locally), Cucumber `features/customer/inbox-and-transactions.feature` (3 scenarios passing locally), Playwright `e2e/customer-app.spec.ts` (Pixel 7 + desktop, axe light + dark for sign in, search, store, cart, orders, address, inbox, transactions, support and account; screenshots via `E2E_SCREENSHOT_DIR`; runs in CI); existing customer, checkout, retention and Pabili specs keep their selectors; `next build` passes locally
+- Chats inbox, chat with the store, chat with the rider and masked calls: Phase 14.4 (not in this PR).
+
+All 18 canvas screens are built on this branch (the owner chose to add the remaining nine to PR #51 on 2026-12-16). Next: owner review of PR #51 and Q42, a native-speaker check of the `CustomerApp` fil strings, then 14.4 chats and masked calls.
+
+### Phase 14.2d — Redesign: access (branch `phase-14-admin-access`, from `main`)
+Source: admin canvas screens "Users", "Roles and permissions" and "Activity logs" (desktop + phone, light + dark). The owner chose roles that only narrow Admin or Coordinator, and to split Reports into 14.2e. Choices: OPEN_QUESTIONS Q45.
+- [x] Migration `20261218100000_console_roles.sql`: `console_roles` (name, base Admin or Coordinator, permission list checked against the base, archive), `user_roles.console_role_id` and `invites.console_role_id`, `audit_logs.ip`, `private.console_permissions()`; RLS visibility/write tests, a row in the test world; Prisma schema and ERD regenerated, `LATEST_MIGRATION` bumped.
+- [x] Core: the permission model (`ConsoleAccess`, built-in permissions per role, a custom role can't go beyond its base), `ConsoleRolesService`, `ConsoleUsersService` (invite, edit, disable / enable, remove a role, reset two-step, resend invite, self and last-full-admin guards), `ConsoleLogsService` (levels, CSV), sign-in auditing in `StaffAuthService` / `MfaService`; fakes and unit tests (core 98.6% lines).
+- [x] Adapters: `PrismaConsoleRoles`, `PrismaConsoleUsers`, `PrismaConsoleLogs`, `PrismaSignInAudit`, and the staff account gateway's sign-in link and authenticator reset; DB tests against the seeded database.
+- [x] BFF: `/api/admin/console/roles` (GET, POST, export, `[id]` PATCH, activity, archive, restore), `/api/admin/console/users` (GET, invite, export, assignable roles, `[id]` PATCH, activity, disable, enable, reset-two-step, resend-invite, `grants/[id]/remove`), `/api/admin/console/logs` (GET, export). One gate (`consoleGate` in `runRoute`) checks every `/api/admin/*` route against `API_RULES`.
+- [x] Screens: `/admin/users` (replaces `/admin/staff`, which now redirects), `/admin/roles`, `/admin/logs`, with rail items; the rail, pages and create / edit / delete buttons on the other console screens follow the viewer's permissions.
+- [x] Evidence: Cucumber `features/admin/console-access.feature` (7 scenarios; full suite passing locally); Playwright `e2e/console-access.spec.ts` (Pixel 7 + desktop, axe on list, drawer, form and dark; a narrowed admin sees only promo codes and is refused orders, then a disabled one is refused everything); screenshots `docs/screenshots/phase-14-{users,roles,logs}-*.png`.
+- [ ] Owner: confirm Q45; native-speaker check of the new `fil` strings (`ConsoleAccess`, `ConsoleUsers`, `ConsoleRoles`, `ConsoleLogs`, the two new rail items).
+- [ ] Later: hide the drawer buttons on the older screens for narrowed roles (the server already refuses them); an email provider for invites.
+
+Next: 14.2e Reports with scheduled reports, after review.
+
+### Phase 14.2c — Redesign: catalog and coverage (branch `phase-14-admin-catalog`, from `main`)
+Source: admin canvas screens "Product tags", "Promo codes", "Allowed areas" (desktop + phone, light + dark). How each Create / Edit / Delete maps to the business rules: OPEN_QUESTIONS Q43.
+- [x] Migration `20261217100000_product_tags_and_areas.sql`: `product_tags` (cuisine / dietary / category / badge, eight colours, visibility, archive) and `menu_item_tags` (store members tag their own items with live tags), RLS visibility/write tests, a row in the test world; zones gain `city`, `region` and `launches_on`. Prisma schema and ERD regenerated, `LATEST_MIGRATION` bumped, enum parity added.
+- [x] Core: `ConsoleTagsService`, `ConsolePromosService`, `ConsoleAreasService` (admins change; coordinators read their own areas), `promoStatus` / `areaStatus` rules, "Recent activity" from the audit log, audited CSV exports; fakes and unit tests (services ≥ 90% lines).
+- [x] Prisma read models (`PrismaConsoleTags`, `PrismaConsolePromos`, `PrismaConsoleAreas`, `PrismaEntityActivity`) with DB tests against the seeded database.
+- [x] BFF: `/api/admin/console/tags` (GET, POST, export, `[id]` PATCH, archive, restore), `/api/admin/console/promos` (GET, export, `[id]` PATCH, pause, resume, activity; create stays `POST /api/admin/promos`), `/api/admin/console/areas` (GET, POST, export, map, `[id]` PATCH, pause, resume, activity).
+- [x] Screens: `/admin/tags` (new rail item under Catalog and marketing, admins), `/admin/promos` (records screen replaces the old promo form), `/admin/zones` (Allowed areas: coverage map, list, add with a drawn outline; the zone editor for outlines, fee rules and coordinators moved to `/admin/zones/manage`, linked as "Outlines and fee rules").
+- [x] Design system: eight `tag-*` swatch tokens (light + dark, 3:1 graphic contrast tested); the confirm dialog has a "safe" tone for restore / resume; row actions take a hold icon (archive, pause) in place of the bin; console maps stay under the phone tab bar.
+- [x] Evidence: Cucumber `features/admin/console-catalog.feature` (6 scenarios; full suite 223 passing locally); Playwright `e2e/console-catalog.spec.ts` (Pixel 7 + desktop, axe on list, drawer, create form and dark; tag add → archive → restore, promo create → pause, coordinator read-only); screenshots `docs/screenshots/phase-14-{tags,promos,areas}-*.png`.
+- [ ] Owner: confirm Q43; native-speaker check of the new `fil` strings (`ConsoleTags`, `ConsolePromos`, `ConsoleAreas`, the new `Records` activity keys).
+- [ ] Later: the merchant menu screen to pick tags for an item (the database already lets store members tag their own items).
+
+Next: 14.2d access and insight (Users, Roles, Reports, Activity logs), after review.
+
+### Phase 14.2b — Redesign: admin operations (branch `phase-14-admin-operations`, stacked on 14.2a)
+Source: admin canvas screens "Orders", "Sales", "Riders", "Merchants", "Payouts" (desktop + phone, light + dark). How each Create / Edit / Delete maps to the business rules: OPEN_QUESTIONS Q41.
+- [x] Core console services (`ConsoleOrdersService`, `ManualOrderService`, `ConsoleSalesService`, `LedgerAdjustmentService`, `ConsoleRidersService`, `ConsoleMerchantsService`, `ConsolePayoutsService`) on ports with in-memory fakes and unit tests; shared paging, scope narrowing and audited CSV exports (`klikgo-<list>-<Manila date>.csv`, no phone or account numbers).
+- [x] Migrations: `manual_adjustments` ledger account and the `ledger_adjustments` table (RLS: admins read all, store owners and riders read their own, only the server writes; each adjustment can be reversed once), RLS visibility/write tests, Prisma schema and ERD regenerated, `LATEST_MIGRATION` bumped.
+- [x] Prisma read models for the five lists with DB tests against the seeded database.
+- [x] BFF: `GET /api/admin/console/{orders,sales,riders,merchants,payouts}` (+ `/export`), `POST /api/admin/orders` (manual order), `GET /api/admin/orders/customer`, `POST /api/admin/sales/adjustments` (+ `/[id]/reverse`), `GET /api/admin/sales/parties`, `PATCH /api/admin/stores/[id]`, `POST`/`PATCH` on riders, `POST /api/admin/merchant-applications`.
+- [x] Records kit (`components/console/records/`): header with Export CSV and Create, KPI grid, stage strip, tabs with counts, debounced search, filters, table (desktop) / cards (phone) with View / Edit / Delete, pagination, side drawer / bottom sheet, form and confirm dialogs with reasons, toasts.
+- [x] Screens: `/admin/orders` (live board → `/admin/orders/live`), `/admin/sales` (new rail item, admins), `/admin/riders` (KYC queue → `/admin/riders/review`), `/admin/stores` (applications in "Pending review"; `/admin/merchants` redirects there), `/admin/finance` (admins: payouts list; coordinators: cash hand-in; weekly console → `/admin/finance/weekly`).
+- [x] Evidence: Cucumber `features/admin/console-records.feature` (5 scenarios); Playwright `e2e/console-records.spec.ts` (Pixel 7 + desktop, axe on list, drawer, create form, dark; adjust-and-reverse and suspend-and-reactivate flows); screenshots `docs/screenshots/phase-14-{orders,sales,riders,merchants,payouts}-*.png`.
+- [ ] Owner: confirm Q41; native-speaker check of the new `fil` strings (`Records`, `ConsoleOrders`, `ConsoleSales`, `ConsoleRiders`, `ConsoleMerchants`, `ConsolePayouts`).
+
+Next: 14.2c catalog and coverage (Product tags, Promo codes, Allowed areas).
+
+### Phase 14.2a — Redesign: admin console shell and dashboard overview (branch `phase-14-admin-console`, stacked on 14.1)
+Source: admin canvas screens "Dashboard overview" (desktop + phone, light + dark). Choices and canvas items with no data source: OPEN_QUESTIONS Q40.
+- [x] Core `ConsoleOverviewService` (+ `IConsoleOverviewQuery` port, fake, 10 unit tests): today vs the same hours of the same weekday last week (Manila days), delivery time vs the 30-min target, cancellation rate in points, lunch and dinner peaks, rider fleet split, areas where demand outruns riders (> 3 live orders per online rider, or orders with no rider), attention list; coordinators see only their zones and no payouts or promo codes.
+- [x] Core `ConsoleSearchService` (+ port, fake, 5 unit tests) and `ConsoleSearchQuerySchema` (2–64 chars, no control characters): orders by code, merchants and riders by name, staff and promo codes for admins only; never matches or returns phone numbers or emails.
+- [x] Prisma read models `PrismaConsoleOverview` and `PrismaConsoleSearch` with DB tests against the seeded database (scope narrowing, literal `%`/`_`, no contact details in results).
+- [x] BFF: `GET /api/admin/overview`, `GET /api/admin/search?q=`.
+- [x] `<ConsoleShell />`: 248px rail (logo + ADMIN chip, canvas groups with icons, user card with sign-out), top bar (breadcrumb, global search, theme toggle, attention bell); phone top bar, bottom tabs Home / Orders / Riders / Merchants / More, and a More sheet (native `<dialog>`) with the user card and every section. Replaces `DeskShell` + `ConsoleNav`.
+- [x] `/admin` is the canvas overview (MagicRings hero, live counts, four KPI cards with sparklines, orders by hour, rider fleet, live orders table/cards, needs your attention); the live board moved to `/admin/orders`.
+- [x] MagicRings hides its canvas when WebGL is off (Chrome drew a broken-canvas glyph).
+- [x] Evidence: Cucumber `features/admin/console-overview.feature` (4 scenarios); Playwright `e2e/admin-console.spec.ts` (Pixel 7 + desktop, axe in light and dark); screenshots `docs/screenshots/phase-14-console-*.png`.
+- [ ] Owner: confirm Q40; native-speaker check of the new `fil` strings (`Console`, `Overview`).
+
+Next: 14.2b operations (Orders, Sales, Riders, Merchants, Payouts), stacked on this branch.
+
+### Phase 14.1 — Redesign: design system, dark mode, MagicRings (branch `phase-14-design-system`)
+Source: the owner-approved admin and customer canvases (2026-12). Plan: docs/REDESIGN.md "Phase 14". Conflicts with the old brand rules and the choices made: OPEN_QUESTIONS Q39.
+- [x] Tokens: purple MagicRings layer (`magic-inner` `#A855F7` → `magic-outer` `#6366F1`, `aura`, `aura-strong`, `aura-wash`, `aura-ring`), chart pair `chart-purple` + `chart-sky`, `link`, `wordmark`, canvas palette for light, full `.dark` restatement; `tokens.ts` mirrors (`DARK_COLORS`, `themeColors()`, `MAGIC_RINGS`).
+- [x] `tokens.test.ts` (94 tests): every contrast rule in both themes, buttons stay action blue and never purple, chart purple vs sky ΔE ≥ 25 under protan/deutan/tritan simulation (purple + indigo rejected).
+- [x] Space Grotesk headings (`@fontsource/space-grotesk` 5.3.1, self-hosted); radii 12/16; aura focus ring; `shadow-aura`; `.spotlight`, `.lift`, `animate-sheet-in`, `animate-rise`, `animate-live-pulse` (all off under reduced motion).
+- [x] Dark mode: `kg_theme` cookie read by the root layout (no flash, no inline script); Account → Appearance (Light first, then Dark); one-tap toggle in the admin, merchant and rider app bars.
+- [x] `<MagicRings />` in `packages/ui` (WebGL2, idle-loaded, paused off-screen, still frame under reduced motion, off on software renderers and Save-Data, no inline styles) behind every `/auth/*` page (customer and staff sign-in) and the `/admin` overview heading; `<CountUp />`.
+- [x] Performance budget: `pnpm lighthouse` now also audits `/auth/sign-in`: performance 98, accessibility 100, best practices 96 (store page 99/100/96, home 100/98/100). The first run without the software-renderer guard scored 71 (TBT 2.8 s), which is why the guard exists.
+- [x] Dark-mode sweep of existing screens: link text → `link`, hard-coded whites and ramp tints → role tokens, app-bar hovers for the white bar.
+- [x] Evidence: Cucumber `features/appearance/appearance.feature` (5 scenarios); Playwright `e2e/appearance.spec.ts` + `e2e/brand.spec.ts` (Pixel 7 + desktop, axe in light and dark); screenshots `docs/screenshots/phase-14-*.png`.
+- [ ] Owner: confirm Q39 choices; native-speaker check of the new `fil` strings (Appearance, console eyebrow).
+
+Next: 14.2 admin console, after review.
+
 ### Phase 0 — Foundations (branch `phase-0-foundations`)
 Acceptance (docs/BUILD_PLAN.md §6):
 - [x] `pnpm i && pnpm dev` runs. Verified locally: `/` 200, `/api/health` → `{"data":{"status":"ok"}}`.
@@ -337,7 +453,7 @@ Deliverables (docs/BUILD_PLAN.md §4 and §6 "Later phases"; rules in OPEN_QUEST
 - [x] Evidence: unit tests `pabili.test.ts`; DB tests `pabili.db.test.ts`, `pabili-repositories.db.test.ts`, RLS visibility and write tests; 6 Cucumber scenarios; Playwright `e2e/pabili.spec.ts` (Pixel 7 + desktop, axe). Screenshots: `docs/screenshots/phase-13-pabili-*.png`.
 - [ ] Owner: confirm the rules (Q38) and switch `pabili` on in Settings when wanted.
 
-Next: wait for review; later phases (14+) per BUILD_PLAN §6.
+Next: Phase 14 redesign (see above).
 
 ### R0 — Visual redesign: design system (branch `cursor/visual-redesign-tokens-f981`)
 Owner-approved plan (operations-room structure, Klik Go colours). Defaults chosen for open decisions:

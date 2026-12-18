@@ -201,6 +201,57 @@ describeDb("row-level security: who can see which rows", () => {
     expect(await seen("customer1", payouts, [[w.merchantA, w.merchantB]])).toEqual([]);
   });
 
+  it("product tags: everyone sees live visible tags; hidden and archived ones only admins", async () => {
+    const q = `select id from public.product_tags where id = any($1)`;
+    const all = [Object.values(w.tags)];
+    for (const viewer of ["anon", "customer1", "ownerA", "riderA1", "coordA"] as const) {
+      expect(await seen(viewer, q, all), viewer).toEqual([w.tags.live]);
+    }
+    expect(await seen("admin", q, all)).toEqual(sorted(...Object.values(w.tags)));
+  });
+
+  it("console roles: admins only", async () => {
+    const q = `select id from public.console_roles where id = $1`;
+    expect(await seen("admin", q, [w.consoleRole])).toEqual([w.consoleRole]);
+    // Anonymous visitors have no grant on the table at all.
+    for (const viewer of ["coordA", "ownerA", "riderA1", "customer1"] as const) {
+      expect(await seen(viewer, q, [w.consoleRole]), viewer).toEqual([]);
+    }
+  });
+
+  it("a disabled admin or store member holds no role, so they see only what anyone sees", async () => {
+    await db().query(`update public.profiles set status = 'suspended' where id = any($1)`, [
+      [w.users.admin, w.users.ownerA],
+    ]);
+    expect(
+      await seen("admin", `select id from public.console_roles where id = $1`, [w.consoleRole]),
+    ).toEqual([]);
+    const orders = `select id from public.orders where id = any($1)`;
+    expect(await seen("admin", orders, [[w.order1, w.order2]])).toEqual([]);
+    expect(await seen("ownerA", orders, [[w.order1, w.order3]])).toEqual([]);
+    // Staff of the same store still work.
+    expect(await seen("staffA", orders, [[w.order1]])).toEqual([w.order1]);
+  });
+
+  it("menu item tags show only where both the item and the tag are visible", async () => {
+    const q = `select tag_id as id from public.menu_item_tags where menu_item_id = $1`;
+    for (const viewer of ["anon", "customer1", "staffA", "ownerB"] as const) {
+      expect(await seen(viewer, q, [w.items.A]), viewer).toEqual([w.tags.live]);
+    }
+    expect(await seen("admin", q, [w.items.A])).toEqual(sorted(...Object.values(w.tags)));
+  });
+
+  it("ledger adjustments: the store owner, the rider and admins only", async () => {
+    const q = `select distinct party_id as id from public.ledger_adjustments where party_id = any($1)`;
+    const parties = [[w.merchantA, w.merchantB, w.riders.A1, w.riders.B]];
+    expect(await seen("ownerA", q, parties)).toEqual([w.merchantA]);
+    expect(await seen("riderA1", q, parties)).toEqual([w.riders.A1]);
+    expect(await seen("admin", q, parties)).toHaveLength(4);
+    for (const viewer of ["staffA", "coordA", "customer1"] as const) {
+      expect(await seen(viewer, q, parties), viewer).toEqual([]);
+    }
+  });
+
   it("payout accounts and payout lines: the owner, the rider and admins only", async () => {
     const parties = [[w.merchantA, w.merchantB, w.riders.A1, w.riders.B]];
     const accounts = `select party_id as id from public.payout_accounts where party_id = any($1)`;
@@ -288,6 +339,66 @@ describeDb("row-level security: who can see which rows", () => {
     const q = `select event_id as id from public.webhook_events where event_id = 'evt_test_1'`;
     expect(await seen("admin", q)).toEqual([]);
     expect(await seen("customer1", q)).toEqual([]);
+  });
+
+  /** Like `seen`, with the sign-in strength staff need (aal2) or a single factor (aal1). */
+  async function seenAt(
+    viewer: keyof World["users"],
+    aal: "aal1" | "aal2",
+    sql: string,
+    params: unknown[] = [],
+  ): Promise<string[]> {
+    await db().query("select set_config('request.jwt.claims', $1, true)", [
+      JSON.stringify({ sub: w.users[viewer], role: "authenticated", aal }),
+    ]);
+    await db().query("set local role authenticated");
+    try {
+      return await ids(db(), sql, params);
+    } finally {
+      await db().query("reset role");
+    }
+  }
+
+  it("order chats: the customer sees both, the store its own chat, the rider only theirs", async () => {
+    const q = `select distinct order_id || ':' || channel as id from public.chat_messages
+                where order_id = any($1)`;
+    const both = [[w.order1, w.order2]];
+    expect(await seenAt("customer1", "aal1", q, both)).toEqual(
+      sorted(`${w.order1}:rider`, `${w.order1}:store`),
+    );
+    expect(await seenAt("customer2", "aal1", q, both)).toEqual([`${w.order2}:store`]);
+    // Store staff need a second factor, and never see the rider chat.
+    expect(await seenAt("ownerA", "aal2", q, both)).toEqual([`${w.order1}:store`]);
+    expect(await seenAt("staffA", "aal2", q, both)).toEqual([`${w.order1}:store`]);
+    expect(await seenAt("ownerA", "aal1", q, both)).toEqual([]);
+    expect(await seenAt("ownerB", "aal2", q, both)).toEqual([`${w.order2}:store`]);
+    // The rider sees the chat they are part of, and no store chat.
+    expect(await seenAt("riderA1", "aal1", q, both)).toEqual([`${w.order1}:rider`]);
+    for (const viewer of ["riderA2", "riderB"] as const)
+      expect(await seenAt(viewer, "aal1", q, both), viewer).toEqual([]);
+    expect(await seenAt("coordA", "aal2", q, both)).toEqual(
+      sorted(`${w.order1}:rider`, `${w.order1}:store`),
+    );
+    expect(await seenAt("coordB", "aal2", q, both)).toEqual([`${w.order2}:store`]);
+    expect(await seenAt("admin", "aal2", q, both)).toHaveLength(3);
+    // Anonymous visitors have no grant on chats at all.
+    const anon = await asUser(db(), null, () => failureOf(db(), () => db().query(q, both)));
+    expect(anon).toMatch(/permission denied/);
+  });
+
+  it("chat read marks belong to one person; call requests to the caller and support", async () => {
+    const reads = `select user_id as id from public.chat_reads where order_id = any($1)`;
+    const both = [[w.order1, w.order2]];
+    expect(await seenAt("customer1", "aal1", reads, both)).toEqual([w.users.customer1]);
+    expect(await seenAt("customer2", "aal1", reads, both)).toEqual([w.users.customer2]);
+    expect(await seenAt("admin", "aal2", reads, both)).toEqual([]);
+
+    const calls = `select order_id as id from public.call_requests where order_id = $1`;
+    expect(await seenAt("customer1", "aal1", calls, [w.order4])).toEqual([w.order4]);
+    expect(await seenAt("coordA", "aal2", calls, [w.order4])).toEqual([w.order4]);
+    expect(await seenAt("admin", "aal2", calls, [w.order4])).toEqual([w.order4]);
+    for (const viewer of ["customer2", "riderA1", "ownerA", "coordB"] as const)
+      expect(await seenAt(viewer, "aal2", calls, [w.order4]), viewer).toEqual([]);
   });
 
   it("ratings: the author and the rated store see a rating; others do not", async () => {

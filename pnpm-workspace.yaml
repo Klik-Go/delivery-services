@@ -23,5 +23,11 @@ allowBuilds:
 overrides:
   # GHSA-7589-6fvf-x4pw (high, ReDoS) via prisma > @prisma/config > effect.
   effect: 3.22.4
-  # GHSA-ghv9-86vm-4v8m (critical, Windows command injection) via eslint / @prisma/dev.
+  # GHSA-ghv9-86vm-4v8m and two related advisories (critical/high, Windows command and argument
+  # injection) via eslint > cross-spawn.
   cross-spawn: 7.1.2
+  # GHSA (high, memory exhaustion via unbounded pong replies) via lighthouse > puppeteer-core > ws.
+  ws: 8.23.2
+  # GHSA-p4f5-76q4-ffq7 (critical, network-exposed dev server allows remote code execution) via
+  # vitest > vite.
+  vite: 8.3.8

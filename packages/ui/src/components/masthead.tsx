@@ -31,7 +31,7 @@ export function Masthead({
   return (
     <header
       className={cn(
-        "bg-masthead text-masthead-ink print:hidden",
+        "bg-masthead text-masthead-ink border-rule border-b print:hidden",
         density === "compact" ? "px-4 py-3" : "px-6 py-3",
         className,
       )}

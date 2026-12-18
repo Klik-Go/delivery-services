@@ -1,13 +1,27 @@
 import { UnauthorizedError, ValidationError, type AppError } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
-import type { IAuthGateway, IRateLimiter, MfaStatus, RateLimitRule, TotpEnrollment } from "./ports";
+import type {
+  IAuthGateway,
+  IRateLimiter,
+  ISignInAudit,
+  MfaStatus,
+  RateLimitRule,
+  TotpEnrollment,
+} from "./ports";
 
 /** TOTP guesses per account. */
 export const TOTP_VERIFY_PER_USER: RateLimitRule = { limit: 10, windowSeconds: 900 };
 
 /** TOTP enrolment and verification for staff (AAL2). */
 export class MfaService {
-  constructor(private readonly deps: { gateway: IAuthGateway; rateLimiter: IRateLimiter }) {}
+  constructor(
+    private readonly deps: {
+      gateway: IAuthGateway;
+      rateLimiter: IRateLimiter;
+      /** Writes completed staff sign-ins to the activity log. */
+      signIns?: ISignInAudit;
+    },
+  ) {}
 
   /** Whether the session already passed TOTP and which factor to challenge. */
   status(): Promise<Result<MfaStatus, AppError>> {
@@ -53,6 +67,8 @@ export class MfaService {
     }
     if (!factorId) return err(new UnauthorizedError("Set up an authenticator app first."));
     const verified = await this.deps.gateway.verifyTotp(factorId, input.code.trim());
-    return verified.ok ? ok(undefined) : verified;
+    if (!verified.ok) return verified;
+    await this.deps.signIns?.signedIn(input.userId);
+    return ok(undefined);
   }
 }
