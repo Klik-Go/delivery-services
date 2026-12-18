@@ -205,6 +205,31 @@ export const PRODUCT_TAG_COLORS = [
 export const ProductTagColorSchema = z.enum(PRODUCT_TAG_COLORS);
 export type ProductTagColor = z.infer<typeof ProductTagColorSchema>;
 
+/** What a customer's support message is about (Phase 14.5, the in-app "Get help" form). */
+export const SUPPORT_TOPICS = [
+  "order_problem",
+  "payment_refund",
+  "rider",
+  "store",
+  "account",
+  "other",
+] as const;
+export const SupportTopicSchema = z.enum(SUPPORT_TOPICS);
+export type SupportTopic = z.infer<typeof SupportTopicSchema>;
+
+/** A support message is open until someone in the console marks it resolved. */
+export const SUPPORT_MESSAGE_STATUSES = ["open", "resolved"] as const;
+export const SupportMessageStatusSchema = z.enum(SUPPORT_MESSAGE_STATUSES);
+export type SupportMessageStatus = z.infer<typeof SupportMessageStatusSchema>;
+
+/**
+ * Whether a support message reached the Google Sheet: off (no Sheet is set up), copied, or
+ * failed (the console can try again).
+ */
+export const SUPPORT_SHEET_COPIES = ["off", "copied", "failed"] as const;
+export const SupportSheetCopySchema = z.enum(SUPPORT_SHEET_COPIES);
+export type SupportSheetCopy = z.infer<typeof SupportSheetCopySchema>;
+
 /** Every enum above, keyed by its Postgres type name (used by the DB parity test). */
 export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   app_role: APP_ROLES,
@@ -237,6 +262,9 @@ export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   call_request_status: CALL_REQUEST_STATUSES,
   product_tag_type: PRODUCT_TAG_TYPES,
   product_tag_color: PRODUCT_TAG_COLORS,
+  support_topic: SUPPORT_TOPICS,
+  support_message_status: SUPPORT_MESSAGE_STATUSES,
+  support_sheet_copy: SUPPORT_SHEET_COPIES,
 };
 
 /**

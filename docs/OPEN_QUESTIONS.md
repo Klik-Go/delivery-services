@@ -4,6 +4,18 @@ Agents add items here when a decision is blocked, docs conflict, or the plan cou
 
 ## Open
 
+### Q46. Support messages 14.5: Google Sheet setup and other choices (please confirm)
+- **What is built (your choice, 2026-12-18: "Built into KlikGo").** Get help is now a form inside the app: a topic, one of the customer's recent orders (picked for them when they tap Get help on an order) and a message of 10 to 1,000 characters. Each message gets a reference like `SUP-7QK2MD`, shows under "Your messages" with Open or Resolved, and lands in the console's new **Support messages** inbox (admins see all; a coordinator sees their own zone's order messages only; general messages go to admins). Staff mark a message done with a note, which is audited.
+- **Google Sheet (you set it up).** Each new message is also added as one row to a Google Sheet: received time (Manila), reference, topic, order code, the customer's **first name only**, and the message text. No phone number, surname or address goes to the Sheet. Until both settings are in Vercel the copy is off and the inbox says "Sheet not set up"; a failed copy never loses the message, and the inbox has **Copy to the Sheet again**. Setup:
+  1. In Google Cloud (any project), create a **service account** and download its **JSON key**.
+  2. Make a Google Sheet, add a header row (`Received (Manila)`, `Reference`, `Topic`, `Order`, `Customer`, `Message`) and **Share** it with the service account's email as **Editor**.
+  3. In Vercel, add `GOOGLE_SERVICE_ACCOUNT_JSON` (the whole key file on one line) and `SUPPORT_SHEET_ID` (the Sheet's link or id), optionally `SUPPORT_SHEET_TAB`, then redeploy. The Google Sheets API must be enabled in that Cloud project.
+- **Replies happen outside the app.** The inbox shows the customer's name and mobile number so staff can text or call back; there is no in-app reply yet. Tell us if you want replies inside the app (for example as an inbox notification).
+- **Sign-in required.** Only signed-in customers can send, so we know who to get back to; signed-out visitors see a sign-in prompt. A customer can send 5 messages an hour.
+- **Keeping messages.** Messages are deleted with the customer's account. Rows already copied to the Sheet stay there until you delete them, so your privacy notice should mention the Sheet, and deleted accounts' rows should be cleared by hand. We have not set an automatic purge; tell us how long to keep resolved messages.
+- **Your help page.** If `NEXT_PUBLIC_SUPPORT_PAGE_URL` is set, the form links to it ("Visit the KlikGo help page"), which still opens in the in-app web view at `/support/help`.
+- **Calls stay off** (Q44), as you asked: "leave it be for now".
+
 ### Q45. Admin access 14.2d: custom roles, users and the activity log (please confirm)
 - **Custom roles only narrow (your choice, 2026-12-17).** A custom role is built on **Admin** (all areas) or **Coordinator** (one area) and can only switch console sections off, never add rights the base role lacks. The check is central: every `/api/admin/*` route (`API_RULES` in `lib/console-rules.ts`), every console page, the rail and the create / edit / delete buttons. Row-level security in the database stays the outer limit, so a custom role can never reach rows its base role can't. The **built-in roles are read-only** (the code and RLS define them). The **Dashboard and the overview** stay open to everyone who can open the console.
 - **Permissions.** The canvas's 52 permissions became **45**: 11 sections × View / Create / Edit / Delete, plus View for Activity logs (a log can't be created, changed or deleted). Tools outside the matrix (Settings, system health, pilot invites) need **full admin**: a custom role never opens them.

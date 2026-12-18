@@ -37,10 +37,24 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.2e | Redesign — Reports with scheduled reports | ⬜ Not started | | After 14.2d review |
 | 14.3 | Redesign — customer app (18 screens, every state) | 🟡 In progress (parallel session, PR open against `main`) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | 🟡 In progress (PR open against `main`) | [Klik-Go/delivery-services#52](https://github.com/Klik-Go/delivery-services/pull/52) | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q44); fil strings need a native-speaker check |
+| 14.5 | Support messages (in-app Get help form + Google Sheet copy) | 🟡 In review (PR open against `main`) | _PR link added once opened_ | Built at the owner's request (2026-12-18). Sheet copy is off until the owner adds a Google service account key in Vercel (Q46); fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.5 — Support messages (branch `claude/project-thread-lsw82z`, parallel session)
+Started 2026-12-18 at the owner's request ("the messages from contact support page save them into spreadsheets", built into KlikGo), from `main` after #54. Choices and the owner's Google setup: OPEN_QUESTIONS Q46.
+- [x] Database: `support_messages` with RLS (the sender, the zone's coordinator and admins read, with a second factor for staff; only the server writes), enums `support_topic`, `support_message_status`, `support_sheet_copy`, messages erased with the account; RLS visibility/write tests and `support-messages.db.test.ts`, Prisma schema, ERD and `LATEST_MIGRATION` regenerated
+- [x] `SupportService` (send with a 5-an-hour limit, only about the customer's own orders; console inbox scoped by zone; resolve and "copy again", both audited) with fakes and unit tests
+- [x] Google Sheet copy: `GoogleSheetsSupportSheet` (service-account JWT signed with Node's crypto, no new dependency; values written as plain text, first name only) and `UnconfiguredSupportSheet` (off until `GOOGLE_SERVICE_ACCOUNT_JSON` and `SUPPORT_SHEET_ID` are set)
+- [x] BFF: `GET`/`POST /api/support/messages`, `GET /api/admin/support`, `POST /api/admin/support/[messageId]/resolve`, `POST /api/admin/support/[messageId]/copy-again` (console rules `orders.view` / `orders.edit`)
+- [x] Customer: Get help is now the in-app form (topic chips, order picker prefilled from an order's Get help, message, 911 line, signed-out, loading, error, offline and sent states, "Your messages"); the old help page web view moved to `/support/help`
+- [x] Console: Support messages inbox (To answer / Done, customer name and number, order link, Sheet status, mark done with a note, copy to the Sheet again) under More tools
+- [x] Evidence: see the PR (Vitest, DB tests, Cucumber `features/customer/support-messages.feature`, Playwright `e2e/support.spec.ts`)
+- [ ] Owner: create the Google service account and Sheet, add the keys in Vercel (Q46); native-speaker check of the new fil strings
+
+Next: owner review of the 14.5 PR and Q46.
+
 ### Phase 14.4 — Chats and masked calls (branch `phase-14-chats-calls`, parallel session)
 Started 2026-12-17 at the owner's request, from `main` after #51 merged, in parallel with 14.2c (admin session). Both sessions mark their own items here and keep the other session's entries when merging.
 Source: the owner-approved customer canvas (Chats tab, chat with the store, chat with the rider, masked call). Choices and gaps: OPEN_QUESTIONS Q44.

@@ -467,6 +467,7 @@ model orders {
   referrals                                               referrals[]
   refunds                                                 refunds[]
   rider_location_breadcrumbs                              rider_location_breadcrumbs[]
+  support_messages                                        support_messages[]
   support_tickets                                         support_tickets[]
 
   @@index([customer_id, created_at(sort: Desc)], map: "orders_customer_idx")
@@ -536,55 +537,57 @@ model payouts {
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model profiles {
-  id                                                String                      @id @db.Uuid
-  full_name                                         String?
-  phone                                             String?                     @unique
-  email                                             String?
-  locale                                            String                      @default("en")
-  status                                            profile_status              @default(active)
-  created_at                                        DateTime                    @default(now()) @db.Timestamptz(6)
-  updated_at                                        DateTime                    @default(now()) @db.Timestamptz(6)
-  rating_avg                                        Decimal                     @default(0) @db.Decimal(3, 2)
-  rating_count                                      Int                         @default(0)
-  referral_code                                     String?                     @unique
-  addresses                                         addresses[]
-  call_requests                                     call_requests[]
-  chat_messages                                     chat_messages[]
-  chat_reads                                        chat_reads[]
-  cod_remittances                                   cod_remittances[]
-  consents                                          consents[]
-  console_roles                                     console_roles[]
-  device_push_subscriptions                         device_push_subscriptions[]
-  feature_flags                                     feature_flags[]
-  invites_invites_accepted_byToprofiles             invites[]                   @relation("invites_accepted_byToprofiles")
-  invites_invites_invited_byToprofiles              invites[]                   @relation("invites_invited_byToprofiles")
-  ledger_adjustments                                ledger_adjustments[]
-  loyalty_stamps                                    loyalty_stamps[]
-  merchant_applications                             merchant_applications[]
-  merchants                                         merchants[]
-  notifications                                     notifications[]
-  order_support_notes                               order_support_notes[]
-  orders_orders_cancelled_byToprofiles              orders[]                    @relation("orders_cancelled_byToprofiles")
-  orders_orders_customer_idToprofiles               orders[]                    @relation("orders_customer_idToprofiles")
-  payout_accounts                                   payout_accounts[]
-  payouts                                           payouts[]
-  pilot_invites_pilot_invites_created_byToprofiles  pilot_invites[]             @relation("pilot_invites_created_byToprofiles")
-  pilot_invites_pilot_invites_redeemed_byToprofiles pilot_invites?              @relation("pilot_invites_redeemed_byToprofiles")
-  product_tags                                      product_tags[]
-  users                                             users                       @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  promo_redemptions                                 promo_redemptions[]
-  promos                                            promos[]
-  ratings                                           ratings[]
-  referrals_referrals_referee_idToprofiles          referrals?                  @relation("referrals_referee_idToprofiles")
-  referrals_referrals_referrer_idToprofiles         referrals[]                 @relation("referrals_referrer_idToprofiles")
-  refunds                                           refunds[]
-  rider_kyc_documents                               rider_kyc_documents[]
-  riders                                            riders?
-  settlement_runs                                   settlement_runs[]
-  support_tickets                                   support_tickets[]
-  user_roles_user_roles_granted_byToprofiles        user_roles[]                @relation("user_roles_granted_byToprofiles")
-  user_roles_user_roles_user_idToprofiles           user_roles[]                @relation("user_roles_user_idToprofiles")
-  zones                                             zones[]
+  id                                                      String                      @id @db.Uuid
+  full_name                                               String?
+  phone                                                   String?                     @unique
+  email                                                   String?
+  locale                                                  String                      @default("en")
+  status                                                  profile_status              @default(active)
+  created_at                                              DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                                              DateTime                    @default(now()) @db.Timestamptz(6)
+  rating_avg                                              Decimal                     @default(0) @db.Decimal(3, 2)
+  rating_count                                            Int                         @default(0)
+  referral_code                                           String?                     @unique
+  addresses                                               addresses[]
+  call_requests                                           call_requests[]
+  chat_messages                                           chat_messages[]
+  chat_reads                                              chat_reads[]
+  cod_remittances                                         cod_remittances[]
+  consents                                                consents[]
+  console_roles                                           console_roles[]
+  device_push_subscriptions                               device_push_subscriptions[]
+  feature_flags                                           feature_flags[]
+  invites_invites_accepted_byToprofiles                   invites[]                   @relation("invites_accepted_byToprofiles")
+  invites_invites_invited_byToprofiles                    invites[]                   @relation("invites_invited_byToprofiles")
+  ledger_adjustments                                      ledger_adjustments[]
+  loyalty_stamps                                          loyalty_stamps[]
+  merchant_applications                                   merchant_applications[]
+  merchants                                               merchants[]
+  notifications                                           notifications[]
+  order_support_notes                                     order_support_notes[]
+  orders_orders_cancelled_byToprofiles                    orders[]                    @relation("orders_cancelled_byToprofiles")
+  orders_orders_customer_idToprofiles                     orders[]                    @relation("orders_customer_idToprofiles")
+  payout_accounts                                         payout_accounts[]
+  payouts                                                 payouts[]
+  pilot_invites_pilot_invites_created_byToprofiles        pilot_invites[]             @relation("pilot_invites_created_byToprofiles")
+  pilot_invites_pilot_invites_redeemed_byToprofiles       pilot_invites?              @relation("pilot_invites_redeemed_byToprofiles")
+  product_tags                                            product_tags[]
+  users                                                   users                       @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  promo_redemptions                                       promo_redemptions[]
+  promos                                                  promos[]
+  ratings                                                 ratings[]
+  referrals_referrals_referee_idToprofiles                referrals?                  @relation("referrals_referee_idToprofiles")
+  referrals_referrals_referrer_idToprofiles               referrals[]                 @relation("referrals_referrer_idToprofiles")
+  refunds                                                 refunds[]
+  rider_kyc_documents                                     rider_kyc_documents[]
+  riders                                                  riders?
+  settlement_runs                                         settlement_runs[]
+  support_messages_support_messages_customer_idToprofiles support_messages[]          @relation("support_messages_customer_idToprofiles")
+  support_messages_support_messages_resolved_byToprofiles support_messages[]          @relation("support_messages_resolved_byToprofiles")
+  support_tickets                                         support_tickets[]
+  user_roles_user_roles_granted_byToprofiles              user_roles[]                @relation("user_roles_granted_byToprofiles")
+  user_roles_user_roles_user_idToprofiles                 user_roles[]                @relation("user_roles_user_idToprofiles")
+  zones                                                   zones[]
 
   @@schema("public")
 }
@@ -841,6 +844,7 @@ model zones {
   orders                orders[]
   promos                promos[]
   riders                riders[]
+  support_messages      support_messages[]
   support_tickets       support_tickets[]
   user_roles            user_roles[]
   profiles              profiles?                @relation(fields: [coordinator_id], references: [id], onUpdate: NoAction)
@@ -1296,6 +1300,34 @@ model console_roles {
   @@schema("public")
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model support_messages {
+  id                                              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                                            String                 @unique
+  customer_id                                     String                 @db.Uuid
+  order_id                                        String?                @db.Uuid
+  zone_id                                         String?                @db.Uuid
+  topic                                           support_topic
+  body                                            String
+  status                                          support_message_status @default(open)
+  resolved_at                                     DateTime?              @db.Timestamptz(6)
+  resolved_by                                     String?                @db.Uuid
+  resolution                                      String?
+  sheet_copy                                      support_sheet_copy     @default(off)
+  sheet_copied_at                                 DateTime?              @db.Timestamptz(6)
+  created_at                                      DateTime               @default(now()) @db.Timestamptz(6)
+  profiles_support_messages_customer_idToprofiles profiles               @relation("support_messages_customer_idToprofiles", fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  orders                                          orders?                @relation(fields: [order_id], references: [id], onUpdate: NoAction)
+  profiles_support_messages_resolved_byToprofiles profiles?              @relation("support_messages_resolved_byToprofiles", fields: [resolved_by], references: [id], onUpdate: NoAction)
+  zones                                           zones?                 @relation(fields: [zone_id], references: [id], onUpdate: NoAction)
+
+  @@index([customer_id, created_at(sort: Desc)], map: "support_messages_customer_idx")
+  @@index([status, created_at], map: "support_messages_inbox_idx")
+  @@schema("public")
+}
+
 enum app_role {
   customer
   rider
@@ -1568,6 +1600,32 @@ enum chat_side {
   customer
   store
   rider
+
+  @@schema("public")
+}
+
+enum support_message_status {
+  open
+  resolved
+
+  @@schema("public")
+}
+
+enum support_sheet_copy {
+  off
+  copied
+  failed
+
+  @@schema("public")
+}
+
+enum support_topic {
+  order_problem
+  payment_refund
+  rider
+  store
+  account
+  other
 
   @@schema("public")
 }

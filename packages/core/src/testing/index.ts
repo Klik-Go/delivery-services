@@ -21,3 +21,4 @@ export * from "./console-records-fakes";
 export * from "./chat-fakes";
 export * from "./console-catalog-fakes";
 export * from "./console-access-fakes";
+export * from "./support-fakes";

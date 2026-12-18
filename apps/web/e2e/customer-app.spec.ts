@@ -62,7 +62,7 @@ async function signIn(page: Page, next: string): Promise<void> {
 }
 
 test.describe("Get help", () => {
-  test("opens the support page in the app, with Done and a 911 line", async ({
+  test("asks a signed-out visitor to sign in, with Done and a 911 line", async ({
     page,
   }, testInfo) => {
     await page.goto("/");
@@ -72,11 +72,19 @@ test.describe("Get help", () => {
       "href",
       "tel:911",
     );
-    // No support URL in this run: a placeholder, never a broken frame.
-    await expect(page.getByTestId("support-not-set")).toBeVisible();
+    await expect(page.getByTestId("support-sign-in")).toBeVisible();
     await inBothThemes(page, "support", testInfo.project.name, async () => {
       await expect(page.getByTestId("support-done")).toBeVisible();
     });
+    await page.getByTestId("support-done").click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("keeps the help page web view, with a placeholder until it is set", async ({ page }) => {
+    await page.goto("/");
+    await page.goto("/support/help");
+    // No support URL in this run: a placeholder, never a broken frame.
+    await expect(page.getByTestId("support-not-set")).toBeVisible();
     await page.getByTestId("support-done").click();
     await expect(page).toHaveURL(/\/$/);
   });

@@ -5,6 +5,7 @@ import {
   UnconfiguredKycStorage,
   UnconfiguredMenuParser,
   UnconfiguredPhotoStorage,
+  UnconfiguredSupportSheet,
 } from "./unconfigured";
 
 describe("unconfigured adapters", () => {
@@ -23,6 +24,10 @@ describe("unconfigured adapters", () => {
   it("says private calls are not switched on yet instead of calling anyone", async () => {
     const call = await new UnconfiguredCallBridge().connect();
     expect(!call.ok && call.error.code).toBe("UNAVAILABLE");
+  });
+
+  it("keeps support messages inside KlikGo when no Google Sheet is set up", async () => {
+    expect(await new UnconfiguredSupportSheet().append()).toEqual({ status: "off" });
   });
 
   it("still builds public photo URLs from the project URL", () => {

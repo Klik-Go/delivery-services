@@ -54,6 +54,9 @@ erDiagram
   profiles ||--o| riders : "user_id"
   zones ||--o{ riders : "zone_id"
   profiles |o--o{ settlement_runs : "started_by"
+  profiles ||--o{ support_messages : "customer_id"
+  profiles |o--o{ support_messages : "resolved_by"
+  zones |o--o{ support_messages : "zone_id"
   profiles |o--o{ support_tickets : "resolved_by"
   zones ||--o{ support_tickets : "zone_id"
   console_roles |o--o{ user_roles : "console_role_id"
@@ -388,6 +391,7 @@ erDiagram
   orders |o--o{ referrals : "qualifying_order_id"
   orders ||--o{ refunds : "order_id"
   orders |o--o{ rider_location_breadcrumbs : "order_id"
+  orders |o--o{ support_messages : "order_id"
   orders ||--o{ support_tickets : "order_id"
   ratings |o--o| support_tickets : "rating_id"
   profiles |o--o{ support_tickets : "resolved_by"
@@ -558,6 +562,32 @@ erDiagram
     chat_side callee_side
     call_request_status status
     text provider_ref
+    timestamptz created_at
+  }
+```
+
+## Customer support
+
+```mermaid
+erDiagram
+  profiles ||--o{ support_messages : "customer_id"
+  orders |o--o{ support_messages : "order_id"
+  profiles |o--o{ support_messages : "resolved_by"
+  zones |o--o{ support_messages : "zone_id"
+  support_messages {
+    uuid id PK
+    text code UK
+    uuid customer_id FK
+    uuid order_id FK
+    uuid zone_id FK
+    support_topic topic
+    text body
+    support_message_status status
+    timestamptz resolved_at
+    uuid resolved_by FK
+    text resolution
+    support_sheet_copy sheet_copy
+    timestamptz sheet_copied_at
     timestamptz created_at
   }
 ```
@@ -971,6 +1001,7 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 | `rider_shifts` | on | `rider_shifts_select` (select · authenticated) |
 | `riders` | on | `riders_select` (select · authenticated)<br>`riders_select_customer_delivery` (select · authenticated)<br>`riders_update_self` (update · authenticated) |
 | `settlement_runs` | on | `settlement_runs_select_admin` (select · authenticated) |
+| `support_messages` | on | `support_messages_select` (select · authenticated) |
 | `support_tickets` | on | `support_tickets_select_ops` (select · authenticated) |
 | `user_roles` | on | `user_roles_select` (select · authenticated) |
 | `waitlist_signups` | on | `waitlist_signups_admin_select` (select · authenticated) |

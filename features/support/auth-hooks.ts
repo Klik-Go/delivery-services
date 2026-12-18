@@ -12,6 +12,7 @@ import type { KlikWorld } from "./world";
  * budget. The API's per-account limits (60 changes, 300 reads a minute) are reset for the same
  * reserved test accounts only: every scenario signs in the same test customer, so otherwise how
  * many of its changes fall within one minute depends on how fast the machine runs the suite.
+ * The same goes for their support-message budget (5 an hour), so each support scenario starts fresh.
  * Real numbers and networks are never reset.
  */
 Before({ tags: "@auth" }, async function (this: KlikWorld) {
@@ -28,6 +29,9 @@ Before({ tags: "@auth" }, async function (this: KlikWorld) {
         or key in (select 'api:' || kind || ':user:' || u.id::text
                      from auth.users u cross join (values ('w'), ('r')) as k(kind)
                     where u.phone like '6391700001%'
-                       or u.phone in ('639170000021', '639170000022'))`,
+                       or u.phone in ('639170000021', '639170000022'))
+        or key in (select 'support:send:' || u.id::text
+                     from auth.users u
+                    where u.phone like '6391700001%')`,
   );
 });

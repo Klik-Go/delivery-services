@@ -48,6 +48,7 @@ describe("console navigation", () => {
       "merchants",
       "areas",
       "payouts",
+      "support",
       "tickets",
     ]);
     expect(consoleNav(COORDINATOR).map((g) => g.key)).not.toContain("people");

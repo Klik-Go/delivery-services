@@ -328,6 +328,24 @@ describeDb("row-level security: what each role may change", () => {
     }
   });
 
+  it("support messages are written by the server only, never by a client", async () => {
+    for (const user of [w.users.customer1, w.users.coordA, w.users.admin]) {
+      const attempts = [
+        () =>
+          db().query(
+            `insert into public.support_messages (code, customer_id, topic, body) values ('SUP-ZZZZZ9', $1, 'other', 'Sneaky message here')`,
+            [user],
+          ),
+        () => db().query(`update public.support_messages set status = 'resolved'`),
+        () => db().query(`delete from public.support_messages`),
+      ];
+      for (const attempt of attempts) {
+        const error = await asUser(db(), user, () => failureOf(db(), attempt));
+        expect(error).toMatch(/permission denied/);
+      }
+    }
+  });
+
   it("people manage their own push subscriptions and mark their own notifications read", async () => {
     const sub = await asUser(db(), w.users.customer2, () =>
       db().query(

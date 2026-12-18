@@ -260,6 +260,16 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     [order4, customer1],
   );
 
+  // Support messages: customer1 about order1 (zone A), customer2 about order2 (zone B),
+  // and one from customer1 with no order (zone-less, so only admins see it in the console).
+  await db.query(
+    `insert into public.support_messages (code, customer_id, order_id, zone_id, topic, body)
+     values ('SUP-AAAAA1', $1, $2, $3, 'order_problem', 'My order is missing an item'),
+            ('SUP-BBBBB2', $4, $5, $6, 'payment_refund', 'I was charged twice for this'),
+            ('SUP-CCCCC3', $1, null, null, 'account', 'How do I change my number?')`,
+    [customer1, order1, zoneA, customer2, order2, zoneB],
+  );
+
   const ledger = `insert into public.ledger_entries (txn_id, account, party_type, party_id, debit_centavos, credit_centavos, order_id)
     values ($1, 'rider_cash_on_hand', 'rider', $2, 23900, 0, $4),
            ($1, 'merchant_payable', 'merchant', $3, 0, 20000, $4),
