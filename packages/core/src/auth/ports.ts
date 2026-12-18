@@ -102,7 +102,10 @@ export interface ISignInAudit {
 export interface IPhoneAccountAdmin {
   /** The account for this phone (+63…), created and marked confirmed if it is new. */
   findOrCreateByPhone(phone: string): Promise<Result<{ readonly userId: string }, AppError>>;
-  /** Replaces the account's password with a fresh random one and returns it (never stored). */
+  /**
+   * Replaces the account's password with a fresh random one and returns it (never stored), and
+   * marks the phone confirmed: an account first created by a code request starts unconfirmed.
+   */
   rotatePassword(userId: string): Promise<Result<string, AppError>>;
 }
 
