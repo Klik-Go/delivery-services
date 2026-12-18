@@ -20,14 +20,14 @@ comment on function private.console_module_permissions is
   'Every console permission of one module ("riders" -> riders.view, riders.create, ...).';
 
 alter table public.console_roles
-  add column module text unique
-    check (
-      module is null or (
-        base_role = 'admin'
-        and cardinality(private.console_module_permissions(module)) > 0
-        and permissions = private.console_module_permissions(module)
-      )
-    );
+  add column module text unique,
+  add constraint console_roles_module_check check (
+    module is null or (
+      base_role = 'admin'
+      and cardinality(private.console_module_permissions(module)) > 0
+      and permissions = private.console_module_permissions(module)
+    )
+  );
 comment on column public.console_roles.module is
   'Set on the ready-made role of one console module (read-only); null for a custom role.';
 
