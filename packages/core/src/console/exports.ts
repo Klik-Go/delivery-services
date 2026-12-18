@@ -167,6 +167,7 @@ export function merchantsCsv(rows: readonly ConsoleMerchantRow[], now: Date): Cs
       "Commission (%)",
       "Rating",
       "Orders (30 days)",
+      "Missed orders (strike window)",
       "Joined (Manila)",
     ],
     rows.map((r) => [
@@ -180,6 +181,7 @@ export function merchantsCsv(rows: readonly ConsoleMerchantRow[], now: Date): Cs
       r.commissionBps === null ? null : (r.commissionBps / 100).toFixed(2),
       r.ratingAvg === null ? null : r.ratingAvg.toFixed(2),
       r.orders30d,
+      r.kind === "store" ? r.strikes : null,
       when(r.createdAt),
     ]),
   );

@@ -1,6 +1,7 @@
 import type { AppRole, KycDocumentType, VehicleType } from "@klikgo/types";
 import type {
   AuditEntry,
+  CoachingRule,
   FeatureFlagView,
   FeeRuleFields,
   FeeRulePatch,
@@ -269,6 +270,7 @@ export class FakeRiderAdmin implements IRiderAdminRepository {
   riders(
     scope: ZoneScope,
     filter: "pending" | "active" | "suspended" | "coaching",
+    coaching: CoachingRule,
   ): Promise<RiderApplication[]> {
     const chosen = this.s.riders.filter(
       (r) =>
@@ -276,7 +278,9 @@ export class FakeRiderAdmin implements IRiderAdminRepository {
         (filter === "pending"
           ? r.status === "pending_kyc"
           : filter === "coaching"
-            ? r.status === "active" && r.ratingCount >= 5 && r.ratingAvg < 3.5
+            ? r.status === "active" &&
+              r.ratingCount >= coaching.minRatings &&
+              r.ratingAvg < coaching.minRating
             : r.status === filter),
     );
     return Promise.resolve(chosen.map((r) => this.s.application(r)));

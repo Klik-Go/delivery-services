@@ -140,6 +140,7 @@
   "AdminMerchants": {
     "outsideZones": "Outside every zone",
     "commission": "Commission (%)",
+    "commissionDefault": "Default from Settings",
     "founding": "Founding partner: 0% for the first 90 days",
     "approve": "Approve",
     "approving": "Approving…",
@@ -525,7 +526,7 @@
       "total": "Total",
       "payment": "Payment",
       "payNow": "Pay {total}",
-      "paymentCancelled": "Your payment wasn't finished. You can pay again within 15 minutes, or the order is cancelled.",
+      "paymentCancelled": "Your payment wasn't finished. Pay again soon, or the order is cancelled.",
       "confirming": "Confirming your payment…",
       "home": "Back to stores",
       "status": {
@@ -797,11 +798,129 @@
     },
     "settings": {
       "title": "Settings",
-      "lead": "Feature flags and their settings. Known settings are checked before saving.",
+      "lead": "The numbers that run KlikGo: order times, rider pay, Pabili, commission and more. A change applies within seconds, with no new release.",
       "enabled": "On",
       "flagHelp": {
         "dispatch": "Rider offers, pay and the delivery PIN.",
         "merchant_sla": "When stores are texted, flagged and cancelled."
+      },
+      "empty": "No settings yet.",
+      "otherTitle": "Other switches",
+      "groups": {
+        "order_times": {
+          "title": "Order time limits",
+          "help": "How long each step should take. The live board marks an order late when a step runs over."
+        },
+        "merchant_sla": {
+          "title": "Store confirmation",
+          "help": "When a store that hasn't confirmed a new order is texted, when coordinators are alerted, and when the order is cancelled."
+        },
+        "unpaid_orders": {
+          "title": "Unpaid online orders",
+          "help": "An online order still unpaid after this long is cancelled and the customer can order again. Keep it under 30 minutes, PayMongo's checkout time."
+        },
+        "dispatch": {
+          "title": "Rider offers and pay",
+          "help": "Rider pay is the base pay plus the per-km pay after the free distance. Also how offers go out and when a delivery needs a PIN."
+        },
+        "rider_coaching": {
+          "title": "Rider coaching",
+          "help": "Riders below this rating, once they have enough ratings, appear on the coaching list."
+        },
+        "stores": {
+          "title": "Stores",
+          "help": "The commission a new store gets when the approver leaves it blank, and when coordinators are alerted about a store that keeps missing orders. No fee during the pilot."
+        },
+        "pabili": {
+          "title": "Pabili",
+          "help": "Limits and the service fee for buy-for-me orders."
+        },
+        "kyc_retention": {
+          "title": "Rider ID retention",
+          "help": "How long rider ID photos are kept after a rejection or after a rider stops."
+        },
+        "invite_only": {
+          "title": "Invite-only pilot",
+          "help": "Only invited customers can sign up, up to this many."
+        },
+        "pilot_scope": {
+          "title": "Store types in the pilot",
+          "help": "Which kinds of stores customers can order from."
+        }
+      },
+      "fields": {
+        "order_times": {
+          "default_prep_minutes": "Prep time when a store gives none",
+          "pickup_minutes": "Rider pickup after the order is ready",
+          "ride_minutes": "Longest ride to the customer",
+          "target_minutes": "Delivery target, order to door"
+        },
+        "merchant_sla": {
+          "sms_after_s": "Text the store after",
+          "flag_after_s": "Alert coordinators after",
+          "cancel_after_s": "Cancel the order after"
+        },
+        "unpaid_orders": {
+          "cancel_after_minutes": "Cancel unpaid orders after"
+        },
+        "dispatch": {
+          "rider_base_centavos": "Rider base pay",
+          "rider_per_km_centavos": "Rider pay per extra km",
+          "rider_free_km": "Distance included in base pay",
+          "offer_seconds": "Time a rider has to accept",
+          "max_attempts": "Riders to try before alerting coordinators",
+          "max_distance_m": "Farthest rider to offer",
+          "start": "When to look for a rider",
+          "lead_minutes": "Look this early before the food is ready",
+          "pin_threshold_centavos": "Ask for a delivery PIN from",
+          "avg_speed_kph": "Average rider speed"
+        },
+        "rider_coaching": {
+          "min_rating": "Coach riders rated below",
+          "min_ratings": "Only after this many ratings"
+        },
+        "stores": {
+          "default_commission_bps": "Default commission for new stores",
+          "strike_alert_count": "Missed orders before an alert",
+          "strike_window_days": "Counted over the last"
+        },
+        "pabili": {
+          "max_item_centavos": "Most a list can cost",
+          "service_fee_centavos": "Pabili service fee",
+          "max_items": "Most items on a list",
+          "max_trip_m": "Longest shop-to-customer trip"
+        },
+        "kyc_retention": {
+          "rejected_days": "Keep rejected riders' IDs for",
+          "inactive_days": "Keep inactive riders' IDs for"
+        },
+        "invite_only": {
+          "max_customers": "Most invited customers"
+        },
+        "pilot_scope": {
+          "categories": "Store types customers can order from"
+        }
+      },
+      "units": {
+        "pesos": "₱",
+        "minutes": "min",
+        "seconds": "sec",
+        "percent": "%",
+        "km": "km",
+        "kph": "km/h",
+        "stars": "stars",
+        "days": "days"
+      },
+      "choices": {
+        "start": {
+          "accept": "When the store accepts",
+          "before_ready": "Shortly before the food is ready"
+        },
+        "categories": {
+          "food": "Food",
+          "grocery": "Grocery",
+          "pharmacy": "Pharmacy"
+        }
       }
     },
     "staff": {
@@ -2077,7 +2196,9 @@
     "pinHelp": "Move the map so the pin sits on the store's door.",
     "mapLabel": "Map: move it to place the pin on the store",
     "added": "{name} is waiting for review.",
-    "addedOutside": "{name} is waiting for review. It is outside every delivery area for now."
+    "addedOutside": "{name} is waiting for review. It is outside every delivery area for now.",
+    "strikes": "Missed orders (last {days, plural, one {day} other {# days}})",
+    "strikesOver": "{count}, coordinators alerted"
   },
   "ConsolePayouts": {
     "title": "Payouts",
@@ -2787,7 +2908,7 @@
       "paidWith": "Paid with",
       "date": "Date",
       "failedTitle": "Payment didn't go through",
-      "failedLead": "No money was taken, and your order is saved for 15 minutes. You can pay again or cancel it below.",
+      "failedLead": "No money was taken, and your order is saved for a few minutes. You can pay again or cancel it below.",
       "tryAgain": "Try {method} again",
       "trust": "Klik Go never sees your card or wallet details. Payments are handled by PayMongo, and refunds go back to the same method."
     },

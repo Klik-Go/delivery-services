@@ -12,6 +12,7 @@ export const NOTIFICATION_TEMPLATES = [
   "order_store_timeout",
   "merchant_order_waiting",
   "order_unacknowledged",
+  "store_strikes",
   "order_rider_assigned",
   "order_picked_up",
   "order_delivered",

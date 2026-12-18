@@ -29,6 +29,26 @@ describe("AdminOrderService", () => {
     expect(outside).toEqual({ ok: true, value: [] });
   });
 
+  it("times the board with the order times from the admin's settings", async () => {
+    const w = opsWorld();
+    const now = w.clock.now();
+    w.state.addOrder({
+      id: "r1",
+      status: "ready",
+      readyAt: new Date(now.getTime() - 12 * MINUTE),
+    });
+    const before = await w.orders.board(w.admin);
+    expect(before.ok && before.value[0]?.sla?.state).toBe("late");
+    w.business.value = {
+      ...w.business.value,
+      orderTimes: { ...w.business.value.orderTimes, pickupMinutes: 20 },
+    };
+    const after = await w.orders.board(w.admin);
+    expect(after.ok && after.value[0]?.sla?.state).toBe("on_time");
+    const detail = await w.orders.detail(w.admin, "r1");
+    expect(detail.ok && detail.value.sla?.dueAt).toEqual(new Date(now.getTime() + 8 * MINUTE));
+  });
+
   it("refuses people who are not console staff or have not verified with TOTP", async () => {
     const w = world();
     expect((await w.orders.board(null)).ok).toBe(false);

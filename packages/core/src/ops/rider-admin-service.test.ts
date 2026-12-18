@@ -232,4 +232,16 @@ describe("RiderAdminService", () => {
     expect(active.ok && active.value.length).toBe(3);
     expect((await w.riders.list(w.admin, "suspended")).ok).toBe(true);
   });
+
+  it("uses the coaching rating and rating count from the admin's settings", async () => {
+    const w = opsWorld();
+    w.state.addRider({ id: "rey", ratingAvg: 3.2, ratingCount: 12 });
+    w.state.addRider({ id: "ana", ratingAvg: 4.1, ratingCount: 3 });
+    w.business.value = {
+      ...w.business.value,
+      coaching: { minRating: 4.5, minRatings: 3 },
+    };
+    const coaching = await w.riders.list(w.admin, "coaching");
+    expect(coaching.ok && coaching.value.map((r) => r.id).sort()).toEqual(["ana", "rey"]);
+  });
 });

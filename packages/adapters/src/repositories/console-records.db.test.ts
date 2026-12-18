@@ -286,7 +286,13 @@ describeDb("console records (local Supabase, seed data)", () => {
   });
 
   it("lists stores with waiting applications and edits a store's listing", async () => {
-    const filter = { scope: [makati], q: code, category: undefined, since: new Date(0) };
+    const filter = {
+      scope: [makati],
+      q: code,
+      category: undefined,
+      since: new Date(0),
+      strikesSince: new Date(0),
+    };
     const pending = await merchants.rows({ ...filter, tab: "pending" }, FIRST_PAGE);
     const stores = await merchants.rows(
       { ...filter, q: undefined, tab: "active" },
@@ -315,6 +321,8 @@ describeDb("console records (local Supabase, seed data)", () => {
     ]);
     const kape = stores.find((s) => s.id === KAPE);
     expect(kape).toMatchObject({ kind: "store", zoneId: makati, email: null });
+    expect(kape?.strikes).toBeGreaterThanOrEqual(0);
+    expect(pending[0]?.strikes).toBe(0);
     expect(kape?.slug).toBeTruthy();
     expect(counts).toMatchObject({ all: 1, pending: 1 });
     expect(stats.pendingApplications).toBeGreaterThanOrEqual(1);

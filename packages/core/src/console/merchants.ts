@@ -14,6 +14,7 @@ import type {
   ApplicationReceipt,
   MerchantOnboardingService,
 } from "../merchant/merchant-onboarding-service";
+import type { IBusinessSettings } from "../ops/business-settings";
 import type { ConsoleAccess } from "../ops/console-access";
 import type { ZoneScope } from "../ops/ports";
 import type { Clock } from "../ports/clock";
@@ -55,6 +56,8 @@ export interface ConsoleMerchantRow {
   readonly ratingAvg: number | null;
   readonly ratingCount: number;
   readonly orders30d: number;
+  /** Orders the store let time out (no confirmation) in the strike window; 0 for applications. */
+  readonly strikes: number;
   readonly createdAt: Date;
 }
 
@@ -78,6 +81,8 @@ export interface ConsoleMerchantFilter {
   readonly q: string | undefined;
   readonly category: MerchantCategory | undefined;
   readonly since: Date;
+  /** Strikes count from here (now less the admin's strike window). */
+  readonly strikesSince: Date;
 }
 
 export interface MerchantProfilePatch {
@@ -95,10 +100,16 @@ export interface IConsoleMerchantsQuery {
   updateProfile(merchantId: string, patch: MerchantProfilePatch): Promise<boolean>;
 }
 
+/** The page's figures plus the strike rule from Settings, so the screen can flag stores. */
+export type ConsoleMerchantStatsView = ConsoleMerchantStats & {
+  readonly strikeAlertCount: number;
+  readonly strikeWindowDays: number;
+};
+
 export type ConsoleMerchantsPage = RecordPage<
   ConsoleMerchantRow,
   ConsoleMerchantTab,
-  ConsoleMerchantStats
+  ConsoleMerchantStatsView
 >;
 
 /**
@@ -113,6 +124,7 @@ export class ConsoleMerchantsService {
       readonly access: ConsoleAccess;
       readonly query: IConsoleMerchantsQuery;
       readonly onboarding: Pick<MerchantOnboardingService, "apply">;
+      readonly settings: IBusinessSettings;
       readonly clock: Clock;
     },
   ) {}
@@ -126,6 +138,7 @@ export class ConsoleMerchantsService {
     const window = pageWindow(input.page);
     const scope = narrowScope(allowed.value.scope, input.zoneId);
     const now = this.deps.clock.now();
+    const { strikeAlertCount, strikeWindowDays } = (await this.deps.settings.current()).stores;
     if (!scope) {
       return ok({
         rows: [],
@@ -143,6 +156,8 @@ export class ConsoleMerchantsService {
           maxCommissionBps: null,
           avgPrepMinutes: null,
           avgPrepMinutesBefore: null,
+          strikeAlertCount,
+          strikeWindowDays,
         },
       });
     }
@@ -152,6 +167,7 @@ export class ConsoleMerchantsService {
       q: input.q,
       category: input.category,
       since: new Date(now.getTime() - 30 * DAY_MS),
+      strikesSince: new Date(now.getTime() - strikeWindowDays * DAY_MS),
     };
     const [rows, counts, stats] = await Promise.all([
       this.deps.query.rows(filter, window),
@@ -164,7 +180,7 @@ export class ConsoleMerchantsService {
       page: input.page,
       pageSize: window.limit,
       counts,
-      stats,
+      stats: { ...stats, strikeAlertCount, strikeWindowDays },
     });
   }
 
@@ -176,10 +192,13 @@ export class ConsoleMerchantsService {
     if (!allowed.ok) return allowed;
     const scope = narrowScope(allowed.value.scope, input.zoneId);
     if (!scope) return ok([]);
-    const since = new Date(this.deps.clock.now().getTime() - 30 * DAY_MS);
+    const now = this.deps.clock.now();
+    const since = new Date(now.getTime() - 30 * DAY_MS);
+    const { strikeWindowDays } = (await this.deps.settings.current()).stores;
+    const strikesSince = new Date(now.getTime() - strikeWindowDays * DAY_MS);
     return ok(
       await this.deps.query.rows(
-        { scope, tab: input.tab, q: input.q, category: input.category, since },
+        { scope, tab: input.tab, q: input.q, category: input.category, since, strikesSince },
         { offset: 0, limit: EXPORT_LIMIT },
       ),
     );

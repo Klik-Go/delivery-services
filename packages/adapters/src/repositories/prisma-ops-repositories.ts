@@ -1,6 +1,7 @@
 import { isIP } from "node:net";
 import type {
   AuditEntry,
+  CoachingRule,
   FeatureFlagView,
   FeeRuleFields,
   FeeRulePatch,
@@ -593,13 +594,18 @@ export class PrismaRiderAdmin implements IRiderAdminRepository {
   async riders(
     scope: ZoneScope,
     filter: "pending" | "active" | "suspended" | "coaching",
+    coaching: CoachingRule,
   ): Promise<RiderApplication[]> {
     const zone = scope === "all" ? {} : { zone_id: { in: [...scope] } };
     const where =
       filter === "pending"
         ? { status: "pending_kyc" as const }
         : filter === "coaching"
-          ? { status: "active" as const, rating_count: { gte: 5 }, rating_avg: { lt: 3.5 } }
+          ? {
+              status: "active" as const,
+              rating_count: { gte: coaching.minRatings },
+              rating_avg: { lt: coaching.minRating },
+            }
           : { status: filter };
     const rows = await this.prisma.riders.findMany({
       where: { ...zone, ...where },

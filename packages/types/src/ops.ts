@@ -4,6 +4,12 @@ import {
   KycRetentionRolloutSchema,
   PilotScopeRolloutSchema,
 } from "./hardening";
+import {
+  OrderTimesRolloutSchema,
+  RiderCoachingRolloutSchema,
+  StoresRolloutSchema,
+  UnpaidOrdersRolloutSchema,
+} from "./business-settings";
 import { FeeRuleKindSchema, KycDocumentTypeSchema, VehicleTypeSchema } from "./domain";
 import { PabiliRolloutSchema } from "./pabili";
 
@@ -201,6 +207,10 @@ export const FLAG_ROLLOUT_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
   pilot_scope: PilotScopeRolloutSchema,
   scheduled_orders: z.object({}).strict(),
   pabili: PabiliRolloutSchema,
+  order_times: OrderTimesRolloutSchema,
+  unpaid_orders: UnpaidOrdersRolloutSchema,
+  rider_coaching: RiderCoachingRolloutSchema,
+  stores: StoresRolloutSchema,
 };
 
 /** PUT /api/admin/feature-flags/:key */

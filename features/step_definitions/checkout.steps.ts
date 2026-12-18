@@ -53,7 +53,7 @@ Before({ tags: "@payments or @ledger" }, function () {
 // the store is open all day for them (and restored afterwards).
 Before(
   {
-    tags: "@checkout or @payments or @ledger or @lifecycle or @sla or @dispatch or @rider or @ops or @retention or @resilience",
+    tags: "@checkout or @payments or @ledger or @lifecycle or @sla or @dispatch or @rider or @ops or @retention or @resilience or @support",
   },
   async function (this: KlikWorld) {
     const id = await keepStore(this, STORE);
@@ -474,7 +474,7 @@ Then(
 
 Given("the order was cancelled because it was not paid in time", async function (this: KlikWorld) {
   await this.db.query(
-    `update public.orders set created_at = now() - interval '20 minutes' where id = $1`,
+    `update public.orders set created_at = now() - interval '30 minutes' where id = $1`,
     [this.checkout.orderId],
   );
   await this.db.query(`select private.cancel_unpaid_orders()`);

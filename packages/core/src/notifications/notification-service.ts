@@ -1,4 +1,5 @@
 import type { NotificationChannel, OrderStatus } from "@klikgo/types";
+import type { IBusinessSettings } from "../ops/business-settings";
 import type { Logger } from "../ports/logger";
 import type { Centavos } from "../shared/money";
 import type {
@@ -28,6 +29,7 @@ export const DEFAULT_NOTIFICATION_POLICY: NotificationPolicy = {
   // Stores may have no app open: the SLA reminder is a text message.
   merchant_order_waiting: ["sms"],
   order_unacknowledged: ["push", "in_app"],
+  store_strikes: ["push", "in_app"],
   order_rider_assigned: ["push", "in_app"],
   order_picked_up: ["push", "in_app"],
   order_delivered: ["push", "in_app"],
@@ -100,6 +102,8 @@ export class NotificationService implements IOrderNotifier {
       recipients: IRecipientDirectory;
       logger: Logger;
       policy?: NotificationPolicy;
+      /** The store's confirm time for "accept it within N minutes" (Phase 14.6). */
+      settings?: IBusinessSettings;
     },
   ) {
     this.senders = new Map(deps.senders.map((sender) => [sender.channel, sender]));
@@ -118,6 +122,7 @@ export class NotificationService implements IOrderNotifier {
       code: order.code,
       store: order.merchantName,
       totalCentavos: order.totalCentavos,
+      ...(to === "placed" ? await this.confirmMinutes() : {}),
       ...params,
     };
     for (const { audience, template } of rules) {
@@ -146,6 +151,18 @@ export class NotificationService implements IOrderNotifier {
             .map((userId) => this.notify({ userId, template, orderId: order.id, params: filled })),
         );
       }
+    }
+  }
+
+  /** The store's minutes to confirm, from the admin's settings; the template's default if unknown. */
+  private async confirmMinutes(): Promise<NotificationParams> {
+    if (!this.deps.settings) return {};
+    try {
+      const { confirmSeconds } = (await this.deps.settings.current()).orderTimes;
+      return { minutes: Math.max(1, Math.ceil(confirmSeconds / 60)) };
+    } catch (error) {
+      this.deps.logger.error("notification.settings_failed", { err: errorName(error) });
+      return {};
     }
   }
 

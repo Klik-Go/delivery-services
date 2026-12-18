@@ -1,4 +1,5 @@
 import type { SessionUser } from "../auth/session-user";
+import type { IBusinessSettings } from "../ops/business-settings";
 import { actingRole, type ConsoleAccess } from "../ops/console-access";
 import { manilaMidnight } from "../pilot/kpi-service";
 import type { Clock } from "../ports/clock";
@@ -12,8 +13,6 @@ import type {
 } from "./overview-ports";
 
 const DAY_MS = 86_400_000;
-/** Delivery-time target in minutes (docs/BUSINESS.md §13.2 pilot target is 35; ops aims at 30). */
-export const DELIVERY_TARGET_MINUTES = 30;
 /** A zone is short of riders when each online rider has more than this many live orders. */
 export const SUPPLY_WARNING_ORDERS_PER_RIDER = 3;
 /** A promo needs attention once this share of its limit is used (basis points). */
@@ -185,6 +184,8 @@ export class ConsoleOverviewService {
     private readonly deps: {
       readonly access: ConsoleAccess;
       readonly query: IConsoleOverviewQuery;
+      /** The whole-order delivery target (admin Settings, Phase 14.6). */
+      readonly settings: IBusinessSettings;
       readonly clock: Clock;
     },
   ) {}
@@ -195,7 +196,7 @@ export class ConsoleOverviewService {
     const { scope } = allowed.value;
     const now = this.deps.clock.now();
     const todayStart = manilaMidnight(now);
-    const [snapshot, name] = await Promise.all([
+    const [snapshot, name, settings] = await Promise.all([
       this.deps.query.snapshot({
         scope,
         todayStart,
@@ -203,13 +204,15 @@ export class ConsoleOverviewService {
         now,
       }),
       this.deps.query.viewerName(allowed.value.user.id),
+      this.deps.settings.current(),
     ]);
     const admin = actingRole(allowed.value.user) === "admin";
     const hoursSoFar = Math.min(
       24,
       Math.floor((now.getTime() - todayStart.getTime()) / 3_600_000) + 1,
     );
-    return ok(build(snapshot, { now, admin, hoursSoFar, name }));
+    const targetMinutes = settings.orderTimes.targetMinutes;
+    return ok(build(snapshot, { now, admin, hoursSoFar, name, targetMinutes }));
   }
 
   /** Who is signed in to the console, for the user card on every page. */
@@ -233,6 +236,8 @@ export function build(
     readonly admin: boolean;
     readonly hoursSoFar: number;
     readonly name: string | null;
+    /** Placed → delivered target in minutes (docs/BUSINESS.md §13.2, OPEN_QUESTIONS Q40). */
+    readonly targetMinutes: number;
   },
 ): ConsoleOverview {
   const today: DayFigures = s.today;
@@ -256,8 +261,8 @@ export function build(
     orders: metric(today.orders, before.orders, runningTotal(today.ordersByHour, ctx.hoursSoFar)),
     deliveryMinutes: {
       value: delivery,
-      vsTarget: delivery === null ? null : delivery - DELIVERY_TARGET_MINUTES,
-      target: DELIVERY_TARGET_MINUTES,
+      vsTarget: delivery === null ? null : delivery - ctx.targetMinutes,
+      target: ctx.targetMinutes,
     },
     cancellation: {
       bps: cancelToday,

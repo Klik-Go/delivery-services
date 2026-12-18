@@ -5,11 +5,18 @@ const text = (params: NotificationParams, key: string): string => String(params[
 
 type Renderer = (params: NotificationParams) => RenderedNotification;
 
+/** "3 minutes" from the `minutes` the database sends (the admin's setting), else the old default. */
+function minutes(params: NotificationParams, fallback: number): string {
+  const value = Number(params.minutes ?? fallback);
+  const n = Number.isFinite(value) && value > 0 ? Math.round(value) : fallback;
+  return n === 1 ? "1 minute" : `${n} minutes`;
+}
+
 /** The words of every message. Short enough for one SMS (160 characters) where texted. */
 const RENDERERS: Readonly<Record<NotificationTemplate, Renderer>> = {
   order_new: (p) => ({
     title: `New order ${text(p, "code")}`,
-    body: `${formatPeso(Number(p.totalCentavos ?? 0))}. Please accept it within 3 minutes.`,
+    body: `${formatPeso(Number(p.totalCentavos ?? 0))}. Please accept it within ${minutes(p, 3)}.`,
     url: "/merchant/orders",
   }),
   order_preparing: (p) => ({
@@ -39,13 +46,18 @@ const RENDERERS: Readonly<Record<NotificationTemplate, Renderer>> = {
   }),
   merchant_order_waiting: (p) => ({
     title: "Klik Go",
-    body: `Klik Go: order ${text(p, "code")} is waiting. Accept it on your dashboard within 2 minutes or it will be cancelled.`,
+    body: `Klik Go: order ${text(p, "code")} is waiting. Accept it on your dashboard within ${minutes(p, 2)} or it will be cancelled.`,
     url: "/merchant/orders",
   }),
   order_unacknowledged: (p) => ({
     title: `Order ${text(p, "code")} not confirmed`,
-    body: `${text(p, "store")} hasn't confirmed after 2 minutes. Please call the store.`,
+    body: `${text(p, "store")} hasn't confirmed after ${minutes(p, 2)}. Please call the store.`,
     url: `/admin`,
+  }),
+  store_strikes: (p) => ({
+    title: `${text(p, "store")} missed ${text(p, "strikes")} orders`,
+    body: `${text(p, "store")} let ${text(p, "strikes")} orders time out in ${text(p, "days")} days. No fee during the pilot; please check in with them.`,
+    url: `/admin/merchants`,
   }),
   order_rider_assigned: (p) => ({
     title: "A rider took your order",

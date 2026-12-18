@@ -455,6 +455,78 @@ Then(
   },
 );
 
+/** Saves one number in a business-settings group, keeping the group's other values (Phase 14.6). */
+async function setBusinessSetting(
+  world: KlikWorld,
+  key: string,
+  field: string,
+  value: number,
+): Promise<void> {
+  const [flag] = await world.db.query<{ enabled: boolean; rollout: Record<string, unknown> }>(
+    "select enabled, rollout from public.feature_flags where key = $1",
+    [key],
+  );
+  assert.ok(flag, `No "${key}" settings row`);
+  world.lastResponse = await admin(world).request("PUT", `/api/admin/settings/flags/${key}`, {
+    json: { enabled: flag.enabled, rollout: { ...flag.rollout, [field]: value } },
+  });
+}
+
+When(
+  "the admin sets the {string} setting {string} to {float}",
+  async function (this: KlikWorld, key: string, field: string, value: number) {
+    await setBusinessSetting(this, key, field, value);
+  },
+);
+
+Then(
+  "the {string} setting {string} is saved as {float}",
+  async function (this: KlikWorld, key: string, field: string, value: number) {
+    assert.equal(this.response().status, 200, this.response().bodyText);
+    const [flag] = await this.db.query<{ value: string }>(
+      "select rollout ->> $2 as value from public.feature_flags where key = $1",
+      [key, field],
+    );
+    assert.equal(Number(flag?.value), value);
+  },
+);
+
+When(
+  "the admin sets the delivery time target to {int} minutes",
+  async function (this: KlikWorld, minutes: number) {
+    await setBusinessSetting(this, "order_times", "target_minutes", minutes);
+  },
+);
+
+Then(
+  "the order console measures orders against {int} minutes",
+  async function (this: KlikWorld, minutes: number) {
+    assert.equal(this.response().status, 200, this.response().bodyText);
+    const page = data<{ stats: { targetMinutes: number } }>(
+      await admin(this).request("GET", "/api/admin/console/orders?tab=all"),
+    );
+    assert.equal(page.stats.targetMinutes, minutes);
+  },
+);
+
+When(
+  "the admin sets unpaid online orders to cancel after {int} minutes",
+  async function (this: KlikWorld, minutes: number) {
+    await setBusinessSetting(this, "unpaid_orders", "cancel_after_minutes", minutes);
+  },
+);
+
+Then(
+  "unpaid online orders are cancelled after {int} minutes",
+  async function (this: KlikWorld, minutes: number) {
+    assert.equal(this.response().status, 200, this.response().bodyText);
+    const [flag] = await this.db.query<{ minutes: string }>(
+      "select rollout ->> 'cancel_after_minutes' as minutes from public.feature_flags where key = 'unpaid_orders'",
+    );
+    assert.equal(Number(flag?.minutes), minutes);
+  },
+);
+
 When(
   "the admin revokes their {string} role for {string}",
   async function (this: KlikWorld, role: string, zone: string) {

@@ -5,6 +5,19 @@ import { err, ok, type Result } from "../shared/result";
 import type { ConsoleAccess } from "./console-access";
 import type { FeatureFlagView, ISettingsRepository } from "./ports";
 
+/** "pickup_minutes 10 → 12; start accept → before_ready": the values an admin changed, for the log. */
+export function changesOf(
+  before: Readonly<Record<string, unknown>>,
+  after: Readonly<Record<string, unknown>>,
+): string {
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+  const show = (value: unknown): string => (value === undefined ? "–" : JSON.stringify(value));
+  return keys
+    .filter((key) => show(before[key]) !== show(after[key]))
+    .map((key) => `${key} ${show(before[key])} → ${show(after[key])}`)
+    .join("; ");
+}
+
 /**
  * Feature flags and their settings (dispatch timings, store deadlines…), for admins. Flags with a
  * known shape are checked before saving, so a typo cannot stop dispatch or cancel orders early.
@@ -51,10 +64,7 @@ export class SettingsService {
       admin.value,
       "feature_flag.update",
       { type: "feature_flags", id: null },
-      {
-        key,
-        enabled: value.enabled,
-      },
+      { key, enabled: value.enabled, changes: changesOf(current.rollout, value.rollout) },
     );
     const updated = await this.deps.settings.flag(key);
     return updated ? ok(updated) : err(new NotFoundError("Setting", key));

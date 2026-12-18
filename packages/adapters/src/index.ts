@@ -48,6 +48,7 @@ export * from "./observability/posthog-analytics";
 export * from "./logging/request-context";
 export * from "./repositories/prisma-pilot-repositories";
 export * from "./repositories/prisma-pabili-repository";
+export * from "./repositories/prisma-business-settings";
 export * from "./repositories/prisma-chat-repositories";
 export { PrismaConsoleOrders } from "./repositories/prisma-console-orders";
 export { PrismaManualOrderLookup } from "./repositories/prisma-manual-order-lookup";

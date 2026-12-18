@@ -34,7 +34,8 @@ export function ApplicationReview({
   readonly onDecided?: () => void;
 }): JSX.Element {
   const t = useTranslations("AdminMerchants");
-  const [percent, setPercent] = useState("20");
+  // Blank means "use the default commission from Settings" (Phase 14.6).
+  const [percent, setPercent] = useState("");
   const [founding, setFounding] = useState(true);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
@@ -49,7 +50,9 @@ export function ApplicationReview({
     setError(null);
     const result = await postJson<{ inviteUrl: string; slug: string }>(
       `${base}/approve`,
-      { commissionBps: Math.round(Number(percent) * 100), foundingPartner: founding },
+      percent.trim() === ""
+        ? { foundingPartner: founding }
+        : { commissionBps: Math.round(Number(percent) * 100), foundingPartner: founding },
       t("failed"),
     );
     setBusy(null);
@@ -117,6 +120,7 @@ export function ApplicationReview({
               min={0}
               max={100}
               step={0.5}
+              placeholder={t("commissionDefault")}
               value={percent}
               onChange={(event) => setPercent(event.target.value)}
             />

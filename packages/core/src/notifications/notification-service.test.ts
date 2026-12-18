@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { InMemoryBusinessSettings } from "../testing/business-settings-fakes";
 import { MemoryLogger } from "../testing/memory-logger";
 import {
   FakeNotificationSender,
@@ -49,6 +50,24 @@ describe("NotificationService", () => {
       url: "/merchant/orders",
     });
     expect(w.sender("sms")?.sent).toEqual([]);
+  });
+
+  it("tells the store the confirm time the admin set", async () => {
+    const settings = new InMemoryBusinessSettings();
+    settings.value = {
+      ...settings.value,
+      orderTimes: { ...settings.value.orderTimes, confirmSeconds: 300 },
+    };
+    const push = new FakeNotificationSender("push");
+    const service = new NotificationService({
+      senders: [push],
+      log: new InMemoryNotificationLog(),
+      recipients: new InMemoryRecipients({ kape: ["owner-1"] }),
+      logger: new MemoryLogger(),
+      settings,
+    });
+    await service.statusChanged(ORDER, "placed");
+    expect(push.sent[0]?.rendered.body).toBe("₱179.00. Please accept it within 5 minutes.");
   });
 
   it("tells the customer when cooking starts, with the store's minutes", async () => {
@@ -129,6 +148,27 @@ describe("NotificationService", () => {
       ["sms", "sent", null],
       ["email", "failed", "channel not configured"],
     ]);
+  });
+});
+
+describe("messages the database queues with the admin's settings (Phase 14.6)", () => {
+  it("uses the minutes the database sends for the store and coordinator alerts", () => {
+    expect(
+      renderNotification("merchant_order_waiting", { code: "KG-ABC234", minutes: 4 }).body,
+    ).toBe(
+      "Klik Go: order KG-ABC234 is waiting. Accept it on your dashboard within 4 minutes or it will be cancelled.",
+    );
+    expect(renderNotification("order_unacknowledged", { store: "Kape", minutes: 1 }).body).toBe(
+      "Kape hasn't confirmed after 1 minute. Please call the store.",
+    );
+  });
+
+  it("tells coordinators when a store reaches its missed-order strikes", () => {
+    expect(renderNotification("store_strikes", { store: "Kape", strikes: 3, days: 7 })).toEqual({
+      title: "Kape missed 3 orders",
+      body: "Kape let 3 orders time out in 7 days. No fee during the pilot; please check in with them.",
+      url: "/admin/merchants",
+    });
   });
 });
 

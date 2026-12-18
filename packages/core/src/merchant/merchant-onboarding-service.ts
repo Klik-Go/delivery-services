@@ -10,6 +10,7 @@ import { normalizePhilippineMobile } from "../auth/phone";
 import type { IRateLimiter, IStaffAccountGateway, RateLimitRule } from "../auth/ports";
 import type { SessionUser } from "../auth/session-user";
 import type { Clock } from "../ports/clock";
+import type { IBusinessSettings } from "../ops/business-settings";
 import type { Logger } from "../ports/logger";
 import { ConflictError, NotFoundError, RateLimitedError, type AppError } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
@@ -47,6 +48,8 @@ export class MerchantOnboardingService {
       accounts: IStaffAccountGateway;
       rateLimiter: IRateLimiter;
       authz: AuthorizationService;
+      /** Supplies the default commission when the approver leaves the rate blank. */
+      settings: IBusinessSettings;
       clock: Clock;
       logger: Logger;
     },
@@ -139,12 +142,14 @@ export class MerchantOnboardingService {
     const account = await this.deps.accounts.createInvite(application.email);
     if (!account.ok) return account;
     const now = this.deps.clock.now();
+    const commissionBps =
+      terms.commissionBps ?? (await this.deps.settings.current()).stores.defaultCommissionBps;
     const approved = await this.deps.applications.approve({
       applicationId,
       reviewerId: allowed.value.id,
       ownerId: account.value.userId,
       slug: slugify(application.businessName),
-      commissionBps: terms.commissionBps,
+      commissionBps,
       foundingCommissionUntil: terms.foundingPartner ? foundingPeriodEnd(now) : null,
       invite: {
         email: application.email,

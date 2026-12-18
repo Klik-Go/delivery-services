@@ -261,10 +261,17 @@ export interface RiderApplication {
   readonly documents: readonly KycDocument[];
 }
 
+/** Who is listed for coaching: rated below `minRating` with at least `minRatings` ratings. */
+export interface CoachingRule {
+  readonly minRating: number;
+  readonly minRatings: number;
+}
+
 export interface IRiderAdminRepository {
   riders(
     scope: ZoneScope,
     filter: "pending" | "active" | "suspended" | "coaching",
+    coaching: CoachingRule,
   ): Promise<RiderApplication[]>;
   rider(riderId: string): Promise<RiderApplication | null>;
   document(documentId: string): Promise<(KycDocument & { readonly zoneId: string }) | null>;

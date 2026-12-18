@@ -4,7 +4,14 @@ import { AuthorizationService } from "../auth/authorization-service";
 import { ConsoleAccess } from "../ops/console-access";
 import { RateLimitedError } from "../shared/errors";
 import { err, ok } from "../shared/result";
-import { FakeClock, FakeConsoleMerchants, MemoryAuditLog, OpsState, sessionUser } from "../testing";
+import {
+  FakeClock,
+  FakeConsoleMerchants,
+  InMemoryBusinessSettings,
+  MemoryAuditLog,
+  OpsState,
+  sessionUser,
+} from "../testing";
 import type { ConsoleMerchantRow } from "./merchants";
 import { ConsoleMerchantsService } from "./merchants";
 
@@ -34,6 +41,7 @@ function store(over: Partial<ConsoleMerchantRow>): ConsoleMerchantRow {
     ratingAvg: 4.8,
     ratingCount: 300,
     orders30d: 2418,
+    strikes: 0,
     createdAt: NOW,
     ...over,
   };
@@ -45,9 +53,11 @@ function world(limited = false) {
   const access = new ConsoleAccess(new AuthorizationService(), new MemoryAuditLog(state));
   const query = new FakeConsoleMerchants();
   const applications: { name: string; ip: string }[] = [];
+  const settings = new InMemoryBusinessSettings();
   const service = new ConsoleMerchantsService({
     access,
     query,
+    settings,
     clock,
     onboarding: {
       apply: (input, context) => {
@@ -57,7 +67,7 @@ function world(limited = false) {
       },
     },
   });
-  return { state, query, applications, service };
+  return { state, query, applications, service, settings };
 }
 
 const parse = (input: Record<string, unknown> = {}) => ConsoleMerchantsQuerySchema.parse(input);
@@ -82,6 +92,24 @@ describe("ConsoleMerchantsService.list", () => {
       "Green Leaf Pharmacy",
     ]);
     expect(pending.ok && pending.value.rows[0]?.kind).toBe("application");
+  });
+
+  it("counts strikes over the admin's window and passes the alert rule to the screen", async () => {
+    const { query, service, settings } = world();
+    settings.value = {
+      ...settings.value,
+      stores: { ...settings.value.stores, strikeAlertCount: 4, strikeWindowDays: 14 },
+    };
+    query.merchants.push(store({ strikes: 5 }));
+
+    const page = await service.list(admin, parse());
+
+    expect(query.lastFilter?.strikesSince).toEqual(new Date("2026-12-02T05:30:00Z"));
+    expect(page.ok && page.value.rows[0]?.strikes).toBe(5);
+    expect(page.ok && page.value.stats).toMatchObject({
+      strikeAlertCount: 4,
+      strikeWindowDays: 14,
+    });
   });
 
   it("shows nothing for a zone outside the coordinator's, and exports without paging", async () => {

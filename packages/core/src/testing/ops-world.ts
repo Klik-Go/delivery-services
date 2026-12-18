@@ -14,6 +14,7 @@ import type { StatusResult } from "../ordering/order-lifecycle-service";
 import type { RefundResult } from "../ordering/refund-service";
 import type { AppError } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
+import { InMemoryBusinessSettings } from "./business-settings-fakes";
 import { RecordingMessages } from "./dispatch-fakes";
 import { FakeClock } from "./fake-clock";
 import { MemoryLogger } from "./memory-logger";
@@ -70,6 +71,8 @@ export interface OpsWorld {
   readonly kyc: FakeKycStorage;
   readonly messages: RecordingMessages;
   readonly actions: OrderActionsStub;
+  /** The admin's business settings (order times, coaching…), changed by tests. */
+  readonly business: InMemoryBusinessSettings;
   readonly orders: AdminOrderService;
   readonly zones: ZoneAdminService;
   readonly merchants: MerchantAdminService;
@@ -94,6 +97,7 @@ export function opsWorld(now = new Date("2026-11-14T04:00:00Z")): OpsWorld {
   const kyc = new FakeKycStorage(state);
   const messages = new RecordingMessages();
   const actions = new OrderActionsStub();
+  const business = new InMemoryBusinessSettings();
   state.addZone({ id: "makati", name: "Makati City" });
   state.addZone({ id: "pampanga", name: "San Fernando, Pampanga" });
   let ids = 0;
@@ -103,12 +107,14 @@ export function opsWorld(now = new Date("2026-11-14T04:00:00Z")): OpsWorld {
     kyc,
     messages,
     actions,
+    business,
     orders: new AdminOrderService({
       access,
       orders: new FakeOpsOrders(state),
       dispatchJobs: { job: () => Promise.resolve(null) },
       dispatchSettings: { load: () => Promise.resolve(DEFAULT_DISPATCH_SETTINGS) },
       payRule: new DistancePayRule(),
+      settings: business,
       lifecycle: actions,
       refunds: actions,
       messages,
@@ -122,6 +128,7 @@ export function opsWorld(now = new Date("2026-11-14T04:00:00Z")): OpsWorld {
       riders: new FakeRiderAdmin(state),
       storage: kyc,
       messages,
+      settings: business,
       clock,
     }),
     onboarding: new RiderOnboardingService({

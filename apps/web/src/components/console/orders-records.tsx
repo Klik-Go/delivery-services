@@ -3,7 +3,7 @@
 import {
   formatPeso,
   type ConsoleOrderRow,
-  type ConsoleOrderStats,
+  type ConsoleOrderStatsView,
   type LiveMap,
   type OpsOrderDetail,
   type RecordPage,
@@ -46,14 +46,12 @@ import { OrderStatusPill, useMethodLabel } from "./records/labels";
 import { recordsUrl, useRecords } from "./records/records-query";
 import { useConsoleCan } from "./console-access";
 
-type Page = Wire<RecordPage<ConsoleOrderRow, ConsoleOrderTab, ConsoleOrderStats>>;
+type Page = Wire<RecordPage<ConsoleOrderRow, ConsoleOrderTab, ConsoleOrderStatsView>>;
 type Row = Page["rows"][number];
 type Detail = Wire<OpsOrderDetail>;
 
 const ASSIGNABLE = new Set(["accepted", "preparing", "ready"]);
 const CANCELLABLE = new Set(["placed", "accepted", "preparing", "ready"]);
-/** The average delivery the console aims for (the canvas's "Target is 30 min"). */
-const TARGET_MINUTES = 30;
 
 export interface ZoneOption {
   readonly id: string;
@@ -188,11 +186,11 @@ export function OrdersRecords({ zones }: { readonly zones: readonly ZoneOption[]
                   stats.avgDeliveryMinutes === null
                     ? "—"
                     : t("minutes", { count: stats.avgDeliveryMinutes }),
-                note: t("kpi.target", { count: TARGET_MINUTES }),
+                note: t("kpi.target", { count: stats.targetMinutes }),
                 tone:
                   stats.avgDeliveryMinutes === null
                     ? "neutral"
-                    : stats.avgDeliveryMinutes > TARGET_MINUTES
+                    : stats.avgDeliveryMinutes > stats.targetMinutes
                       ? "bad"
                       : "good",
               },

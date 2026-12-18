@@ -302,7 +302,7 @@ describe("SettingsService", () => {
     expect(saved.ok && saved.value.rollout).toMatchObject({ offer_seconds: 45 });
     expect(w.state.audit.at(-1)).toMatchObject({
       action: "feature_flag.update",
-      meta: { key: "dispatch" },
+      meta: { key: "dispatch", changes: "offer_seconds 30 → 45" },
     });
     const tooShort = await w.settings.updateFlag(w.admin, "dispatch", {
       enabled: true,

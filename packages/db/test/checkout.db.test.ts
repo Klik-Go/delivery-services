@@ -60,9 +60,34 @@ describeDb("checkout: order codes, idempotency, unpaid timeout, refunds", () => 
     expect(err).toMatch(/orders_customer_idempotency_key/);
   });
 
+  it("waits as long as the admin's unpaid-order setting says, but never past 29 minutes", async () => {
+    await db().query(
+      `update public.feature_flags set rollout = '{"cancel_after_minutes": 10}' where key = 'unpaid_orders'`,
+    );
+    const pastSetting = await unpaidOrder(11);
+    const withinSetting = await unpaidOrder(9);
+    await db().query("select private.cancel_unpaid_orders()");
+
+    await db().query(
+      `update public.feature_flags set rollout = '{"cancel_after_minutes": 45}' where key = 'unpaid_orders'`,
+    );
+    const pastPayMongo = await unpaidOrder(30);
+    await db().query("select private.cancel_unpaid_orders()");
+
+    const { rows } = await db().query<{ id: string; status: string }>(
+      "select id, status::text from public.orders where id = any($1) order by created_at",
+      [[pastSetting, pastPayMongo, withinSetting]],
+    );
+    expect(rows).toEqual([
+      { id: pastPayMongo, status: "cancelled" },
+      { id: pastSetting, status: "cancelled" },
+      { id: withinSetting, status: "awaiting_payment" },
+    ]);
+  });
+
   it("cancels online orders left unpaid past the timeout, releases the promo and marks the payment failed", async () => {
-    const stale = await unpaidOrder(16);
-    const fresh = await unpaidOrder(5);
+    const stale = await unpaidOrder(26);
+    const fresh = await unpaidOrder(20);
     const { rows: promo } = await db().query<{ id: string }>(
       `insert into public.promos (code, type, discount_centavos, starts_at, ends_at)
        values ('TIMEOUT' || upper(substr(md5(random()::text), 1, 6)), 'fixed_off', 5000, now(), now() + interval '1 day')
