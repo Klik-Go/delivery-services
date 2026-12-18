@@ -18,6 +18,8 @@ if (process.env.CI && !process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL must be set in CI for repository tests.");
 }
 const describeDb = describe.skipIf(!process.env.DATABASE_URL);
+/** The coaching rule the admin sets in Settings (Phase 14.6); here, the default. */
+const COACHING = { minRating: 3.5, minRatings: 5 };
 
 const CARMEN = "5eed0000-0000-4000-8000-0000000000e1";
 const KAPE = "5eed0000-0000-4000-8000-000000000102";
@@ -354,8 +356,10 @@ describeDb("ops console repositories (local Supabase, seed data)", () => {
     });
     expect(application?.documents.map((d) => d.id)).toEqual([second]);
 
-    expect((await riders.riders([makati], "pending")).map((r) => r.id)).toContain(riderId);
-    expect(await riders.riders([sanMarcelino], "pending")).toEqual([]);
+    expect((await riders.riders([makati], "pending", COACHING)).map((r) => r.id)).toContain(
+      riderId,
+    );
+    expect(await riders.riders([sanMarcelino], "pending", COACHING)).toEqual([]);
     expect(await riders.document(docId)).toMatchObject({ zoneId: makati, status: "pending" });
     expect(await riders.document(randomUUID())).toBeNull();
     expect(
@@ -387,11 +391,11 @@ describeDb("ops console repositories (local Supabase, seed data)", () => {
       (await prisma.riders.findUniqueOrThrow({ where: { id: riderId ?? "" } })).is_online,
     ).toBe(false);
     expect(await riders.rider(randomUUID())).toBeNull();
-    expect((await riders.riders("all", "suspended")).some((r) => r.id === riderId)).toBe(true);
-    expect(
-      Array.isArray(await riders.riders("all", "coaching", { minRating: 3.5, minRatings: 5 })),
-    ).toBe(true);
-    expect(Array.isArray(await riders.riders("all", "active"))).toBe(true);
+    expect((await riders.riders("all", "suspended", COACHING)).some((r) => r.id === riderId)).toBe(
+      true,
+    );
+    expect(Array.isArray(await riders.riders("all", "coaching", COACHING))).toBe(true);
+    expect(Array.isArray(await riders.riders("all", "active", COACHING))).toBe(true);
     expect(await onboarding.riderForUser(randomUUID())).toBeNull();
   });
 
