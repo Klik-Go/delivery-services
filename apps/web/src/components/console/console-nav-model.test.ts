@@ -23,6 +23,7 @@ describe("console navigation", () => {
     expect(groups.find((g) => g.key === "people")?.entries.map((e) => [e.key, e.href])).toEqual([
       ["users", "/admin/users"],
       ["roles", "/admin/roles"],
+      ["betaTesters", "/admin/beta-testers"],
     ]);
     expect(groups.find((g) => g.key === "insight")?.entries.map((e) => e.key)).toEqual([
       "reports",

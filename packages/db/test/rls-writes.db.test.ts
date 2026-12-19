@@ -425,6 +425,24 @@ describeDb("row-level security: what each role may change", () => {
     }
   });
 
+  it("the beta list is written by the server only, never by a client", async () => {
+    for (const user of [w.users.customer1, w.users.coordA, w.users.admin]) {
+      const attempts = [
+        () =>
+          db().query(
+            `insert into public.beta_testers (phone, added_by) values ('+639950000099', $1)`,
+            [user],
+          ),
+        () => db().query(`update public.beta_testers set removed_at = now()`),
+        () => db().query(`delete from public.beta_testers`),
+      ];
+      for (const attempt of attempts) {
+        const error = await asUser(db(), user, () => failureOf(db(), attempt));
+        expect(error).toMatch(/permission denied/);
+      }
+    }
+  });
+
   it("people manage their own push subscriptions and mark their own notifications read", async () => {
     const sub = await asUser(db(), w.users.customer2, () =>
       db().query(

@@ -88,6 +88,7 @@ const DOMAINS = [
       "consents",
       "job_runs",
       "pilot_invites",
+      "beta_testers",
     ],
   ],
   ["Reports", ["report_schedules", "report_runs"]],

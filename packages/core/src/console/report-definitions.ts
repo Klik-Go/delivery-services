@@ -3,7 +3,7 @@ import type { ReportFormat, ReportKind } from "@klikgo/types";
 /*
  * The six reports on the console's Reports screen: what each one is called and which columns it
  * has. The database read models fill the rows (packages/adapters), the renderers turn them into
- * CSV, Excel or PDF. Files are written in English for now (OPEN_QUESTIONS Q47).
+ * CSV, Excel or PDF. Files are written in English for now (OPEN_QUESTIONS Q48).
  */
 
 /** How a column's values are written: text, whole numbers, pesos, and so on. */

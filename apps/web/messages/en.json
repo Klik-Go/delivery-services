@@ -1595,6 +1595,7 @@
       "payouts": "Payouts",
       "users": "Users",
       "roles": "Roles and permissions",
+      "betaTesters": "Beta testers",
       "reports": "Reports",
       "logs": "Activity logs",
       "applications": "Merchant applications",
@@ -3331,7 +3332,9 @@
       "report_schedule_stop": "Stopped a scheduled report",
       "report_schedule_restore": "Restored a scheduled report",
       "report_run": "Ran a report",
-      "report_download": "Downloaded a report"
+      "report_download": "Downloaded a report",
+      "beta_tester_add": "Added a beta tester number",
+      "beta_tester_remove": "Removed a beta tester number"
     },
     "entities": {
       "orders": "Order",
@@ -3350,7 +3353,8 @@
       "rider_kyc_documents": "Rider document",
       "user_roles": "Role",
       "report_schedules": "Scheduled report",
-      "report_runs": "Report"
+      "report_runs": "Report",
+      "beta_testers": "Beta tester"
     }
   },
   "ConsoleReports": {
@@ -3604,5 +3608,54 @@
     "callCustomer": "Call the customer",
     "openChat": "Chat",
     "newMessages": "{count, plural, one {# new message} other {# new messages}}"
+  },
+  "BetaTesters": {
+    "title": "Beta testers",
+    "lead": "Customer numbers taking part in the beta. While texts are off, these numbers sign in with the test code.",
+    "loading": "Loading the beta list…",
+    "failed": "We couldn't load the beta list. Try again.",
+    "switch": {
+      "title": "Beta list only",
+      "on": "On",
+      "off": "Off",
+      "onLead": "Only the numbers on this list can sign in with the test code. Anyone else is told to ask KlikGo to add their number.",
+      "offLead": "Any Philippine mobile number can sign in with the test code. Turn this on to keep the beta to the numbers below.",
+      "needsNumbers": "Add at least one number before you turn this on.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "failed": "We couldn't change the switch. Try again."
+    },
+    "add": {
+      "title": "Add a number",
+      "phone": "Mobile number",
+      "phoneHint": "For example 0917 123 4567.",
+      "note": "Label",
+      "noteHint": "Optional: whose number it is, so you can find it later.",
+      "submit": "Add to the beta list",
+      "added": "{phone} is on the beta list.",
+      "failed": "We couldn't add this number. Try again."
+    },
+    "list": {
+      "title": "On the beta list ({count})",
+      "empty": "No numbers yet. Add one above, or add a customer from the list below.",
+      "hasAccount": "Has signed in",
+      "noAccount": "Not signed in yet",
+      "addedBy": "Added {date} by {name}",
+      "addedOn": "Added {date}",
+      "remove": "Remove",
+      "confirm": "Remove {phone} from the beta list? Their account and orders stay. You can add the number again later.",
+      "confirmRemove": "Yes, remove",
+      "cancel": "Keep it",
+      "failed": "We couldn't remove this number. Try again."
+    },
+    "unlisted": {
+      "title": "Customers not on the list ({count})",
+      "lead": "Customers who already have an account. Add the ones taking part before you turn on Beta list only.",
+      "empty": "Every customer with a number is on the beta list.",
+      "joined": "Joined {date}",
+      "joinedNamed": "{name} · joined {date}",
+      "add": "Add",
+      "failed": "We couldn't add this number. Try again."
+    }
   }
 }

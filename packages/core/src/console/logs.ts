@@ -57,6 +57,7 @@ export const WARNING_ACTIONS: readonly string[] = [
   "feature_flag.update",
   "tag.archive",
   "report_schedule.stop",
+  "beta_tester.remove",
 ];
 
 /** How serious an entry is. */

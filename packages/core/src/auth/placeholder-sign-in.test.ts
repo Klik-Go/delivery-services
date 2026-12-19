@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { BetaListGate } from "../beta/beta-tester-service";
 import {
   FakeAuthGateway,
+  FakeBetaListSwitch,
+  InMemoryBetaTesters,
   FakePhoneAccountAdmin,
   InMemoryRateLimiter,
   InMemoryUserRoleRepository,
@@ -109,5 +112,83 @@ describe("placeholder sign-in (while SMS is not switched on)", () => {
     const logged = JSON.stringify(logger.lines);
     expect(logged).not.toContain(CODE);
     expect(logged).not.toContain("9171234567");
+  });
+});
+
+describe("placeholder sign-in with the beta list (Phase 14.11)", () => {
+  function withBetaList() {
+    const accounts = new FakePhoneAccountAdmin();
+    const gateway = new FakeAuthGateway(accounts);
+    const logger = new MemoryLogger();
+    const listSwitch = new FakeBetaListSwitch();
+    const testers = new InMemoryBetaTesters();
+    const service = new PhoneOtpService({
+      gateway,
+      rateLimiter: new InMemoryRateLimiter(),
+      logger,
+      placeholder: new PlaceholderPhoneSignIn({
+        code: CODE,
+        accounts,
+        roles: new InMemoryUserRoleRepository(),
+        gateway,
+        logger,
+        betaList: new BetaListGate({ listSwitch, testers }),
+      }),
+    });
+    return { accounts, logger, listSwitch, testers, service };
+  }
+
+  it("signs any number in while the beta-list-only switch is off", async () => {
+    const { service, accounts } = withBetaList();
+    expect((await service.verifyCode({ phone: "09912345678", code: CODE })).ok).toBe(true);
+    expect(accounts.created).toEqual(["+639912345678"]);
+  });
+
+  it("with the switch on, signs in a listed number and refuses an unlisted one", async () => {
+    const { service, accounts, listSwitch, testers, logger } = withBetaList();
+    listSwitch.on = true;
+    await testers.add({ phone: "+639171234567", note: null, addedBy: "admin-1" });
+
+    expect((await service.verifyCode({ phone: "0917 123 4567", code: CODE })).ok).toBe(true);
+    const refused = await service.verifyCode({ phone: "09912345678", code: CODE });
+    expect(!refused.ok && refused.error.code).toBe("FORBIDDEN");
+    expect(!refused.ok && refused.error.message).toMatch(/beta list/);
+    // No account is created for a number that was refused.
+    expect(accounts.created).toEqual(["+639171234567"]);
+    const logged = JSON.stringify(logger.lines);
+    expect(logged).toContain("auth.placeholder_not_on_beta_list");
+    expect(logged).not.toContain("9912345678");
+  });
+
+  it("refuses a number again once it is removed from the list", async () => {
+    const { service, listSwitch, testers } = withBetaList();
+    listSwitch.on = true;
+    const added = await testers.add({ phone: "+639171234567", note: null, addedBy: "admin-1" });
+    if (!added) throw new Error("add");
+    await testers.remove(added.id, "admin-1", new Date());
+    const result = await service.verifyCode({ phone: "09171234567", code: CODE });
+    expect(!result.ok && result.error.code).toBe("FORBIDDEN");
+  });
+
+  it("does not change real SMS codes, which still sign in an unlisted number", async () => {
+    const accounts = new FakePhoneAccountAdmin();
+    const gateway = new FakeAuthGateway(accounts);
+    gateway.validCodes.set("+639912345678", "123456");
+    const listSwitch = new FakeBetaListSwitch();
+    listSwitch.on = true;
+    const service = new PhoneOtpService({
+      gateway,
+      rateLimiter: new InMemoryRateLimiter(),
+      logger: new MemoryLogger(),
+      placeholder: new PlaceholderPhoneSignIn({
+        code: CODE,
+        accounts,
+        roles: new InMemoryUserRoleRepository(),
+        gateway,
+        logger: new MemoryLogger(),
+        betaList: new BetaListGate({ listSwitch, testers: new InMemoryBetaTesters() }),
+      }),
+    });
+    expect((await service.verifyCode({ phone: "09912345678", code: "123456" })).ok).toBe(true);
   });
 });

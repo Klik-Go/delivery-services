@@ -24,3 +24,4 @@ export * from "./console-access-fakes";
 export * from "./support-fakes";
 export * from "./business-settings-fakes";
 export * from "./report-fakes";
+export * from "./beta-fakes";

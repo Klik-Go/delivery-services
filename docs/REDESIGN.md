@@ -52,7 +52,7 @@ Two canvases from the owner (Jha) replace the remaining R-phase defaults: an **a
 | 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | Merged (with #48) |
 | 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (coverage map) | Merged (#53); choices in OPEN_QUESTIONS Q43 |
 | 14.2d | `phase-14-admin-access` | Users, Roles and permissions (custom roles that narrow Admin or Coordinator), Activity logs | Merged (#54); choices in OPEN_QUESTIONS Q45 |
-| 14.2e | `phase-14-admin-reports` | Reports with scheduled reports (run now or daily / weekly / monthly; CSV, Excel, PDF) | In review (from `main`); choices in OPEN_QUESTIONS Q47 |
+| 14.2e | `phase-14-admin-reports` | Reports with scheduled reports (run now or daily / weekly / monthly; CSV, Excel, PDF) | In review (from `main`); choices in OPEN_QUESTIONS Q48 |
 | 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Built, in review (PR #51): all 18 screens with their states; choices in OPEN_QUESTIONS Q42 (PROGRESS.md) |
 | 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Built, in review: chats end to end; calls wait for a provider (OPEN_QUESTIONS Q44) |
 
