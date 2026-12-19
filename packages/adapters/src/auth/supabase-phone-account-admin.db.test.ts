@@ -62,4 +62,23 @@ describeAuth("placeholder sign-in adapters (local Supabase Auth)", () => {
     });
     expect((await browser().signInWithPhonePassword(PHONE, first.value)).ok).toBe(false);
   });
+
+  it("signs in a number whose account was created unconfirmed by an earlier code request", async () => {
+    // A code request (signInWithOtp) leaves a new account unconfirmed until the SMS code is used.
+    const phone = `+63917000096${String(Date.now() % 10)}`;
+    const { data, error } = await admin.auth.admin.createUser({ phone, phone_confirm: false });
+    if (error) throw error;
+    created.push(data.user.id);
+
+    const password = await accounts.rotatePassword(data.user.id);
+    if (!password.ok) throw new Error("rotate");
+
+    const { data: after } = await admin.auth.admin.getUserById(data.user.id);
+    expect(after.user?.phone_confirmed_at).toBeTruthy();
+    const browser = new SupabaseAuthGateway(client(ANON ?? ""), new MemoryLogger());
+    expect(await browser.signInWithPhonePassword(phone, password.value)).toEqual({
+      ok: true,
+      value: { userId: data.user.id },
+    });
+  });
 });

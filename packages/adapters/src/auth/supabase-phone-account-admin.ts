@@ -43,7 +43,13 @@ export class SupabasePhoneAccountAdmin implements IPhoneAccountAdmin {
 
   async rotatePassword(userId: string): Promise<Result<string, AppError>> {
     const password = randomBytes(32).toString("base64url");
-    const { error } = await this.admin.auth.admin.updateUserById(userId, { password });
+    // phone_confirm: asking for a code (signInWithOtp) creates the account unconfirmed, and the
+    // hosted project refuses password sign-in for an unconfirmed phone ("phone_not_confirmed").
+    // The shared code already stands in for the SMS check, so confirm the phone here too.
+    const { error } = await this.admin.auth.admin.updateUserById(userId, {
+      password,
+      phone_confirm: true,
+    });
     if (!error) return ok(password);
     this.logger.error("supabase.phone_account_password_failed", {
       userId,
