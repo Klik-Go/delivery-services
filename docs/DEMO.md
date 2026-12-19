@@ -21,7 +21,7 @@ Actors and use cases for a stakeholder walkthrough:
 | Role | Sign-in page | On your machine | On the hosted app |
 | --- | --- | --- | --- |
 | Customer | `/auth/sign-in` (phone + code) | A seeded customer's number (§2.1) and code `123456` | Any Philippine mobile and the placeholder code (`PLACEHOLDER_OTP_CODE` in Vercel, Q20) |
-| Rider | `/auth/sign-in` (phone + code), then `/rider` | A seeded or demo rider's number (§2.1, §4) and code `123456` | A demo rider's number after you add it as a Supabase test number (§4.2). The placeholder code never works for riders |
+| Rider | `/auth/sign-in` (phone + code), then `/rider` | A seeded or demo rider's number (§2.1, §4) and code `123456` | A demo rider's number (`0917 000 0901` … `0910`) and the `DEMO_RIDER_TEST_CODE` code, once **Load demo riders** has run (§4.2). The customers' placeholder code never works for riders |
 | Store owner / staff | `/auth/staff` (email + password + authenticator app) | `pnpm seed:staff-link` for a seeded owner (§2.1), or be the demo stores' owner (§3) | The demo stores' owner: the email you gave **Load demo data** (§3) |
 | Coordinator | `/auth/staff` | `pnpm seed:staff-link` for Cora Coordinator (§2.1) | Invite from `/admin/staff`, scoped to a zone |
 | Admin | `/auth/staff`, then `/admin` | `pnpm seed:staff-link` for Ada Admin (§2.1) | **Bootstrap first admin** workflow (one-time link) |
@@ -110,7 +110,8 @@ work locally too. Details and the customer/store walkthrough are in `docs/OPEN_Q
   (10% off up to ₱60 on ₱150+).
 - **Delivery fees** (only zones that had none): ₱39 / ₱49 / ₱59 (₱69 beyond 4 km in San
   Marcelino), ₱20 small-order fee under ₱150.
-- **Remove**: action `hide` suspends the stores and switches the codes off. History is kept.
+- **Riders**: the same run loads the ten demo riders (§4), with at least 2 online in every zone, and registers their sign-in code (§4.2).
+- **Remove**: action `hide` suspends the stores, switches the codes off and takes the demo riders off shift. History is kept.
 
 ## 4. Demo riders (`pnpm demo:riders`, workflow **Load demo riders**)
 
@@ -130,7 +131,7 @@ lives in `scripts/demo/demo-riders.ts`. Fixed ids look like `de400000-…`.
 | +63 917 000 0907 | Gilbert Lansangan | San Fernando | Tricycle `PMG 7707` | Approved, **online** | 4.7 (11) | Offers near Tibok-Tibok at Kakanin |
 | +63 917 000 0908 | Hazel David | San Fernando | Motorcycle `PMH 8808` | **Waiting for KYC** | none | All 5 documents to review, then **Approve** |
 | +63 917 000 0909 | Ito Fariñas | San Marcelino | Motorcycle `ZBI 9909` | Approved, **online** | 4.5 (9) | Offers near Mangga ng Zambales |
-| +63 917 000 0910 | Jessa Ebalo | San Marcelino | Bicycle | Approved, offline | 4.4 (5) | Going online from the rider app |
+| +63 917 000 0910 | Jessa Ebalo | San Marcelino | Bicycle | Approved, **online** | 4.4 (5) | Offers near Pares at Mami ni Mang Lito |
 
 - **KYC files** are one-page PDFs titled "KLIK GO DEMO - PLACEHOLDER DOCUMENT". They sit in the
   private `rider-kyc` bucket and open from the console through the usual 60-second link. Each
@@ -142,15 +143,25 @@ lives in `scripts/demo/demo-riders.ts`. Fixed ids look like `de400000-…`.
 
 ### 4.2 Letting demo riders sign in on the hosted app
 
-Riders sign in only with a texted code, and SMS isn't live yet (Q30). Supabase test numbers solve
-this. No text is sent, and the code is the one you choose:
+Riders sign in only with a texted code, and SMS isn't live yet (Q30). The **Load demo riders**
+workflow registers the ten demo numbers as Supabase test phone numbers, all with one code, so no
+text is sent (owner request 2026-12-19):
 
-1. Supabase → **Authentication** → **Sign In / Providers** → **Phone** → **Test phone numbers and OTPs**.
-2. Add the numbers the workflow prints, without `+`, each with a 6-digit code you choose:
-   `639170000901=<code>,639170000902=<code>,…,639170000910=<code>`. Save.
-3. On a phone, open the app → **Sign in** → `0917 000 0901` → your code → open `/rider`.
+1. Once, in GitHub → Settings → Secrets and variables → Actions, add:
+   - `DEMO_RIDER_TEST_CODE`: the 6-digit code the demo riders sign in with (the owner picks it).
+     It is a secret rather than a workflow input, and is never written in this repository, because
+     the repository is public and run logs can be read by anyone.
+   - `SUPABASE_ACCESS_TOKEN`: a Supabase personal access token (already there if **Deploy database
+     migrations** runs).
+2. Run **Load demo data** (which loads the riders with the stores) or **Load demo riders** with
+   action `load`, and approve its production step. Its last step
+   saves the numbers with the code, valid for 90 days. Other test numbers in the project are kept.
+3. On a phone, open the app → **Sign in** → `0917 000 0901` → the code → open `/rider`.
+   (`0917 000 0905` is the suspended rider, so it shows the suspension, not job offers.)
 
-Remove the test numbers before launch.
+Running `pnpm demo:riders` by hand skips step 2: add the printed numbers yourself under Supabase →
+**Authentication** → **Sign In / Providers** → **Phone** → **Test phone numbers and OTPs**.
+Action `hide` takes the demo numbers off the list. Remove every test number before launch.
 
 ### 4.3 Things to know when demoing riders
 
