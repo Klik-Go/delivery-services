@@ -402,7 +402,8 @@
       "guestNote": "Sign in to save this address for next time.",
       "signIn": "Sign in",
       "served": "Klik Go delivers here from {zone}.",
-      "failed": "We couldn't save this address. Please try again."
+      "failed": "We couldn't save this address. Please try again.",
+      "fixFields": "Check the fields marked in red, then tap Deliver here again."
     },
     "waitlist": {
       "title": "Bring Klik Go to your area",

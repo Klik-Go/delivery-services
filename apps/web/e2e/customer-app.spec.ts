@@ -195,5 +195,27 @@ test.describe("signed-in customer screens", () => {
     await inBothThemes(page, "address", testInfo.project.name, async () => {
       await expect(page.getByRole("button", { name: "Deliver here" })).toBeVisible();
     });
+
+    // Tapping "Deliver here" with the details blank names each field to fix, in plain words.
+    await page.getByRole("button", { name: "Deliver here" }).click();
+    await expect(
+      page.getByText("Check the fields marked in red, then tap Deliver here again."),
+    ).toBeVisible();
+    await expect(page.getByLabel("Barangay", { exact: true })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await expect(page.getByLabel("Barangay", { exact: true })).toBeFocused();
+    await expect(page.getByText("Enter your barangay.")).toBeVisible();
+    await expect(
+      page.getByText("Add a landmark the rider can look for, like a store, church or gate color."),
+    ).toBeVisible();
+    await expect(page.getByText("Enter a contact number, like 0917 123 4567.")).toBeVisible();
+    await expect(page.getByText(/Too small|expected string/)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/address/);
+
+    // Typing in a flagged field clears its message.
+    await page.getByLabel("Barangay", { exact: true }).fill("San Lorenzo");
+    await expect(page.getByText("Enter your barangay.")).toHaveCount(0);
   });
 });
