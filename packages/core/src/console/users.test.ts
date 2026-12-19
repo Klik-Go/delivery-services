@@ -582,3 +582,95 @@ describe("ConsoleUsersService activity and export", () => {
     ).toBe(false);
   });
 });
+
+describe("ConsoleUsersService with a ready-made role (Phase 14.7)", () => {
+  const usersAdmin = sessionUser("admin-9", [
+    {
+      role: "admin",
+      consoleRole: {
+        id: "module-users",
+        name: "Users admin",
+        permissions: ["users.view", "users.create", "users.edit", "users.delete"],
+      },
+    },
+  ]);
+  const invite = (role: "admin" | "coordinator" | "merchant_staff", consoleRoleId?: string) => ({
+    fullName: "New Person",
+    email: `${role}-${consoleRoleId ?? "full"}@example.test`,
+    role,
+    merchantId: role === "merchant_staff" ? "store-a" : undefined,
+    zoneId: role === "coordinator" ? "zone-1" : undefined,
+    consoleRoleId,
+  });
+
+  it("lets a full admin give anyone a ready-made role", async () => {
+    const { roles, query, service } = world();
+    roles.seedModuleRoles();
+
+    const narrowed = await service.update(admin, "admin-2", {
+      consoleRoles: { "g-ben": "module-riders" },
+      reason: "Runs the fleet",
+    });
+
+    expect(narrowed.ok).toBe(true);
+    expect((await query.user("admin-2"))?.grants[0]?.consoleRoleId).toBe("module-riders");
+  });
+
+  it("lets a Users admin invite store staff and other Users admins, and nothing wider", async () => {
+    const { roles, service } = world();
+    roles.seedModuleRoles();
+
+    const staff = await service.invite(usersAdmin, invite("merchant_staff"));
+    const peer = await service.invite(usersAdmin, invite("admin", "module-users"));
+    const fullAdmin = await service.invite(usersAdmin, invite("admin"));
+    const promos = await service.invite(usersAdmin, invite("admin", "module-promos"));
+    const coordinator = await service.invite(usersAdmin, invite("coordinator"));
+
+    expect(staff.ok && peer.ok).toBe(true);
+    for (const refused of [fullAdmin, promos, coordinator]) {
+      expect(!refused.ok && refused.error.code).toBe("FORBIDDEN");
+      expect(!refused.ok && refused.error.message).toBe(
+        "Your role can only give access it has itself. Ask a full admin.",
+      );
+    }
+  });
+
+  it("won't let a Users admin change, disable or reset someone with more access", async () => {
+    const { roles, service } = world();
+    roles.seedModuleRoles();
+
+    const results = [
+      await service.update(usersAdmin, "admin-2", {
+        consoleRoles: { "g-ben": "module-users" },
+        reason: "Take over",
+      }),
+      await service.disable(usersAdmin, "admin-2", "Take over"),
+      await service.resetTwoStep(usersAdmin, "admin-2", "Take over"),
+      await service.removeGrant(usersAdmin, "g-ben", "Take over"),
+      await service.disable(usersAdmin, "coord-1", "Take over"),
+    ];
+
+    for (const refused of results) {
+      expect(!refused.ok && refused.error.message).toBe(
+        "This person has access your role doesn't include. Ask a full admin.",
+      );
+    }
+    expect((await service.disable(usersAdmin, "owner-1", "Left the store")).ok).toBe(true);
+    expect((await service.enable(usersAdmin, "owner-1", "Came back")).ok).toBe(true);
+  });
+
+  it("won't let a Users admin give someone full admin access back", async () => {
+    const { roles, query, service } = world();
+    roles.seedModuleRoles();
+    await query.setConsoleRole("g-ben", "module-users");
+
+    const widened = await service.update(usersAdmin, "admin-2", {
+      consoleRoles: { "g-ben": null },
+      reason: "Back on the full team",
+    });
+    const resent = await service.resendInvite(usersAdmin, "staff-1");
+
+    expect(!widened.ok && widened.error.code).toBe("FORBIDDEN");
+    expect(resent.ok).toBe(true);
+  });
+});

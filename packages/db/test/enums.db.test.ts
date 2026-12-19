@@ -1,4 +1,11 @@
-import { CONSOLE_PERMISSIONS, ORDER_STATUS_TRANSITIONS, POSTGRES_ENUMS } from "@klikgo/types";
+import {
+  CONSOLE_MODULES,
+  CONSOLE_PERMISSIONS,
+  MODULE_ROLE_NAMES,
+  modulePermissions,
+  ORDER_STATUS_TRANSITIONS,
+  POSTGRES_ENUMS,
+} from "@klikgo/types";
 import { expect, it } from "vitest";
 import { describeDb, useRollbackTransaction } from "./support";
 
@@ -33,5 +40,29 @@ describeDb("database enums match the shared TypeScript enums", () => {
       `select unnest(private.console_permissions()) as value`,
     );
     expect(rows.map((r) => r.value)).toEqual([...CONSOLE_PERMISSIONS]);
+  });
+
+  it("has one ready-made admin role per console module, matching MODULE_ROLE_NAMES", async () => {
+    const { rows } = await db().query<{
+      module: string;
+      name: string;
+      base_role: string;
+      permissions: string[];
+      archived_at: Date | null;
+    }>(
+      `select module, name, base_role::text as base_role, permissions, archived_at
+         from public.console_roles where module is not null`,
+    );
+    const byModule = new Map(rows.map((row) => [row.module, row]));
+    expect(rows).toHaveLength(CONSOLE_MODULES.length);
+    for (const module of CONSOLE_MODULES) {
+      expect(byModule.get(module)).toEqual({
+        module,
+        name: MODULE_ROLE_NAMES[module],
+        base_role: "admin",
+        permissions: modulePermissions(module),
+        archived_at: null,
+      });
+    }
   });
 });

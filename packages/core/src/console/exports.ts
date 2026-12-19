@@ -332,7 +332,13 @@ export function rolesCsv(rows: readonly ConsoleRoleRow[], now: Date): CsvFile {
     ["Role", "Type", "Base role", "Scope", "People", "Permissions", "Updated (Manila)"],
     rows.map((r) => [
       r.name,
-      r.builtIn ? "built-in" : r.archivedAt ? "custom (archived)" : "custom",
+      r.builtIn
+        ? "built-in"
+        : r.module
+          ? "ready-made"
+          : r.archivedAt
+            ? "custom (archived)"
+            : "custom",
       r.baseRole,
       r.scope,
       r.users,

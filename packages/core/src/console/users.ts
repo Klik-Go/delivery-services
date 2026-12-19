@@ -6,14 +6,25 @@ import {
   type ConsoleUserTab,
   type ConsoleUserUpdateInput,
 } from "@klikgo/types";
-import { isConsoleRoleBase } from "../auth/console-permissions";
+import {
+  canHandOut,
+  grantReach,
+  isConsoleRoleBase,
+  type ConsoleReach,
+} from "../auth/console-permissions";
 import { inviteExpiry, type InviteService } from "../auth/invite-service";
 import type { IInviteRepository, IStaffAccountGateway } from "../auth/ports";
 import type { SessionUser } from "../auth/session-user";
 import type { CsvFile } from "../finance/payout-service";
 import type { ConsoleAccess } from "../ops/console-access";
 import type { Clock } from "../ports/clock";
-import { ConflictError, NotFoundError, ValidationError, type AppError } from "../shared/errors";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+  type AppError,
+} from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
 import { ACTIVITY_LIMIT, type ActivityEntry, type IEntityActivity } from "./catalog";
 import { usersCsv } from "./exports";
@@ -120,6 +131,8 @@ const STAFF_ROLES_ON_SCREEN: readonly AppRole[] = [
  * Nobody is deleted: "delete" disables the account, which ends their access on their next request
  * and keeps their history. Changes need a reason; an admin can never lock themself (or the
  * platform) out: they can't disable, narrow or remove their own access, or the last full admin.
+ * Someone narrowed by a console role (a "Users admin", Phase 14.7) only gives, changes or takes
+ * away access within their own console permissions: full admin access stays with full admins.
  */
 export class ConsoleUsersService {
   constructor(
@@ -178,6 +191,11 @@ export class ConsoleUsersService {
       const usable = await this.usableRole(input.consoleRoleId, input.role);
       if (!usable.ok) return usable;
     }
+    const reach = await this.reachOf({
+      role: input.role,
+      consoleRoleId: input.consoleRoleId ?? null,
+    });
+    if (!canHandOut(admin.value, reach)) return err(cannotGive());
     const invited = await this.deps.inviter.inviteStaff(admin.value, {
       email: input.email,
       role: input.role,
@@ -220,6 +238,10 @@ export class ConsoleUsersService {
         const message = "Only admin and coordinator roles can use a custom console role.";
         return err(new ValidationError(message, [{ path: "consoleRoles", message }]));
       }
+      const before = await this.reachOf(grant);
+      const after = await this.reachOf({ role: grant.role, consoleRoleId });
+      if (!canHandOut(admin.value, before)) return err(outranks());
+      if (!canHandOut(admin.value, after)) return err(cannotGive());
       if (!consoleRoleId) continue;
       const usable = await this.usableRole(consoleRoleId, grant.role);
       if (!usable.ok) return usable;
@@ -261,6 +283,7 @@ export class ConsoleUsersService {
     if (!record) return err(new NotFoundError("User", userId));
     if (record.status === "disabled")
       return err(new ConflictError("This account is already disabled."));
+    if (!(await this.covers(admin.value, record))) return err(outranks());
     const lastAdmin = await this.lastFullAdmin(userId);
     if (lastAdmin) return err(lastAdmin);
     await this.deps.query.setStatus(userId, "suspended");
@@ -284,6 +307,7 @@ export class ConsoleUsersService {
     if (!record) return err(new NotFoundError("User", userId));
     if (record.status !== "disabled")
       return err(new ConflictError("This account is not disabled."));
+    if (!(await this.covers(admin.value, record))) return err(outranks());
     await this.deps.query.setStatus(userId, "active");
     await this.deps.access.record(
       admin.value,
@@ -307,6 +331,7 @@ export class ConsoleUsersService {
     const grant = record?.grants.find((g) => g.id === grantId);
     if (!record || !grant) return err(new NotFoundError("Role", grantId));
     if (record.id === admin.value.id) return err(ownAccess());
+    if (!canHandOut(admin.value, await this.reachOf(grant))) return err(outranks());
     if (!STAFF_ROLES_ON_SCREEN.includes(grant.role)) {
       return err(
         new ConflictError(
@@ -347,6 +372,7 @@ export class ConsoleUsersService {
     if (userId === admin.value.id) return err(ownAccess());
     const record = await this.deps.query.user(userId);
     if (!record) return err(new NotFoundError("User", userId));
+    if (!(await this.covers(admin.value, record))) return err(outranks());
     const removed = await this.deps.accounts.removeTotp(userId);
     if (!removed.ok) return removed;
     await this.deps.access.record(
@@ -372,6 +398,8 @@ export class ConsoleUsersService {
     }
     const staffGrant = record.grants.find((g) => STAFF_ROLES_ON_SCREEN.includes(g.role));
     if (!staffGrant) return err(new ConflictError("This person has no staff role to invite to."));
+    // A fresh link hands the person's access to whoever opens it.
+    if (!(await this.covers(admin.value, record))) return err(outranks());
     const link = await this.deps.accounts.recoveryLink(record.email);
     if (!link.ok) return link;
     await this.deps.invites.record({
@@ -432,6 +460,24 @@ export class ConsoleUsersService {
     return ok(undefined);
   }
 
+  /** What one grant opens in the console (its console role's permissions, if it has one). */
+  private async reachOf(grant: {
+    readonly role: AppRole;
+    readonly consoleRoleId: string | null;
+  }): Promise<ConsoleReach> {
+    if (!grant.consoleRoleId) return grantReach(grant.role, null);
+    const consoleRole = await this.deps.roles.role(grant.consoleRoleId);
+    return grantReach(grant.role, consoleRole?.permissions ?? []);
+  }
+
+  /** True when the actor may change this person's access: all of it is within the actor's own. */
+  private async covers(actor: SessionUser, record: ConsoleUserRecord): Promise<boolean> {
+    for (const grant of record.grants) {
+      if (!canHandOut(actor, await this.reachOf(grant))) return false;
+    }
+    return true;
+  }
+
   /** Refuses a change that would leave KlikGo without an active full admin. */
   private async lastFullAdmin(userId: string): Promise<ConflictError | null> {
     const admins = await this.deps.query.fullAdmins();
@@ -453,3 +499,11 @@ export function passwordPathFor(tokenHash: string): string {
 
 const ownAccess = (): ConflictError =>
   new ConflictError("You can't change your own access. Ask another admin.");
+
+/** A console-role holder tried to give access beyond their own. */
+const cannotGive = (): ForbiddenError =>
+  new ForbiddenError("Your role can only give access it has itself. Ask a full admin.");
+
+/** A console-role holder tried to change someone who has access beyond theirs. */
+const outranks = (): ForbiddenError =>
+  new ForbiddenError("This person has access your role doesn't include. Ask a full admin.");

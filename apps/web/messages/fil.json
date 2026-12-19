@@ -3110,7 +3110,7 @@
   },
   "ConsoleRoles": {
     "title": "Mga role at permiso",
-    "lead": "Kasama ng KlikGo ang mga built-in role. Pinapatay ng custom role ang ilang bahagi ng admin o coordinator role.",
+    "lead": "Kasama ng KlikGo ang mga built-in role, at may handang admin role para sa bawat bahagi. Pinapatay ng custom role ang ilang bahagi ng admin o coordinator role.",
     "create": "Magdagdag ng role",
     "kpis": "Mga bilang ng role",
     "kpi": {
@@ -3152,7 +3152,8 @@
     "type": {
       "builtIn": "Built-in",
       "custom": "Custom",
-      "archived": "Naka-archive"
+      "archived": "Naka-archive",
+      "readyMade": "Handa na"
     },
     "builtInDescription": {
       "admin": "Nagpapatakbo ng KlikGo: lahat ng area, lahat ng bahagi ng console at mga tool ng platform.",
@@ -3160,6 +3161,12 @@
       "merchant_owner": "Nagpapatakbo ng tindahan sa merchant app: menu, order, staff at payout.",
       "merchant_staff": "Humahawak ng mga order at menu ng tindahan sa merchant app.",
       "rider": "Naghahatid ng mga order sa rider app."
+    },
+    "moduleRole": {
+      "name": "Admin: {module}",
+      "description": "Lahat sa {module}: tingnan, magdagdag, mag-edit at mag-delete. Wala nang iba sa console.",
+      "logsDescription": "Nagbabasa ng activity log. Wala nang iba sa console.",
+      "note": "Tinitingnan lang dito ang mga handang role. Ibigay ito sa isang tao sa Users screen, o magdagdag ng custom role para sa ibang halo."
     },
     "noConsole": "Walang access sa console",
     "permissionCount": "{count} sa {total}",

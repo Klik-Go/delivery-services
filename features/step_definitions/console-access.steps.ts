@@ -20,6 +20,7 @@ interface RoleRowWire {
   id: string;
   name: string;
   builtIn: string | null;
+  module: string | null;
   permissions: string[];
   archivedAt: string | null;
 }
@@ -198,6 +199,26 @@ When(
   },
 );
 
+Then(
+  /^the Roles list shows "([^"]+)" as a ready-made role with (\d+) permissions?$/,
+  async function (this: KlikWorld, name: string, count: string) {
+    const role = await roleByName(this, name, "built_in");
+    assert.equal(role.builtIn, null);
+    assert.ok(role.module, `${name} is not a ready-made role`);
+    assert.equal(role.permissions.length, Number(count));
+  },
+);
+
+When(
+  /^the admin renames the role "([^"]+)" to "([^"]+)" because "([^"]+)"$/,
+  async function (this: KlikWorld, name: string, newName: string, reason: string) {
+    const role = await roleByName(this, name);
+    this.lastResponse = await admin(this).request("PATCH", `/api/admin/console/roles/${role.id}`, {
+      json: { name: newName, reason },
+    });
+  },
+);
+
 When(
   /^the admin (archives|restores) the role "([^"]+)" because "([^"]+)"$/,
   async function (this: KlikWorld, verb: string, name: string, reason: string) {
@@ -221,6 +242,8 @@ Then("the archived Roles list shows {string}", async function (this: KlikWorld, 
 const LISTS: Record<string, string> = {
   "Promo codes list": "/api/admin/console/promos",
   "Orders list": "/api/admin/console/orders",
+  "Riders list": "/api/admin/console/riders",
+  "Users list": "/api/admin/console/users",
 };
 
 Then(/^(.+) can open the (.+ list)$/, async function (this: KlikWorld, name: string, list: string) {
@@ -249,6 +272,14 @@ Then(
     assert.equal(body.error?.code, code, this.lastResponse.bodyText);
   },
 );
+
+When(/^(.+) invites a full admin$/, async function (this: KlikWorld, name: string) {
+  this.lastResponse = await teammate(this, name).client.post("/api/admin/console/users", {
+    fullName: "Would Be Admin",
+    email: `would-be-admin-${String(Date.now())}@example.test`,
+    role: "admin",
+  });
+});
 
 When(
   /^the coordinator opens the (Users list|Roles list|Activity logs)$/,

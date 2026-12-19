@@ -1,4 +1,5 @@
 import {
+  CONSOLE_MODULES,
   ConsoleRoleCreateSchema,
   ConsoleRolesQuerySchema,
   ConsoleRoleUpdateSchema,
@@ -273,7 +274,7 @@ describe("ConsoleRolesService changes", () => {
     const assignable = await service.assignable(admin);
 
     expect(assignable.ok && assignable.value).toEqual([
-      { id: roleId, name: "Marketing", baseRole: "admin" },
+      { id: roleId, name: "Marketing", baseRole: "admin", module: null },
     ]);
     expect((await service.assignable(coordinator)).ok).toBe(false);
   });
@@ -295,5 +296,153 @@ describe("ConsoleRolesService changes", () => {
     expect(
       (await service.exportCsv(coordinator, { tab: "all", q: undefined, scope: undefined })).ok,
     ).toBe(false);
+  });
+});
+
+describe("ready-made module roles (Phase 14.7)", () => {
+  const rolesAdmin = sessionUser("admin-3", [
+    {
+      role: "admin",
+      consoleRole: {
+        id: "module-roles",
+        name: "Roles admin",
+        permissions: ["roles.view", "roles.create", "roles.edit", "roles.delete"],
+      },
+    },
+  ]);
+
+  it("lists one ready-made role per module with the built-in roles, in module order", async () => {
+    const { query, service } = world();
+    query.seedModuleRoles();
+    await marketing(service);
+
+    const builtIn = await service.list(admin, parse({ tab: "built_in" }));
+    const custom = await service.list(admin, parse({ tab: "custom" }));
+
+    expect(builtIn.ok && builtIn.value.rows.map((row) => row.module ?? row.builtIn)).toEqual([
+      "admin",
+      "coordinator",
+      "merchant_owner",
+      "merchant_staff",
+      "rider",
+      ...CONSOLE_MODULES,
+    ]);
+    expect(builtIn.ok && builtIn.value.counts).toEqual({
+      all: 18,
+      built_in: 17,
+      custom: 1,
+      archived: 0,
+    });
+    expect(builtIn.ok && builtIn.value.stats.custom).toBe(1);
+    expect(custom.ok && custom.value.rows.map((row) => row.name)).toEqual(["Marketing"]);
+    const riders = builtIn.ok ? builtIn.value.rows.find((row) => row.module === "riders") : null;
+    expect(riders).toMatchObject({
+      id: "module-riders",
+      builtIn: null,
+      name: "Riders admin",
+      baseRole: "admin",
+      scope: "all_areas",
+      permissions: ["riders.view", "riders.create", "riders.edit", "riders.delete"],
+      updatedAt: null,
+    });
+  });
+
+  it("can't be edited, archived or restored", async () => {
+    const { query, service } = world();
+    query.seedModuleRoles();
+
+    const edited = await service.update(admin, "module-riders", change({ name: "Fleet" }));
+    const archived = await service.archive(admin, "module-riders", "Not needed");
+    const restored = await service.restore(admin, "module-riders", "Back");
+
+    for (const result of [edited, archived, restored]) {
+      expect(!result.ok && result.error.message).toBe(
+        "Ready-made roles can't be changed. Add a custom role instead.",
+      );
+    }
+  });
+
+  it("is offered to the Users screen before custom roles", async () => {
+    const { query, service } = world();
+    query.seedModuleRoles();
+    await marketing(service);
+
+    const assignable = await service.assignable(admin);
+
+    expect(assignable.ok && assignable.value.map((role) => role.module)).toEqual([
+      ...CONSOLE_MODULES,
+      null,
+    ]);
+    expect(assignable.ok && assignable.value[2]).toEqual({
+      id: "module-riders",
+      name: "Riders admin",
+      baseRole: "admin",
+      module: "riders",
+    });
+  });
+
+  it("exports ready-made roles as such", async () => {
+    const { query, service } = world();
+    query.seedModuleRoles();
+
+    const csv = await service.exportCsv(admin, {
+      tab: "built_in",
+      q: "riders admin",
+      scope: undefined,
+    });
+
+    expect(csv.ok && csv.value.body.split("\n")[1]).toContain(
+      '"Riders admin","ready-made","admin","all_areas",0',
+    );
+  });
+
+  it("lets a Roles admin build a role only from permissions they hold", async () => {
+    const { service } = world();
+    const own = await service.create(
+      rolesAdmin,
+      newRole({ name: "Role reviewer", permissions: ["roles.view"] }),
+    );
+    const beyond = await service.create(
+      rolesAdmin,
+      newRole({ name: "Promo team", permissions: ["promos.view"] }),
+    );
+
+    expect(own.ok).toBe(true);
+    expect(!beyond.ok && beyond.error.code).toBe("FORBIDDEN");
+    expect(!beyond.ok && beyond.error.message).toBe(
+      "Your role can only give permissions it has itself. Ask a full admin.",
+    );
+  });
+
+  it("lets a Roles admin rename any custom role but not change permissions beyond their own", async () => {
+    const { service } = world();
+    const roleId = await marketing(service);
+    const reviewer = await service.create(
+      admin,
+      newRole({ name: "Role reviewer", permissions: ["roles.view"] }),
+    );
+    const reviewerId = reviewer.ok ? reviewer.value.roleId : "";
+
+    const renamed = await service.update(rolesAdmin, roleId, change({ name: "Growth" }));
+    const narrowed = await service.update(
+      rolesAdmin,
+      roleId,
+      change({ permissions: ["promos.view"] }),
+    );
+    const widened = await service.update(
+      rolesAdmin,
+      reviewerId,
+      change({ permissions: ["roles.view", "sales.view"] }),
+    );
+    const within = await service.update(
+      rolesAdmin,
+      reviewerId,
+      change({ permissions: ["roles.view", "roles.edit"] }),
+    );
+
+    expect(renamed.ok).toBe(true);
+    expect(!narrowed.ok && narrowed.error.code).toBe("FORBIDDEN");
+    expect(!widened.ok && widened.error.code).toBe("FORBIDDEN");
+    expect(within.ok).toBe(true);
   });
 });

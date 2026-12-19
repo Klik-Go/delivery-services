@@ -1,5 +1,6 @@
 import type {
   AppRole,
+  ConsoleModule,
   ConsolePermission,
   ConsoleRoleBase,
   ConsoleRoleCreateInput,
@@ -8,13 +9,19 @@ import type {
   ConsoleRoleTab,
   ConsoleRoleUpdateInput,
 } from "@klikgo/types";
-import { CONSOLE_ROLE_TABS } from "@klikgo/types";
-import { BUILT_IN_CONSOLE_PERMISSIONS } from "../auth/console-permissions";
+import { CONSOLE_MODULES, CONSOLE_ROLE_TABS } from "@klikgo/types";
+import { BUILT_IN_CONSOLE_PERMISSIONS, canHandOut } from "../auth/console-permissions";
 import type { SessionUser } from "../auth/session-user";
 import type { CsvFile } from "../finance/payout-service";
 import type { ConsoleAccess } from "../ops/console-access";
 import type { Clock } from "../ports/clock";
-import { ConflictError, NotFoundError, ValidationError, type AppError } from "../shared/errors";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+  type AppError,
+} from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
 import { ACTIVITY_LIMIT, type ActivityEntry, type IEntityActivity } from "./catalog";
 import { rolesCsv } from "./exports";
@@ -47,12 +54,14 @@ const BUILT_IN_SCOPES: Readonly<Record<BuiltInRole, ConsoleRoleScope>> = {
   rider: "own_deliveries",
 };
 
-/** One row of the Roles screen: a built-in role or a custom console role. */
+/** One row of the Roles screen: a built-in role, a module's ready-made role or a custom role. */
 export interface ConsoleRoleRow {
-  /** The custom role's id, or the built-in role's key ("admin"). */
+  /** The console role's id, or the built-in role's key ("admin"). */
   readonly id: string;
   /** Set for a built-in role (read-only; the code and RLS define it). */
   readonly builtIn: BuiltInRole | null;
+  /** Set for a module's ready-made role ("Riders admin"; read-only, can be given to people). */
+  readonly module: ConsoleModule | null;
   readonly name: string;
   readonly description: string | null;
   readonly baseRole: AppRole;
@@ -75,9 +84,11 @@ export interface ConsoleRoleStats {
   readonly lastChange: { readonly at: Date; readonly by: string | null } | null;
 }
 
-/** A custom console role as stored. */
+/** A console role as stored: a custom role, or a module's ready-made role (`module` set). */
 export interface CustomRoleRecord {
   readonly id: string;
+  /** The module of a ready-made role (read-only); null for a custom role. */
+  readonly module: ConsoleModule | null;
   readonly name: string;
   readonly description: string | null;
   readonly baseRole: ConsoleRoleBase;
@@ -101,7 +112,7 @@ export type CustomRolePatch = {
 };
 
 export interface IConsoleRolesQuery {
-  /** Every custom role (archived ones too) with how many active people hold it. */
+  /** Every console role, ready-made and custom (archived ones too), with its active holders. */
   customRoles(): Promise<CustomRoleRecord[]>;
   role(roleId: string): Promise<CustomRoleRecord | null>;
   /** Active people holding each built-in role in full (no custom console role). */
@@ -118,8 +129,20 @@ export interface IConsoleRolesQuery {
 
 export type ConsoleRolesPage = RecordPage<ConsoleRoleRow, ConsoleRoleTab, ConsoleRoleStats>;
 
+/** A console role the Users screen offers for an admin or coordinator grant. */
+export interface AssignableRole {
+  readonly id: string;
+  readonly name: string;
+  readonly baseRole: ConsoleRoleBase;
+  /** Set for a module's ready-made role. */
+  readonly module: ConsoleModule | null;
+}
+
 const nameTaken = (): ConflictError =>
   new ConflictError("Another role already has this name. Pick another.");
+
+const readyMade = (): ConflictError =>
+  new ConflictError("Ready-made roles can't be changed. Add a custom role instead.");
 
 /** True when the role can delete (cancel, suspend, archive, pause…) something. */
 const canDelete = (permissions: readonly ConsolePermission[]): boolean =>
@@ -127,10 +150,13 @@ const canDelete = (permissions: readonly ConsolePermission[]): boolean =>
 
 /**
  * The console's Roles and permissions screen (admins). Built-in roles are read-only: the code and
- * the database's row-level security define them. A custom role is built on the admin role (all
- * areas) or the coordinator role (the person's zone) and keeps only some of its base role's
- * console permissions, so it can never grant more. Custom roles are archived, never deleted, and
- * only once nobody holds them; every change needs a reason for the activity log.
+ * the database's row-level security define them. Each module also has a ready-made role ("Riders
+ * admin", Phase 14.7): every operation of that module on top of the admin role, read-only, given
+ * to people like a custom role. A custom role is built on the admin role (all areas) or the
+ * coordinator role (the person's zone) and keeps only some of its base role's console
+ * permissions, so it can never grant more. Someone narrowed by a console role (a "Roles admin")
+ * can only put permissions they hold themselves into a role. Custom roles are archived, never
+ * deleted, and only once nobody holds them; every change needs a reason for the activity log.
  */
 export class ConsoleRolesService {
   constructor(
@@ -168,7 +194,7 @@ export class ConsoleRolesService {
       counts,
       stats: {
         total: inUse.length,
-        custom: inUse.filter((row) => !row.builtIn).length,
+        custom: inUse.filter((row) => !row.builtIn && !row.module).length,
         consoleUsers,
         withDelete: inUse.filter((row) => canDelete(row.permissions)).length,
         lastChange,
@@ -184,6 +210,7 @@ export class ConsoleRolesService {
     if (!admin.ok) return admin;
     const extra = beyondBase(input.baseRole, input.permissions);
     if (extra) return err(extra);
+    if (!canHandOut(admin.value, input.permissions)) return err(beyondOwn());
     const roleId = await this.deps.query.create(
       {
         name: input.name,
@@ -212,10 +239,14 @@ export class ConsoleRolesService {
     if (!admin.ok) return admin;
     const role = await this.deps.query.role(roleId);
     if (!role) return err(new NotFoundError("Role", roleId));
+    if (role.module) return err(readyMade());
     if (holds(admin.value, roleId)) return err(ownRole());
     if (input.permissions) {
       const extra = beyondBase(role.baseRole, input.permissions);
       if (extra) return err(extra);
+      // Changing what a role opens is handing that access out (or taking it away).
+      const before = canHandOut(admin.value, role.permissions);
+      if (!before || !canHandOut(admin.value, input.permissions)) return err(beyondOwn());
     }
     const patch: CustomRolePatch = {
       name: input.name,
@@ -273,17 +304,20 @@ export class ConsoleRolesService {
     return ok(await this.deps.activity.recent("console_roles", roleId, ACTIVITY_LIMIT));
   }
 
-  /** Custom roles people can be given (not archived), for the Users screen's forms. */
-  async assignable(
-    user: SessionUser | null,
-  ): Promise<Result<{ id: string; name: string; baseRole: ConsoleRoleBase }[], AppError>> {
+  /** Console roles people can be given (not archived), ready-made ones first, for the Users screen. */
+  async assignable(user: SessionUser | null): Promise<Result<AssignableRole[], AppError>> {
     const admin = this.deps.access.platform(user);
     if (!admin.ok) return admin;
     const roles = await this.deps.query.customRoles();
     return ok(
-      roles
+      sortRoles(roles)
         .filter((role) => !role.archivedAt)
-        .map((role) => ({ id: role.id, name: role.name, baseRole: role.baseRole })),
+        .map((role) => ({
+          id: role.id,
+          name: role.name,
+          baseRole: role.baseRole,
+          module: role.module,
+        })),
     );
   }
 
@@ -312,6 +346,7 @@ export class ConsoleRolesService {
     const builtIn = BUILT_IN_ROLES.map((role): ConsoleRoleRow => ({
       id: role,
       builtIn: role,
+      module: null,
       name: BUILT_IN_ROLE_NAMES[role],
       description: null,
       baseRole: role,
@@ -321,9 +356,10 @@ export class ConsoleRolesService {
       archivedAt: null,
       updatedAt: null,
     }));
-    const customRows = custom.map((role): ConsoleRoleRow => ({
+    const consoleRows = sortRoles(custom).map((role): ConsoleRoleRow => ({
       id: role.id,
       builtIn: null,
+      module: role.module,
       name: role.name,
       description: role.description,
       baseRole: role.baseRole,
@@ -331,9 +367,10 @@ export class ConsoleRolesService {
       permissions: role.permissions,
       users: role.users,
       archivedAt: role.archivedAt,
-      updatedAt: role.updatedAt,
+      // A ready-made role never changes after the migration that made it.
+      updatedAt: role.module ? null : role.updatedAt,
     }));
-    return [...builtIn, ...customRows.sort((a, b) => a.name.localeCompare(b.name))];
+    return [...builtIn, ...consoleRows];
   }
 
   private async setArchived(
@@ -346,6 +383,7 @@ export class ConsoleRolesService {
     if (!admin.ok) return admin;
     const role = await this.deps.query.role(roleId);
     if (!role) return err(new NotFoundError("Role", roleId));
+    if (role.module) return err(readyMade());
     if ((role.archivedAt !== null) === archived) {
       return err(
         new ConflictError(
@@ -380,6 +418,17 @@ function holds(user: SessionUser, roleId: string): boolean {
 
 const ownRole = (): ConflictError =>
   new ConflictError("You have this role yourself. Ask another admin to change it.");
+
+/** A role someone narrowed by a console role tried to fill with permissions they don't hold. */
+const beyondOwn = (): ForbiddenError =>
+  new ForbiddenError("Your role can only give permissions it has itself. Ask a full admin.");
+
+/** Ready-made roles in module order, then custom roles by name. */
+function sortRoles(roles: readonly CustomRoleRecord[]): CustomRoleRecord[] {
+  const rank = (role: CustomRoleRecord): number =>
+    role.module ? CONSOLE_MODULES.indexOf(role.module) : CONSOLE_MODULES.length;
+  return [...roles].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+}
 
 /** A validation error naming the permissions the base role does not have, or null. */
 function beyondBase(
@@ -416,9 +465,9 @@ function inTab(row: ConsoleRoleRow, tab: ConsoleRoleTab): boolean {
     case "all":
       return row.archivedAt === null;
     case "built_in":
-      return row.builtIn !== null;
+      return row.builtIn !== null || row.module !== null;
     case "custom":
-      return row.builtIn === null && row.archivedAt === null;
+      return row.builtIn === null && row.module === null && row.archivedAt === null;
     case "archived":
       return row.archivedAt !== null;
   }
