@@ -5,8 +5,11 @@ name: Load demo data
 # for zones that have none, the promo codes DEMOKAIN, DEMOHATID and DEMO10, and one store owner
 # account (`owner_email`) that manages every demo store. For a new owner it prints a ONE-TIME link
 # in the step log: open it at once, set a password and enrol TOTP, then delete this run's logs.
-# Safe to run again. `hide` takes the demo stores and codes off the app (history is kept).
-# docs/OPEN_QUESTIONS.md Q28.
+# It also loads the demo riders (scripts/demo-riders.ts: at least 2 online in every zone, owner
+# request 2026-12-19) and registers their numbers as Supabase test numbers with the
+# DEMO_RIDER_TEST_CODE secret, as the Load demo riders workflow does.
+# Safe to run again. `hide` takes the demo stores, codes and riders off the app (history is kept).
+# docs/OPEN_QUESTIONS.md Q28, docs/DEMO.md.
 on:
   workflow_dispatch:
     inputs:
@@ -48,6 +51,9 @@ jobs:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # For the demo riders' test numbers (an Auth setting, changed through the Management API).
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      DEMO_RIDER_TEST_CODE: ${{ secrets.DEMO_RIDER_TEST_CODE }}
       # Inputs reach the shell only as environment variables, never as inline expressions.
       DEMO_ACTION: ${{ inputs.action }}
       DEMO_OWNER_EMAIL: ${{ inputs.owner_email }}
@@ -81,7 +87,19 @@ jobs:
           if [ -n "$DEMO_OWNER_EMAIL" ]; then echo "::add-mask::$DEMO_OWNER_EMAIL"; fi
           export NEXT_PUBLIC_SUPABASE_URL="https://${SUPABASE_PROJECT_REF}.supabase.co"
           pnpm demo:data
+      - name: Load or hide the demo riders
+        run: |
+          export NEXT_PUBLIC_SUPABASE_URL="https://${SUPABASE_PROJECT_REF}.supabase.co"
+          pnpm demo:riders
+      - name: Register or remove the demo riders' test numbers
+        run: |
+          # The stores and riders are already loaded; without these secrets only rider sign-in waits.
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || { [ "$DEMO_ACTION" = "load" ] && [ -z "$DEMO_RIDER_TEST_CODE" ]; }; then
+            echo "::warning::Add the SUPABASE_ACCESS_TOKEN and DEMO_RIDER_TEST_CODE repository secrets, then run again so the demo riders can sign in (docs/DEMO.md §4.2)."
+            exit 0
+          fi
+          node --import tsx scripts/demo-rider-test-otp.ts
       - name: Next steps
         if: inputs.action == 'load'
         run: |
-          echo "::notice::If the step above printed a one-time link, open it now, set a password and enrol your authenticator app, then delete this run's logs (run page → ⋯ → Delete all logs). Customers sign in with any mobile number and the placeholder code (Q20)."
+          echo "::notice::If the step above printed a one-time link, open it now, set a password and enrol your authenticator app, then delete this run's logs (run page → ⋯ → Delete all logs). Customers sign in with any mobile number and the placeholder code (Q20). Demo riders sign in with 0917 000 0901 … 0910 and the DEMO_RIDER_TEST_CODE code (docs/DEMO.md §4)."

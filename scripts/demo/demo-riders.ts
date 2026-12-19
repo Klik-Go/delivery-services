@@ -164,7 +164,8 @@ export const DEMO_RIDERS: readonly DemoRider[] = [
     zoneSlug: "san-marcelino-zambales",
     vehicleType: "bicycle",
     plateNo: null,
-    state: "offline",
+    // Online so every launch zone has at least 2 riders for the demo stores (owner, 2026-12-19).
+    state: "online",
     at: { lat: 14.9712, lng: 120.1562 },
     rating: { avg: 4.4, count: 5 },
     payoutAccountName: "Jessa Ebalo",

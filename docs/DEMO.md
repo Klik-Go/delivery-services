@@ -110,7 +110,8 @@ work locally too. Details and the customer/store walkthrough are in `docs/OPEN_Q
   (10% off up to ₱60 on ₱150+).
 - **Delivery fees** (only zones that had none): ₱39 / ₱49 / ₱59 (₱69 beyond 4 km in San
   Marcelino), ₱20 small-order fee under ₱150.
-- **Remove**: action `hide` suspends the stores and switches the codes off. History is kept.
+- **Riders**: the same run loads the ten demo riders (§4), with at least 2 online in every zone, and registers their sign-in code (§4.2).
+- **Remove**: action `hide` suspends the stores, switches the codes off and takes the demo riders off shift. History is kept.
 
 ## 4. Demo riders (`pnpm demo:riders`, workflow **Load demo riders**)
 
@@ -130,7 +131,7 @@ lives in `scripts/demo/demo-riders.ts`. Fixed ids look like `de400000-…`.
 | +63 917 000 0907 | Gilbert Lansangan | San Fernando | Tricycle `PMG 7707` | Approved, **online** | 4.7 (11) | Offers near Tibok-Tibok at Kakanin |
 | +63 917 000 0908 | Hazel David | San Fernando | Motorcycle `PMH 8808` | **Waiting for KYC** | none | All 5 documents to review, then **Approve** |
 | +63 917 000 0909 | Ito Fariñas | San Marcelino | Motorcycle `ZBI 9909` | Approved, **online** | 4.5 (9) | Offers near Mangga ng Zambales |
-| +63 917 000 0910 | Jessa Ebalo | San Marcelino | Bicycle | Approved, offline | 4.4 (5) | Going online from the rider app |
+| +63 917 000 0910 | Jessa Ebalo | San Marcelino | Bicycle | Approved, **online** | 4.4 (5) | Offers near Pares at Mami ni Mang Lito |
 
 - **KYC files** are one-page PDFs titled "KLIK GO DEMO - PLACEHOLDER DOCUMENT". They sit in the
   private `rider-kyc` bucket and open from the console through the usual 60-second link. Each
@@ -152,7 +153,8 @@ text is sent (owner request 2026-12-19):
      the repository is public and run logs can be read by anyone.
    - `SUPABASE_ACCESS_TOKEN`: a Supabase personal access token (already there if **Deploy database
      migrations** runs).
-2. Run **Load demo riders** with action `load` and approve its production step. Its last step
+2. Run **Load demo data** (which loads the riders with the stores) or **Load demo riders** with
+   action `load`, and approve its production step. Its last step
    saves the numbers with the code, valid for 90 days. Other test numbers in the project are kept.
 3. On a phone, open the app → **Sign in** → `0917 000 0901` → the code → open `/rider`.
    (`0917 000 0905` is the suspended rider, so it shows the suspension, not job offers.)
