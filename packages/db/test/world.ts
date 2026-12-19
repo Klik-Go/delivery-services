@@ -270,6 +270,14 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     [customer1, order1, zoneA, customer2, order2, zoneB],
   );
 
+  // The beta list (Phase 14.11): one number on it, one taken off it.
+  await db.query(
+    `insert into public.beta_testers (phone, note, added_by, removed_at, removed_by)
+     values ('+639950000001', 'On the list', $1, null, null),
+            ('+639950000002', 'Taken off', $1, now(), $1)`,
+    [admin],
+  );
+
   const ledger = `insert into public.ledger_entries (txn_id, account, party_type, party_id, debit_centavos, credit_centavos, order_id)
     values ($1, 'rider_cash_on_hand', 'rider', $2, 23900, 0, $4),
            ($1, 'merchant_payable', 'merchant', $3, 0, 20000, $4),

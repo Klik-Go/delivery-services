@@ -1595,6 +1595,7 @@
       "payouts": "Mga payout",
       "users": "Mga user",
       "roles": "Mga role at permiso",
+      "betaTesters": "Mga beta tester",
       "reports": "Mga ulat",
       "logs": "Activity log",
       "applications": "Mga aplikasyon ng merchant",
@@ -3323,7 +3324,9 @@
       "payout_failed": "Bigong payout",
       "privacy_erase": "Binura ang data ng customer",
       "privacy_export": "In-export ang data ng customer",
-      "feature_flag_update": "Nagbago ng setting"
+      "feature_flag_update": "Nagbago ng setting",
+      "beta_tester_add": "Nagdagdag ng numero ng beta tester",
+      "beta_tester_remove": "Nag-alis ng numero ng beta tester"
     },
     "entities": {
       "orders": "Order",
@@ -3340,7 +3343,8 @@
       "feature_flags": "Setting",
       "support_tickets": "Ticket",
       "rider_kyc_documents": "Dokumento ng rider",
-      "user_roles": "Role"
+      "user_roles": "Role",
+      "beta_testers": "Beta tester"
     }
   },
   "Chat": {
@@ -3428,5 +3432,54 @@
     "callCustomer": "Tawagan ang customer",
     "openChat": "Chat",
     "newMessages": "{count} bagong mensahe"
+  },
+  "BetaTesters": {
+    "title": "Mga beta tester",
+    "lead": "Mga numero ng customer na kasali sa beta. Habang naka-off ang text, ang mga numerong ito ang nakakapag-sign in gamit ang test code.",
+    "loading": "Nilo-load ang beta list…",
+    "failed": "Hindi namin ma-load ang beta list. Subukan ulit.",
+    "switch": {
+      "title": "Beta list lang",
+      "on": "Naka-on",
+      "off": "Naka-off",
+      "onLead": "Ang mga numero lang sa listahang ito ang makakapag-sign in gamit ang test code. Sasabihan ang iba na magpadagdag ng numero sa KlikGo.",
+      "offLead": "Kahit anong mobile number sa Pilipinas ay makakapag-sign in gamit ang test code. I-on ito para sa mga numero lang sa ibaba ang beta.",
+      "needsNumbers": "Magdagdag muna ng kahit isang numero bago i-on ito.",
+      "turnOn": "I-on",
+      "turnOff": "I-off",
+      "failed": "Hindi namin mapalitan ang switch. Subukan ulit."
+    },
+    "add": {
+      "title": "Magdagdag ng numero",
+      "phone": "Mobile number",
+      "phoneHint": "Halimbawa: 0917 123 4567.",
+      "note": "Label",
+      "noteHint": "Opsyonal: kung kanino ang numero, para madali itong mahanap.",
+      "submit": "Idagdag sa beta list",
+      "added": "Nasa beta list na ang {phone}.",
+      "failed": "Hindi namin maidagdag ang numerong ito. Subukan ulit."
+    },
+    "list": {
+      "title": "Nasa beta list ({count})",
+      "empty": "Wala pang numero. Magdagdag sa itaas, o magdagdag ng customer mula sa listahan sa ibaba.",
+      "hasAccount": "Nakapag-sign in na",
+      "noAccount": "Hindi pa nakakapag-sign in",
+      "addedBy": "Idinagdag noong {date} ni {name}",
+      "addedOn": "Idinagdag noong {date}",
+      "remove": "Alisin",
+      "confirm": "Alisin ang {phone} sa beta list? Mananatili ang account at mga order nila. Puwede mo itong idagdag ulit.",
+      "confirmRemove": "Oo, alisin",
+      "cancel": "Huwag alisin",
+      "failed": "Hindi namin maalis ang numerong ito. Subukan ulit."
+    },
+    "unlisted": {
+      "title": "Mga customer na wala sa listahan ({count})",
+      "lead": "Mga customer na may account na. Idagdag ang mga kasali bago i-on ang Beta list lang.",
+      "empty": "Nasa beta list na ang lahat ng customer na may numero.",
+      "joined": "Sumali noong {date}",
+      "joinedNamed": "{name} · sumali noong {date}",
+      "add": "Idagdag",
+      "failed": "Hindi namin maidagdag ang numerong ito. Subukan ulit."
+    }
   }
 }

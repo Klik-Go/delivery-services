@@ -21,3 +21,4 @@ export * from "./chat";
 export * from "./console-catalog";
 export * from "./console-access";
 export * from "./support";
+export * from "./beta-testers";

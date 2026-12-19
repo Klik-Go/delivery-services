@@ -154,6 +154,11 @@ export const API_RULES: Readonly<Record<string, ConsoleRule>> = {
   "GET /api/admin/pilot-invites": "full_admin",
   "POST /api/admin/pilot-invites": "full_admin",
   "POST /api/admin/pilot-invites/waitlist": "full_admin",
+  // Beta testers: the numbers that may use the test code while SMS is off (Phase 14.11)
+  "GET /api/admin/beta-testers": "full_admin",
+  "POST /api/admin/beta-testers": "full_admin",
+  "DELETE /api/admin/beta-testers/[testerId]": "full_admin",
+  "PUT /api/admin/beta-testers/switch": "full_admin",
 };
 
 /**
@@ -179,6 +184,7 @@ export const PAGE_RULES: ReadonlyArray<readonly [prefix: string, rule: ConsoleRu
   ["/admin/logs", "logs.view"],
   ["/admin/kpis", "reports.view"],
   ["/admin/invites", "full_admin"],
+  ["/admin/beta-testers", "full_admin"],
   ["/admin/settings", "full_admin"],
   ["/admin/system", "full_admin"],
 ];
