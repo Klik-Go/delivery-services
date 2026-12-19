@@ -94,7 +94,7 @@ const GROUPS: readonly ConsoleNavGroup[] = [
   {
     key: "insight",
     entries: [
-      { key: "reports", href: "/admin/kpis", icon: FileText },
+      { key: "reports", href: "/admin/reports", icon: FileText },
       { key: "logs", href: "/admin/logs", icon: History },
     ],
   },

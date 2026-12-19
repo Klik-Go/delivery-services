@@ -581,6 +581,8 @@ model profiles {
   referrals_referrals_referee_idToprofiles                referrals?                  @relation("referrals_referee_idToprofiles")
   referrals_referrals_referrer_idToprofiles               referrals[]                 @relation("referrals_referrer_idToprofiles")
   refunds                                                 refunds[]
+  report_runs                                             report_runs[]
+  report_schedules                                        report_schedules[]
   rider_kyc_documents                                     rider_kyc_documents[]
   riders                                                  riders?
   settlement_runs                                         settlement_runs[]
@@ -845,6 +847,8 @@ model zones {
   merchants             merchants[]
   orders                orders[]
   promos                promos[]
+  report_runs           report_runs[]
+  report_schedules      report_schedules[]
   riders                riders[]
   support_messages      support_messages[]
   support_tickets       support_tickets[]
@@ -1349,6 +1353,63 @@ model beta_testers {
   @@schema("public")
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model report_runs {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  schedule_id      String?           @db.Uuid
+  kind             report_kind
+  format           report_format
+  zone_id          String?           @db.Uuid
+  period_start     DateTime          @db.Date
+  period_end       DateTime          @db.Date
+  status           report_run_status @default(running)
+  row_count        Int?
+  file_path        String?
+  byte_size        Int?
+  error            String?
+  recipient_count  Int               @default(0)
+  requested_by     String?           @db.Uuid
+  started_at       DateTime          @default(now()) @db.Timestamptz(6)
+  finished_at      DateTime?         @db.Timestamptz(6)
+  profiles         profiles?         @relation(fields: [requested_by], references: [id], onUpdate: NoAction)
+  report_schedules report_schedules? @relation(fields: [schedule_id], references: [id], onUpdate: NoAction)
+  zones            zones?            @relation(fields: [zone_id], references: [id], onUpdate: NoAction)
+
+  @@index([schedule_id, started_at(sort: Desc)], map: "report_runs_schedule_idx")
+  @@index([started_at(sort: Desc)], map: "report_runs_started_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model report_schedules {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  kind        report_kind
+  format      report_format
+  frequency   report_frequency
+  weekday     Int?             @db.SmallInt
+  month_day   Int?             @db.SmallInt
+  hour        Int              @db.SmallInt
+  zone_id     String?          @db.Uuid
+  recipients  String[]         @db.Uuid
+  next_run_at DateTime         @db.Timestamptz(6)
+  paused_at   DateTime?        @db.Timestamptz(6)
+  stopped_at  DateTime?        @db.Timestamptz(6)
+  created_by  String?          @db.Uuid
+  created_at  DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime         @default(now()) @db.Timestamptz(6)
+  report_runs report_runs[]
+  profiles    profiles?        @relation(fields: [created_by], references: [id], onUpdate: NoAction)
+  zones       zones?           @relation(fields: [zone_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
 enum app_role {
   customer
   rider
@@ -1647,6 +1708,41 @@ enum support_topic {
   store
   account
   other
+
+  @@schema("public")
+}
+
+enum report_format {
+  csv
+  xlsx
+  pdf
+
+  @@schema("public")
+}
+
+enum report_frequency {
+  daily
+  weekly
+  monthly
+
+  @@schema("public")
+}
+
+enum report_kind {
+  sales_summary
+  rider_performance
+  merchant_performance
+  promo_performance
+  area_demand
+  payout_statement
+
+  @@schema("public")
+}
+
+enum report_run_status {
+  running
+  delivered
+  failed
 
   @@schema("public")
 }

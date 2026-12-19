@@ -32,6 +32,7 @@ export const READ_ACTIONS: readonly string[] = [
   "payout.export",
   "privacy.export",
   "pabili.receipt_viewed",
+  "report.download",
 ];
 
 /** Money or data that cannot be taken back. */
@@ -55,6 +56,7 @@ export const WARNING_ACTIONS: readonly string[] = [
   "ledger.adjustment_reverse",
   "feature_flag.update",
   "tag.archive",
+  "report_schedule.stop",
   "beta_tester.remove",
 ];
 

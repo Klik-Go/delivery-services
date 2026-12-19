@@ -20,5 +20,6 @@ export * from "./console-records";
 export * from "./chat";
 export * from "./console-catalog";
 export * from "./console-access";
+export * from "./console-reports";
 export * from "./support";
 export * from "./beta-testers";

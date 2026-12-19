@@ -52,6 +52,10 @@ erDiagram
   profiles ||--o| referrals : "referee_id"
   profiles ||--o{ referrals : "referrer_id"
   profiles |o--o{ refunds : "requested_by"
+  profiles |o--o{ report_runs : "requested_by"
+  zones |o--o{ report_runs : "zone_id"
+  profiles |o--o{ report_schedules : "created_by"
+  zones |o--o{ report_schedules : "zone_id"
   profiles |o--o{ rider_kyc_documents : "reviewed_by"
   profiles ||--o| riders : "user_id"
   zones ||--o{ riders : "zone_id"
@@ -954,6 +958,53 @@ erDiagram
   }
 ```
 
+## Reports
+
+```mermaid
+erDiagram
+  profiles |o--o{ report_runs : "requested_by"
+  report_schedules |o--o{ report_runs : "schedule_id"
+  zones |o--o{ report_runs : "zone_id"
+  profiles |o--o{ report_schedules : "created_by"
+  zones |o--o{ report_schedules : "zone_id"
+  report_schedules {
+    uuid id PK
+    text name
+    report_kind kind
+    report_format format
+    report_frequency frequency
+    int2 weekday
+    int2 month_day
+    int2 hour
+    uuid zone_id FK
+    uuid_array recipients
+    timestamptz next_run_at
+    timestamptz paused_at
+    timestamptz stopped_at
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  report_runs {
+    uuid id PK
+    uuid schedule_id FK
+    report_kind kind
+    report_format format
+    uuid zone_id FK
+    date period_start
+    date period_end
+    report_run_status status
+    int4 row_count
+    text file_path
+    int4 byte_size
+    text error
+    int4 recipient_count
+    uuid requested_by FK
+    timestamptz started_at
+    timestamptz finished_at
+  }
+```
+
 ## Row-level security policies
 
 Every table has RLS on. Policies decide which rows each role sees; column grants
@@ -1010,6 +1061,8 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 | `ratings` | on | `ratings_select` (select · authenticated) |
 | `referrals` | on | `referrals_select` (select · authenticated) |
 | `refunds` | on | `refunds_select` (select · authenticated) |
+| `report_runs` | on | `report_runs_select_admin` (select · authenticated) |
+| `report_schedules` | on | `report_schedules_select_admin` (select · authenticated) |
 | `rider_kyc_documents` | on | `rider_kyc_insert_self` (insert · authenticated)<br>`rider_kyc_select_admin` (select · authenticated) |
 | `rider_location_breadcrumbs` | on | `breadcrumbs_insert_self` (insert · authenticated)<br>`breadcrumbs_select` (select · authenticated) |
 | `rider_locations` | on | `rider_locations_insert_self` (insert · authenticated)<br>`rider_locations_select` (select · authenticated)<br>`rider_locations_select_customer_delivery` (select · authenticated)<br>`rider_locations_update_self` (update · authenticated) |

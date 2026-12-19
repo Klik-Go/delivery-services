@@ -48,6 +48,48 @@ describeDb("row-level security: what each role may change", () => {
     expect(status).toMatch(/permission denied/);
   });
 
+  it("scheduled reports and runs are written by the server only, even by admins", async () => {
+    const attempts = [
+      [
+        `insert into public.report_schedules (name, kind, format, frequency, hour, recipients, next_run_at)
+         values ('Sneaky', 'sales_summary', 'csv', 'daily', 7, array[$1]::uuid[], now())`,
+        [w.users.admin],
+      ],
+      [
+        `update public.report_schedules set recipients = array[$2]::uuid[] where id = $1`,
+        [w.reportSchedule, w.users.coordA],
+      ],
+      [`delete from public.report_schedules where id = $1`, [w.reportSchedule]],
+      [`update public.report_runs set status = 'failed', error = 'x' where id = $1`, [w.reportRun]],
+      [`delete from public.report_runs where id = $1`, [w.reportRun]],
+    ] as const;
+    for (const [sql, params] of attempts) {
+      const failure = await asUser(db(), w.users.admin, () =>
+        failureOf(db(), () => db().query(sql, [...params])),
+      );
+      expect(failure, sql).toMatch(/permission denied/);
+    }
+  });
+
+  it("a weekly report needs a weekday and a monthly one a day of the month", async () => {
+    const weekly = await failureOf(db(), () =>
+      db().query(
+        `insert into public.report_schedules (name, kind, format, frequency, hour, recipients, next_run_at)
+         values ('No day', 'sales_summary', 'csv', 'weekly', 7, array[$1]::uuid[], now())`,
+        [w.users.admin],
+      ),
+    );
+    expect(weekly).toMatch(/report_schedules_weekday/);
+    const monthly = await failureOf(db(), () =>
+      db().query(
+        `insert into public.report_schedules (name, kind, format, frequency, month_day, hour, recipients, next_run_at)
+         values ('Late day', 'sales_summary', 'csv', 'monthly', 31, 7, array[$1]::uuid[], now())`,
+        [w.users.admin],
+      ),
+    );
+    expect(monthly).toMatch(/report_schedules_month_day_check/);
+  });
+
   it("console roles are written by the server only, even by admins", async () => {
     const insert = await asUser(db(), w.users.admin, () =>
       failureOf(db(), () =>

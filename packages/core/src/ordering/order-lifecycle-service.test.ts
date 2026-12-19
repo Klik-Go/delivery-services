@@ -129,6 +129,8 @@ describe("OrderLifecycleService", () => {
       rewards: 0,
       settled: 0,
       kycPurged: 0,
+      reportsMade: 0,
+      reportsFailed: 0,
     });
     expect(await w.store.refundsDue(10)).toEqual([]);
   });
@@ -145,6 +147,8 @@ describe("OrderLifecycleService", () => {
       rewards: 0,
       settled: 0,
       kycPurged: 0,
+      reportsMade: 0,
+      reportsFailed: 0,
     });
     expect(w.logger.lines.map((l) => l.message)).toContain("jobs.refund_failed");
   });

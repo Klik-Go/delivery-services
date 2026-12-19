@@ -18,6 +18,14 @@ import {
   SupabaseDeliveryProofStorage,
   SupabaseKycStorage,
   UnconfiguredKycStorage,
+  PdfReportRenderer,
+  PrismaReportData,
+  PrismaReportDirectory,
+  PrismaReportRuns,
+  PrismaReportSchedules,
+  SupabaseReportFiles,
+  UnconfiguredReportFiles,
+  XlsxReportRenderer,
   PrismaAuditLog,
   PrismaMerchantAdmin,
   PrismaOpsOrders,
@@ -212,6 +220,8 @@ import {
   ConsoleRolesService,
   ConsoleUsersService,
   ConsoleLogsService,
+  ConsoleReportsService,
+  CsvReportRenderer,
   type IStaffAccountGateway,
   ConsoleRidersService,
   ConsoleSalesService,
@@ -335,6 +345,7 @@ export interface Container {
   /** Invites, resends and two-step resets need the service-role key; listing does not. */
   readonly consoleUsers: ConsoleUsersService;
   readonly consoleLogs: ConsoleLogsService;
+  readonly consoleReports: ConsoleReportsService;
   readonly pabili: PabiliService;
   /** Services bound to one request's Supabase session (cookies). */
   forRequest(supabase: SupabaseClient): RequestServices;
@@ -478,6 +489,19 @@ export function createContainer(env: ServerEnv): Container {
     logger,
   });
   const kycStorage = admin ? new SupabaseKycStorage(admin, logger) : new UnconfiguredKycStorage();
+  const consoleReports = new ConsoleReportsService({
+    access: consoleAccess,
+    schedules: new PrismaReportSchedules(prisma),
+    runs: new PrismaReportRuns(prisma),
+    data: new PrismaReportData(prisma),
+    files: admin ? new SupabaseReportFiles(admin, logger) : new UnconfiguredReportFiles(),
+    directory: new PrismaReportDirectory(prisma),
+    renderers: [new CsvReportRenderer(), new XlsxReportRenderer(), new PdfReportRenderer()],
+    settings: businessSettings,
+    notifier: notifications,
+    clock,
+    logger,
+  });
   const refunds = new RefundService({
     orders: orderStore,
     payments: orderStore,
@@ -746,6 +770,7 @@ export function createContainer(env: ServerEnv): Container {
       dispatch,
       rewards,
       settlement,
+      reports: consoleReports,
       kycRetention: new KycRetentionService({
         retention: new PrismaKycRetentionRepository(prisma),
         files: kycStorage,
@@ -889,6 +914,7 @@ export function createContainer(env: ServerEnv): Container {
       activity: entityActivity,
       clock,
     }),
+    consoleReports,
     consoleLogs: new ConsoleLogsService({
       access: consoleAccess,
       query: new PrismaConsoleLogs(prisma),

@@ -51,8 +51,8 @@ Two canvases from the owner (Jha) replace the remaining R-phase defaults: an **a
 | 14.2a | `phase-14-admin-console` | Console shell (rail, top bar with global search and bell, phone tabs + More sheet), dashboard overview | Merged (#48) |
 | 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | Merged (with #48) |
 | 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (coverage map) | Merged (#53); choices in OPEN_QUESTIONS Q43 |
-| 14.2d | `phase-14-admin-access` | Users, Roles and permissions (custom roles that narrow Admin or Coordinator), Activity logs | In review (from `main`); choices in OPEN_QUESTIONS Q45 |
-| 14.2e | `phase-14-admin-reports` | Reports with scheduled reports | Planned (after 14.2d) |
+| 14.2d | `phase-14-admin-access` | Users, Roles and permissions (custom roles that narrow Admin or Coordinator), Activity logs | Merged (#54); choices in OPEN_QUESTIONS Q45 |
+| 14.2e | `phase-14-admin-reports` | Reports with scheduled reports (run now or daily / weekly / monthly; CSV, Excel, PDF) | In review (from `main`); choices in OPEN_QUESTIONS Q48 |
 | 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Built, in review (PR #51): all 18 screens with their states; choices in OPEN_QUESTIONS Q42 (PROGRESS.md) |
 | 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Built, in review: chats end to end; calls wait for a provider (OPEN_QUESTIONS Q44) |
 
@@ -83,3 +83,8 @@ Access rules added in 14.2d:
 - What a console user may do comes from `ConsoleAccess` (built-in role, or a custom role that narrows it). Server: `runRoute` checks `API_RULES` before the handler runs and `OpsPage` shows "Your role doesn't include this." for a page outside the role. Client: `useConsoleCan()` hides rail items and the create / edit / delete buttons; the server check is the one that counts.
 - Rights never go beyond the base role and its RLS: the permission matrix only offers the base role's boxes, and the database rejects anything else.
 - People are disabled, not deleted; roles are archived only when nobody holds them. Both take a reason and show up in Activity logs, which is read-only.
+
+Reports rules added in 14.2e:
+- Report files are private: they are made by the server, kept in the `reports` bucket for 90 days and downloaded only through `/api/admin/console/reports/runs/[runId]/download`, which checks access and audits every download. No signed URL leaves the server.
+- A scheduled report is **stopped**, not deleted (square icon); **Restore** uses the confirm dialog's safe tone. Pause lives in the form's Status field.
+- The figures in a report use the console's own definitions (the same SQL rules as Sales and the overview), so a report never disagrees with a screen.

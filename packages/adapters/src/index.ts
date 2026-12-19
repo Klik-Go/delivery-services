@@ -63,4 +63,13 @@ export { PrismaConsoleAreas } from "./repositories/prisma-console-areas";
 export { PrismaEntityActivity } from "./repositories/prisma-entity-activity";
 export * from "./support/google-sheets-support-sheet";
 export * from "./repositories/prisma-support-repository";
+export {
+  PrismaReportData,
+  PrismaReportDirectory,
+  PrismaReportRuns,
+  PrismaReportSchedules,
+} from "./repositories/prisma-reports";
+export { SupabaseReportFiles, REPORTS_BUCKET } from "./storage/supabase-report-files";
+export { XlsxReportRenderer } from "./reports/xlsx-report-renderer";
+export { PdfReportRenderer } from "./reports/pdf-report-renderer";
 export * from "./repositories/prisma-beta-testers";

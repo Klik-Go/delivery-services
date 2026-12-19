@@ -24,6 +24,7 @@ export const NOTIFICATION_TEMPLATES = [
   "order_chat_rider",
   "chat_store_message",
   "chat_rider_message",
+  "report_ready",
 ] as const;
 export type NotificationTemplate = (typeof NOTIFICATION_TEMPLATES)[number];
 

@@ -144,8 +144,18 @@ export const API_RULES: Readonly<Record<string, ConsoleRule>> = {
   "GET /api/admin/console/logs": "logs.view",
   "GET /api/admin/console/logs/export": "logs.view",
 
-  // Reports
+  // Reports (scheduled reports and Run now; the pilot KPIs page)
   "GET /api/admin/kpis": "reports.view",
+  "GET /api/admin/console/reports": "reports.view",
+  "POST /api/admin/console/reports": "reports.create",
+  "GET /api/admin/console/reports/export": "reports.view",
+  "GET /api/admin/console/reports/recipients": "reports.view",
+  "POST /api/admin/console/reports/run": "reports.view",
+  "GET /api/admin/console/reports/runs/[runId]/download": "reports.view",
+  "PATCH /api/admin/console/reports/[scheduleId]": "reports.edit",
+  "GET /api/admin/console/reports/[scheduleId]/runs": "reports.view",
+  "POST /api/admin/console/reports/[scheduleId]/stop": "reports.delete",
+  "POST /api/admin/console/reports/[scheduleId]/restore": "reports.delete",
 
   // Tools outside the permission matrix
   "GET /api/admin/settings/flags": "full_admin",
@@ -183,6 +193,7 @@ export const PAGE_RULES: ReadonlyArray<readonly [prefix: string, rule: ConsoleRu
   ["/admin/roles", "roles.view"],
   ["/admin/logs", "logs.view"],
   ["/admin/kpis", "reports.view"],
+  ["/admin/reports", "reports.view"],
   ["/admin/invites", "full_admin"],
   ["/admin/beta-testers", "full_admin"],
   ["/admin/settings", "full_admin"],

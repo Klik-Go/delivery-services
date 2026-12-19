@@ -20,6 +20,8 @@ const ENTITY_LABEL = Prisma.sql`
     when 'promos' then (select pr.code from public.promos pr where pr.id = a.entity_id)
     when 'product_tags' then (select t.name from public.product_tags t where t.id = a.entity_id)
     when 'console_roles' then (select cr.name from public.console_roles cr where cr.id = a.entity_id)
+    when 'report_schedules' then (select rs.name from public.report_schedules rs where rs.id = a.entity_id)
+    when 'report_runs' then (select coalesce(rs.name, rr.kind::text) from public.report_runs rr left join public.report_schedules rs on rs.id = rr.schedule_id where rr.id = a.entity_id)
     when 'profiles' then (select coalesce(e.full_name, e.email) from public.profiles e where e.id = a.entity_id)
     when 'riders' then (select coalesce(e.full_name, e.email) from public.profiles e where e.id = a.entity_id)
     else null

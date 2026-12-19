@@ -48,6 +48,9 @@ export interface World {
   readonly tags: Record<"live" | "hidden" | "archived", string>;
   /** A custom console role ("World marketing", built on admin) that nobody holds yet. */
   readonly consoleRole: string;
+  /** A daily sales report for the admin, and one run of it. */
+  readonly reportSchedule: string;
+  readonly reportRun: string;
 }
 
 export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<World> {
@@ -463,6 +466,20 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
      values ('World marketing', 'admin', array['promos.view', 'tags.view'], $1) returning id`,
     [admin],
   );
+  const reportSchedule = await db.query<{ id: string }>(
+    `insert into public.report_schedules
+       (name, kind, format, frequency, hour, recipients, next_run_at, created_by)
+     values ('World sales digest', 'sales_summary', 'csv', 'daily', 7, array[$1]::uuid[],
+             now() + interval '1 day', $1) returning id`,
+    [admin],
+  );
+  const reportRun = await db.query<{ id: string }>(
+    `insert into public.report_runs
+       (schedule_id, kind, format, period_start, period_end, status, row_count, finished_at)
+     values ($1, 'sales_summary', 'csv', current_date - 1, current_date - 1, 'delivered', 1, now())
+     returning id`,
+    [reportSchedule.rows[0]?.id],
+  );
 
   return {
     users: {
@@ -494,5 +511,7 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     items: { A: itemA, B: items.B ?? "", pending: items.pending ?? "" },
     tags,
     consoleRole: consoleRole.rows[0]?.id ?? "",
+    reportSchedule: reportSchedule.rows[0]?.id ?? "",
+    reportRun: reportRun.rows[0]?.id ?? "",
   };
 }

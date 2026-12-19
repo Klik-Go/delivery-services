@@ -18,6 +18,9 @@ export interface JobsRun {
   readonly settled: number;
   /** Rider ID files deleted under the retention rule. */
   readonly kycPurged: number;
+  /** Scheduled reports made, and those that failed (Phase 14.2e). */
+  readonly reportsMade: number;
+  readonly reportsFailed: number;
 }
 
 /** Job runs are kept three days: enough to see a pattern, small enough at one run every 10 s. */
@@ -42,6 +45,11 @@ export class BackgroundJobs {
       rewards?: { processDelivered(limit: number): Promise<{ readonly processed: number }> };
       settlement?: { settleDueWeek(): Promise<{ readonly payouts: number } | null> };
       kycRetention?: { purgeDue(): Promise<{ readonly purged: number }> };
+      /** Scheduled reports that are due, and report files past their keeping time. */
+      reports?: {
+        runDue(limit: number): Promise<{ readonly made: number; readonly failed: number }>;
+        purgeExpired(limit: number): Promise<{ readonly purged: number }>;
+      };
       /** Records each run for /admin/system (job lag). */
       runs?: { readonly repository: IJobRunRepository; readonly clock: Clock };
       logger: Logger;
@@ -94,6 +102,7 @@ export class BackgroundJobs {
     const rewards = await this.rewardsRun(limit);
     const settled = await this.settlementRun();
     const kycPurged = await this.kycRun();
+    const reports = await this.reportsRun(limit);
     if (
       notifications +
         refundsStarted +
@@ -101,7 +110,9 @@ export class BackgroundJobs {
         dispatch.offered +
         dispatch.expired +
         rewards +
-        kycPurged >
+        kycPurged +
+        reports.made +
+        reports.failed >
       0
     ) {
       this.deps.logger.info("jobs.run", {
@@ -113,9 +124,40 @@ export class BackgroundJobs {
         rewards,
         settled,
         kycPurged,
+        reportsMade: reports.made,
+        reportsFailed: reports.failed,
       });
     }
-    return { notifications, refundsStarted, refundsFailed, dispatch, rewards, settled, kycPurged };
+    return {
+      notifications,
+      refundsStarted,
+      refundsFailed,
+      dispatch,
+      rewards,
+      settled,
+      kycPurged,
+      reportsMade: reports.made,
+      reportsFailed: reports.failed,
+    };
+  }
+
+  /**
+   * Makes the scheduled reports that are due and deletes old report files. Reports can wait for
+   * the next run, so a failure is logged and the rest carries on.
+   */
+  private async reportsRun(limit: number): Promise<{ made: number; failed: number }> {
+    if (!this.deps.reports) return { made: 0, failed: 0 };
+    let made = { made: 0, failed: 0 };
+    try {
+      // A report reads a lot of rows: a handful per run keeps each run short.
+      made = { ...(await this.deps.reports.runDue(Math.min(limit, 5))) };
+      await this.deps.reports.purgeExpired(limit);
+    } catch (error) {
+      this.deps.logger.error("jobs.reports_failed", {
+        err: error instanceof Error ? error.name : "unknown",
+      });
+    }
+    return made;
   }
 
   /** ID files can wait for the next run, so a failure is logged and the rest carries on. */
@@ -183,5 +225,7 @@ function summarise(run: JobsRun): Record<string, number> {
     rewards: run.rewards,
     settled: run.settled,
     kycPurged: run.kycPurged,
+    reportsMade: run.reportsMade,
+    reportsFailed: run.reportsFailed,
   };
 }
