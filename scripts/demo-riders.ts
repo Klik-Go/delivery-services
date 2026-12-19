@@ -9,8 +9,9 @@
  *        approved but offline, waiting for KYC review, or suspended with a reason;
  *     3. uploads placeholder KYC PDFs for the applicants to the private rider-kyc bucket and puts
  *        their documents back to "waiting for review" (so the review can be shown again);
- *     4. prints the riders' test numbers: on the hosted project add them under Supabase →
- *        Authentication → Phone → Test phone numbers and OTPs (docs/DEMO.md).
+ *     4. prints the riders' test numbers. The Load demo riders workflow then registers them as
+ *        Supabase test phone numbers (scripts/demo-rider-test-otp.ts); by hand, add them under
+ *        Supabase → Authentication → Phone → Test phone numbers and OTPs (docs/DEMO.md).
  *   DEMO_ACTION=hide
  *     takes every demo rider offline and suspends them (history is kept; `load` brings them back).
  *
@@ -264,7 +265,9 @@ if (kept.length) {
   );
 }
 console.log(
-  "Riders sign in with a texted code only. On the hosted project add these numbers under Supabase → " +
-    "Authentication → Phone → Test phone numbers and OTPs (number without +, then =your 6-digit code):",
+  "Riders sign in with a texted code only. The Load demo riders workflow registers these numbers as " +
+    "Supabase test phone numbers with the DEMO_RIDER_TEST_CODE code. Running this by hand? Add them " +
+    "under Supabase → Authentication → Phone → Test phone numbers and OTPs (number without +, then " +
+    "=your 6-digit code):",
 );
 console.log(`  ${DEMO_RIDERS.map((r) => `${r.phone.slice(1)}=<code>`).join(",")}`);
