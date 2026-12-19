@@ -108,6 +108,8 @@ import {
   PrismaPabiliRepository,
   PrismaBusinessSettings,
   PrismaPabiliSettings,
+  PrismaBetaListSwitch,
+  PrismaBetaTesterRepository,
   SupabaseReceiptStorage,
   UnconfiguredReceiptStorage,
   RandomInviteCodes,
@@ -116,6 +118,8 @@ import {
   AddressService,
   AppError,
   AuthorizationService,
+  BetaListGate,
+  BetaTesterService,
   DistanceBandFee,
   FeedService,
   PlaceSearchService,
@@ -288,6 +292,8 @@ export interface Container {
   readonly calls: CallService;
   /** Phase 14.5: the in-app Get help form, the console's Support inbox and the Sheet copy. */
   readonly support: SupportService;
+  /** Phase 14.11: the console's Beta testers page (the numbers that may use the test code). */
+  readonly betaTesters: BetaTesterService;
   readonly retentionAdmin: RetentionAdminService;
   /** Phase 10: weekly settlement, payouts and statements, cash hand-ins, reports. */
   readonly settlement: SettlementService;
@@ -377,6 +383,13 @@ export function createContainer(env: ServerEnv): Container {
   const pilot = new PrismaPilotSettings(prisma);
   // Pabili switch and limits (Phase 13).
   const pabiliSettings = new PrismaPabiliSettings(prisma);
+  // Beta list (Phase 14.11): which numbers may use the test code, and its on/off switch.
+  const betaTesterRepository = new PrismaBetaTesterRepository(prisma);
+  const betaListSwitch = new PrismaBetaListSwitch(prisma);
+  const betaListGate = new BetaListGate({
+    listSwitch: betaListSwitch,
+    testers: betaTesterRepository,
+  });
   // Business settings (Phase 14.6): order times, unpaid cancel, coaching, commission, strikes.
   const businessSettings = new PrismaBusinessSettings(prisma);
   const pricing = new PricingService({
@@ -640,7 +653,15 @@ export function createContainer(env: ServerEnv): Container {
         pilot.forget();
         pabiliSettings.forget();
         businessSettings.forget();
+        betaListSwitch.forget();
       },
+    }),
+    betaTesters: new BetaTesterService({
+      access: consoleAccess,
+      testers: betaTesterRepository,
+      settings: new PrismaSettings(prisma),
+      clock,
+      onSwitchChanged: () => betaListSwitch.forget(),
     }),
     staffAdmin: new StaffAdminService({ access: consoleAccess, staff: new PrismaStaff(prisma) }),
     riderOnboarding: new RiderOnboardingService({
@@ -908,6 +929,7 @@ export function createContainer(env: ServerEnv): Container {
               roles: userRoles,
               gateway,
               logger,
+              betaList: betaListGate,
             })
           : undefined;
       return {

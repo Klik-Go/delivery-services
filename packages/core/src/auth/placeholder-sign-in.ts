@@ -1,3 +1,4 @@
+import type { IBetaListGate } from "../beta/ports";
 import type { Logger } from "../ports/logger";
 import { ForbiddenError, type AppError } from "../shared/errors";
 import { err, type Result } from "../shared/result";
@@ -13,6 +14,8 @@ export interface PlaceholderPhoneSignInDeps {
   readonly roles: Pick<IUserRoleRepository, "rolesFor">;
   readonly gateway: Pick<IAuthGateway, "signInWithPhonePassword">;
   readonly logger: Logger;
+  /** The beta list (Phase 14.11): when its switch is on, only listed numbers may use the code. */
+  readonly betaList?: IBetaListGate | undefined;
 }
 
 /**
@@ -39,6 +42,13 @@ export class PlaceholderPhoneSignIn {
 
   /** Signs the customer with this (normalised) phone in, creating the account if new. */
   async signIn(phone: string): Promise<Result<{ userId: string }, AppError>> {
+    // Checked before the account is found, created or confirmed by the test code.
+    if (this.deps.betaList && !(await this.deps.betaList.allows(phone))) {
+      this.deps.logger.warn("auth.placeholder_not_on_beta_list", { phoneTail: phone.slice(-4) });
+      return err(
+        new ForbiddenError("This number isn't on the KlikGo beta list yet. Ask KlikGo to add it."),
+      );
+    }
     const account = await this.deps.accounts.findOrCreateByPhone(phone);
     if (!account.ok) return account;
     const { userId } = account.value;

@@ -420,6 +420,16 @@ describeDb("row-level security: who can see which rows", () => {
     expect(anon).toMatch(/permission denied/);
   });
 
+  it("beta testers: only admins with a second factor see the beta list", async () => {
+    const q = `select phone as id from public.beta_testers where phone in ('+639950000001', '+639950000002')`;
+    expect(await seenAt("admin", "aal2", q)).toEqual(sorted("+639950000001", "+639950000002"));
+    expect(await seenAt("admin", "aal1", q)).toEqual([]);
+    for (const viewer of ["customer1", "coordA", "ownerA", "staffA", "riderA1"] as const)
+      expect(await seenAt(viewer, "aal2", q), viewer).toEqual([]);
+    const anon = await asUser(db(), null, () => failureOf(db(), () => db().query(q)));
+    expect(anon).toMatch(/permission denied/);
+  });
+
   it("ratings: the author and the rated store see a rating; others do not", async () => {
     const q = `select order_id as id from public.ratings where order_id = $1 and target_type = 'merchant'`;
     expect(await seen("customer1", q, [w.order1])).toEqual([w.order1]);

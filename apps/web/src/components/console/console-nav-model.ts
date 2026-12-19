@@ -4,6 +4,7 @@ import {
   LifeBuoy,
   ShieldCheck,
   ChartColumn,
+  FlaskConical,
   FileText,
   LayoutGrid,
   Mail,
@@ -36,6 +37,7 @@ export type ConsoleNavKey =
   | "payouts"
   | "users"
   | "roles"
+  | "betaTesters"
   | "reports"
   | "logs"
   | "applications"
@@ -86,6 +88,7 @@ const GROUPS: readonly ConsoleNavGroup[] = [
     entries: [
       { key: "users", href: "/admin/users", icon: Users },
       { key: "roles", href: "/admin/roles", icon: ShieldCheck },
+      { key: "betaTesters", href: "/admin/beta-testers", icon: FlaskConical },
     ],
   },
   {

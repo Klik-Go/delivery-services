@@ -12,6 +12,8 @@ Cardinality: `||` exactly one, `|o` zero or one, `o{` zero or many. `auth_users`
 ```mermaid
 erDiagram
   profiles ||--o{ addresses : "user_id"
+  profiles |o--o{ beta_testers : "added_by"
+  profiles |o--o{ beta_testers : "removed_by"
   profiles |o--o{ call_requests : "caller_id"
   profiles |o--o{ chat_messages : "sender_id"
   profiles ||--o{ chat_reads : "user_id"
@@ -747,6 +749,8 @@ erDiagram
 
 ```mermaid
 erDiagram
+  profiles |o--o{ beta_testers : "added_by"
+  profiles |o--o{ beta_testers : "removed_by"
   profiles ||--o{ consents : "user_id"
   profiles ||--o{ device_push_subscriptions : "user_id"
   profiles |o--o{ feature_flags : "updated_by"
@@ -939,6 +943,15 @@ erDiagram
     uuid redeemed_by FK, UK
     timestamptz redeemed_at
   }
+  beta_testers {
+    uuid id PK
+    text phone
+    text note
+    uuid added_by FK
+    timestamptz added_at
+    timestamptz removed_at
+    uuid removed_by FK
+  }
 ```
 
 ## Row-level security policies
@@ -952,6 +965,7 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 |---|---|---|
 | `addresses` | on | `addresses_admin_select` (select · authenticated)<br>`addresses_owner_all` (all · authenticated) |
 | `audit_logs` | on | `audit_logs_select_admin` (select · authenticated) |
+| `beta_testers` | on | `beta_testers_select_admin` (select · authenticated) |
 | `call_requests` | on | `call_requests_select` (select · authenticated) |
 | `chat_messages` | on | `chat_messages_select` (select · authenticated) |
 | `chat_reads` | on | `chat_reads_select` (select · authenticated) |

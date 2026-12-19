@@ -55,6 +55,7 @@ export const WARNING_ACTIONS: readonly string[] = [
   "ledger.adjustment_reverse",
   "feature_flag.update",
   "tag.archive",
+  "beta_tester.remove",
 ];
 
 /** How serious an entry is. */

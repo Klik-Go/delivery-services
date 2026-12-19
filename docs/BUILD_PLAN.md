@@ -490,6 +490,11 @@ The owner (Jha) answered the open choices in OPEN_QUESTIONS Q18, Q21, Q26, Q29, 
 **Deliverables:** a points ledger (RLS, one row per delivered order, reversed on refund) with the earning rate as a setting (suggested 1 point per ₱10 of item subtotal); Silver and Gold thresholds as settings; a **Launch points** switch in Settings, off by default, so the customer app shows nothing until it is on; admins see totals; a one-off backfill from past delivered orders so history is complete whenever this ships. Stamps and referrals stay as they are. BUSINESS.md gets the new rewards rule once the owner sets the numbers.
 **Acceptance:** delivering an order adds points, a refund removes them, the backfill gives the same totals as live earning, and with the switch off no customer screen or API shows points.
 
+#### Phase 14.11: Beta tester numbers (owner request 2026-12-19)
+**Goal:** while SMS is off, the owner sees which customer numbers take part in the beta, adds and removes them, and can keep the test code (Q20) to those numbers ("Beta list only", Q47).
+**Deliverables:** `beta_testers` table (RLS: admins with a second factor read; server-only writes; removing keeps the row; one active row per number; erased with the account) and a `beta_list_only` switch in `feature_flags`, off at first; `BetaTesterService` (full admins, audited with the last four digits) and `BetaListGate`, checked by `PlaceholderPhoneSignIn` before it finds, creates or confirms an account; the console page `/admin/beta-testers` under People and access, with the switch, an add form, the list and the customers not on it.
+**Acceptance:** with the switch off every number signs in with the test code as before; with it on, a listed number signs in and any other is refused with a clear message; the switch can't go on with an empty list; Vitest, DB (RLS, constraints, erase), route, Cucumber and Playwright tests pass.
+
 ### Later phases (after the pilot proves contribution is positive)
 - **13 — Pabili mode** (if not done in the pilot): free-text shopping list, receipt photo, item-cost cap, COD float.
 - **14 — Expo rider app** (background location with TaskManager, push via FCM) once you have more than about 5 riders or GPS gaps.

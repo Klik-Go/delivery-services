@@ -41,10 +41,21 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.5 | Support messages (in-app Get help form + Google Sheet copy) | 🟡 In review (PR open against `main`) | [#55](https://github.com/Klik-Go/delivery-services/pull/55) | Built at the owner's request (2026-12-18). Sheet copy is off until the owner adds a Google service account key in Vercel (Q46); fil strings need a native-speaker check |
 | 14.6 | Business settings in the admin console (order times, unpaid timeout, rider pay and coaching, default commission, store strikes, Pabili) | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#57](https://github.com/Klik-Go/delivery-services/pull/57) | Built at the owner's request (2026-12-18, "Start Phase 14.6"). Settings are rows of `feature_flags`, edited on the existing Settings page; the owner confirmed 3 strikes in 7 days (Q26); fil strings need a native-speaker check |
 | 14.7 | A ready-made role for each console module | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#58](https://github.com/Klik-Go/delivery-services/pull/58) | Built at the owner's request (2026-12-18, Q45). 12 read-only roles on Admin, one per section; holders of a narrowed role can't hand out more than they hold; migration waits on the production deploy approval; fil strings need a native-speaker check |
+| 14.11 | Beta tester numbers: a console page to list, add and remove the numbers that may use the test code | 🟡 In review (PR open against `main`) | | Built at the owner's request (2026-12-19). "Beta list only" switch starts off (Q47); migration waits on the production deploy approval; fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.11 — Beta tester numbers (branch `claude/project-thread-5u6w6f`, parallel session)
+Started 2026-12-19 at the owner's request ("create a module on admin dashboard where I can manage those numbers… as part of beta testing"), from `main` after #58 and #59. The owner chose "Beta list only" (Q47).
+- [x] Migration `20261219120000_beta_testers.sql`: `beta_testers` (RLS, server-only writes, removal kept as history, one active row per number, erased with the account) and the `beta_list_only` switch, off
+- [x] `BetaTesterService` and `BetaListGate` in `packages/core` (full admins only, audited with the last four digits); the test-code sign-in asks the gate before it finds, creates or confirms an account
+- [x] Console page `/admin/beta-testers` (People and access → Beta testers): the switch, an add form, the list with remove (confirmed), and customers not on the list with Add
+- [x] Tests: Vitest (service, gate, sign-in with the list, schemas, routes), DB tests (RLS read and write, constraints, erase), Cucumber `features/admin/beta-testers.feature`, Playwright `e2e/beta-testers.spec.ts`
+- [ ] Owner: merge, approve the production database deploy, add the numbers already testing, then turn on Beta list only; native-speaker check of the new fil strings
+
+Next: owner review of the 14.11 PR.
+
 ### Phase 14.7 — A ready-made role for each console module (branch `claude/project-thread-u3vtx5`, parallel session)
 Started 2026-12-18 at the owner's request (Q45: "one control per module"), from `main` after #57. Choices to confirm: OPEN_QUESTIONS Q45 "Built (Phase 14.7)".
 - [x] Migration `20261219100000_module_roles.sql`: `console_roles.module` (unique; its check pins the role to Admin and to every permission of its section), 12 seeded roles from Orders admin to Activity logs admin, a trigger that refuses editing, archiving or deleting them, and a rename to "… (custom)" for any custom role that already had one of the names; Prisma schema, ERD and `LATEST_MIGRATION` updated
