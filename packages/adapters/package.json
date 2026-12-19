@@ -17,7 +17,7 @@
     "@klikgo/core": "workspace:*",
     "@klikgo/db": "workspace:*",
     "@klikgo/types": "workspace:*",
-    "@supabase/supabase-js": "2.119.0",
+    "@supabase/supabase-js": "2.120.1",
     "fflate": "0.8.4",
     "pdf-lib": "1.17.1",
     "pino": "10.4.0",
