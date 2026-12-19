@@ -1,4 +1,13 @@
 import { z } from "zod";
+import {
+  addressBarangay,
+  addressCity,
+  addressContactPhone,
+  addressLabel,
+  addressLandmark,
+  addressNotes,
+  addressStreet,
+} from "./address";
 import { CartQuoteRequestSchema } from "./discovery";
 import { PAYMENT_METHODS, type PaymentMethod } from "./domain";
 
@@ -33,13 +42,13 @@ export const PromoCodeSchema = z
 
 /** Where the rider goes: snapshotted onto the order so later address edits never change it. */
 export const CheckoutAddressSchema = z.object({
-  label: text(1, 60),
-  street: text(0, 200).optional(),
-  landmark: text(3, 200),
-  barangay: text(0, 100).optional(),
-  city: text(0, 100).optional(),
-  notes: text(0, 300).optional(),
-  contactPhone: text(7, 20),
+  label: addressLabel(60),
+  street: addressStreet().optional(),
+  landmark: addressLandmark(),
+  barangay: addressBarangay(0).optional(),
+  city: addressCity(0).optional(),
+  notes: addressNotes().optional(),
+  contactPhone: addressContactPhone(),
 });
 export type CheckoutAddress = z.infer<typeof CheckoutAddressSchema>;
 

@@ -402,7 +402,8 @@
       "guestNote": "Mag-sign in para ma-save ang address na ito.",
       "signIn": "Mag-sign in",
       "served": "Naghahatid ang Klik Go dito mula sa {zone}.",
-      "failed": "Hindi na-save ang address. Pakisubukang muli."
+      "failed": "Hindi na-save ang address. Pakisubukang muli.",
+      "fixFields": "Tingnan ang mga field na may pulang marka, saka i-tap muli ang Dito ihatid."
     },
     "waitlist": {
       "title": "Dalhin ang Klik Go sa inyong lugar",

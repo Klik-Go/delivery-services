@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { Given, Then, When } from "@cucumber/cucumber";
+import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
 import type { ApiResponse } from "../support/api-client";
 import type { KlikWorld } from "../support/world";
 
@@ -131,6 +131,58 @@ When("they save an address on Ayala Avenue without a landmark", async function (
     city: "Makati City",
     contactPhone: "0917 000 0103",
   });
+});
+
+When(
+  "they tap {string} on Ayala Avenue with every detail left blank",
+  async function (this: KlikWorld, _button: string) {
+    this.lastResponse = await this.api.post("/api/addresses", {
+      label: "Home",
+      location: place("Ayala Avenue, Makati"),
+      street: "",
+      landmark: "",
+      barangay: "",
+      city: "",
+      notes: "",
+      contactPhone: "",
+      isDefault: true,
+    });
+  },
+);
+
+When(
+  "they save {string} in barangay {string}, {string} with the landmark {string} and contact number {string}",
+  async function (
+    this: KlikWorld,
+    label: string,
+    barangay: string,
+    city: string,
+    landmark: string,
+    phone: string,
+  ) {
+    this.lastResponse = await this.api.post("/api/addresses", {
+      label,
+      location: place("Ayala Avenue, Makati"),
+      landmark,
+      barangay,
+      city,
+      contactPhone: phone,
+    });
+    assert.equal(this.response().status, 201, this.response().bodyText);
+  },
+);
+
+Then("they are told, field by field:", function (this: KlikWorld, table: DataTable) {
+  const issues =
+    (this.response().json as { error?: { issues?: { path: string; message: string }[] } }).error
+      ?.issues ?? [];
+  const firstByField = new Map<string, string>();
+  for (const issue of issues)
+    if (!firstByField.has(issue.path)) firstByField.set(issue.path, issue.message);
+  assert.deepEqual(
+    Object.fromEntries(firstByField),
+    Object.fromEntries(table.hashes().map((row) => [row.field, row.message])),
+  );
 });
 
 Then("{string} is their default address", async function (this: KlikWorld, label: string) {

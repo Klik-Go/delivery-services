@@ -1,5 +1,6 @@
 "use client";
 
+import { firstIssueByField } from "@klikgo/types";
 import { Button } from "@klikgo/ui";
 import { LocateFixed, MapPinOff, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -8,6 +9,13 @@ import { useEffect, useMemo, useState, type JSX } from "react";
 import { FormError } from "@/components/auth/form-error";
 import { TextField } from "@/components/auth/text-field";
 import { PinMap, type Pin } from "@/components/map/pin-map";
+import {
+  checkAddressForm,
+  firstErrorField,
+  toFieldErrors,
+  type AddressFieldErrors,
+  type AddressFormFields,
+} from "@/lib/address-form";
 import { postJson, requestJson } from "@/lib/post-json";
 import { Chip } from "./chips";
 
@@ -50,7 +58,8 @@ export function AddressSetup({
   const [searchDown, setSearchDown] = useState(!placesEnabled);
   const [labelKind, setLabelKind] = useState<"home" | "work" | "other">("home");
   const [isDefault, setIsDefault] = useState(true);
-  const [form, setForm] = useState({
+  const [fieldErrors, setFieldErrors] = useState<AddressFieldErrors>({});
+  const [form, setForm] = useState<AddressFormFields>({
     label: tApp("labels.home"),
     landmark: "",
     street: "",
@@ -121,9 +130,24 @@ export function AddressSetup({
     );
   }
 
+  /** Shows each field's message beside it and moves focus to the first one. */
+  function showFieldErrors(errors: AddressFieldErrors): void {
+    setFieldErrors(errors);
+    setError(t("fixFields"));
+    const first = firstErrorField(errors);
+    if (first) document.getElementById(first)?.focus();
+  }
+
   async function save(): Promise<void> {
-    setSaving(true);
     setError(null);
+    setFieldErrors({});
+    // Check the details first: a form that can't save shouldn't move the delivery pin either.
+    const checked = signedIn ? checkAddressForm(form, pin, isDefault) : null;
+    if (checked && !checked.ok) {
+      showFieldErrors(checked.errors);
+      return;
+    }
+    setSaving(true);
     const label = form.street || form.landmark || form.label;
     const located = await requestJson<{ zone: { name: string } | null }>(
       "PUT",
@@ -141,15 +165,13 @@ export function AddressSetup({
       setOutOfArea(true);
       return;
     }
-    if (signedIn) {
-      const saved = await postJson(
-        "/api/addresses",
-        { ...form, location: pin, isDefault },
-        t("failed"),
-      );
+    if (checked) {
+      const saved = await postJson("/api/addresses", checked.value, t("failed"));
       if (!saved.ok) {
         setSaving(false);
-        setError(saved.message);
+        const errors = toFieldErrors(firstIssueByField(saved.issues ?? []));
+        if (Object.keys(errors).length > 0) showFieldErrors(errors);
+        else setError(saved.message);
         return;
       }
     }
@@ -168,10 +190,24 @@ export function AddressSetup({
   const pickLabel = (kind: "home" | "work" | "other"): void => {
     setLabelKind(kind);
     setForm((current) => ({ ...current, label: kind === "other" ? "" : tApp(`labels.${kind}`) }));
+    setFieldErrors((current) => {
+      if (current.label === undefined) return current;
+      const next = { ...current };
+      delete next.label;
+      return next;
+    });
   };
 
-  const set = (field: keyof typeof form) => (event: { target: { value: string } }) =>
+  const set = (field: keyof AddressFormFields) => (event: { target: { value: string } }) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
+    // Typing in a flagged field clears its message; the rest stay until the next try.
+    setFieldErrors((current) => {
+      if (current[field] === undefined) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
   return (
     <div className="flex flex-col gap-4 pb-24">
       {placesEnabled ? (
@@ -250,12 +286,20 @@ export function AddressSetup({
             ))}
           </div>
           {labelKind === "other" ? (
-            <TextField label={t("label")} name="label" value={form.label} onChange={set("label")} />
+            <TextField
+              label={t("label")}
+              name="label"
+              required
+              value={form.label}
+              error={fieldErrors.label}
+              onChange={set("label")}
+            />
           ) : null}
           <TextField
             label={t("street")}
             name="street"
             value={form.street}
+            error={fieldErrors.street}
             onChange={set("street")}
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -264,6 +308,7 @@ export function AddressSetup({
               name="barangay"
               required
               value={form.barangay}
+              error={fieldErrors.barangay}
               onChange={set("barangay")}
             />
             <TextField
@@ -271,6 +316,7 @@ export function AddressSetup({
               name="city"
               required
               value={form.city}
+              error={fieldErrors.city}
               onChange={set("city")}
             />
           </div>
@@ -279,9 +325,16 @@ export function AddressSetup({
             name="landmark"
             required
             value={form.landmark}
+            error={fieldErrors.landmark}
             onChange={set("landmark")}
           />
-          <TextField label={t("notes")} name="notes" value={form.notes} onChange={set("notes")} />
+          <TextField
+            label={t("notes")}
+            name="notes"
+            value={form.notes}
+            error={fieldErrors.notes}
+            onChange={set("notes")}
+          />
           <TextField
             label={t("contactPhone")}
             name="contactPhone"
@@ -290,6 +343,7 @@ export function AddressSetup({
             required
             placeholder="0917 123 4567"
             value={form.contactPhone}
+            error={fieldErrors.contactPhone}
             onChange={set("contactPhone")}
           />
           <label className="min-h-tap flex items-center justify-between gap-3">

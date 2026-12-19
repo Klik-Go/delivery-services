@@ -1,5 +1,14 @@
 import { z } from "zod";
 import { MERCHANT_CATEGORIES } from "./domain";
+import {
+  addressBarangay,
+  addressCity,
+  addressContactPhone,
+  addressLabel,
+  addressLandmark,
+  addressNotes,
+  addressStreet,
+} from "./address";
 import { LatLngSchema } from "./merchant";
 
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
@@ -28,14 +37,14 @@ export type WaitlistInput = z.infer<typeof WaitlistSchema>;
 
 /** POST /api/addresses — a saved address needs a pin, a landmark and a contact number. */
 export const AddressInputSchema = z.object({
-  label: text(1, 40).default("Home"),
+  label: addressLabel(40).default("Home"),
   location: LatLngSchema,
-  street: text(0, 200).optional(),
-  landmark: text(3, 200),
-  barangay: text(1, 100),
-  city: text(1, 100),
-  notes: text(0, 300).optional(),
-  contactPhone: text(7, 20),
+  street: addressStreet().optional(),
+  landmark: addressLandmark(),
+  barangay: addressBarangay(1),
+  city: addressCity(1),
+  notes: addressNotes().optional(),
+  contactPhone: addressContactPhone(),
   isDefault: z.boolean().default(true),
 });
 export type AddressInput = z.infer<typeof AddressInputSchema>;

@@ -2,7 +2,15 @@ import { deviceId } from "./device-id";
 
 /** Outcome of a BFF call from the browser: the `data` payload or the error message to show. */
 export type PostResult<T> =
-  { ok: true; data: T } | { ok: false; status: number; code: string; message: string };
+  | { ok: true; data: T }
+  | {
+      ok: false;
+      status: number;
+      code: string;
+      message: string;
+      /** Per-field problems from a VALIDATION_FAILED response (`path` is the dotted field name). */
+      issues?: readonly { path: string; message: string }[];
+    };
 
 /** Calls a BFF route with an optional JSON (or FormData) body and unwraps `{ data, error }`. */
 export async function requestJson<T>(
@@ -29,14 +37,20 @@ export async function requestJson<T>(
     });
     const envelope = (await response.json().catch(() => ({}))) as {
       data?: T;
-      error?: { code?: string; message?: string } | null;
+      error?: {
+        code?: string;
+        message?: string;
+        issues?: { path: string; message: string }[];
+      } | null;
     };
     if (response.ok && envelope.data !== undefined) return { ok: true, data: envelope.data };
+    const issues = envelope.error?.issues;
     return {
       ok: false,
       status: response.status,
       code: envelope.error?.code ?? "INTERNAL",
       message: envelope.error?.message ?? fallbackMessage,
+      ...(Array.isArray(issues) ? { issues } : {}),
     };
   } catch {
     return { ok: false, status: 0, code: "NETWORK", message: fallbackMessage };
