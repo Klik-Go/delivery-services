@@ -219,6 +219,17 @@ describeDb("row-level security: who can see which rows", () => {
     }
   });
 
+  it("scheduled reports and their runs: admins only", async () => {
+    const schedules = `select id from public.report_schedules where id = $1`;
+    const runs = `select id from public.report_runs where id = $1`;
+    expect(await seen("admin", schedules, [w.reportSchedule])).toEqual([w.reportSchedule]);
+    expect(await seen("admin", runs, [w.reportRun])).toEqual([w.reportRun]);
+    for (const viewer of ["coordA", "ownerA", "riderA1", "customer1"] as const) {
+      expect(await seen(viewer, schedules, [w.reportSchedule]), viewer).toEqual([]);
+      expect(await seen(viewer, runs, [w.reportRun]), viewer).toEqual([]);
+    }
+  });
+
   it("a disabled admin or store member holds no role, so they see only what anyone sees", async () => {
     await db().query(`update public.profiles set status = 'suspended' where id = any($1)`, [
       [w.users.admin, w.users.ownerA],

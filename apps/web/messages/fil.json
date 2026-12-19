@@ -3323,7 +3323,15 @@
       "payout_failed": "Bigong payout",
       "privacy_erase": "Binura ang data ng customer",
       "privacy_export": "In-export ang data ng customer",
-      "feature_flag_update": "Nagbago ng setting"
+      "feature_flag_update": "Nagbago ng setting",
+      "report_schedule_create": "Nag-iskedyul ng ulat",
+      "report_schedule_update": "Nag-edit ng naka-iskedyul na ulat",
+      "report_schedule_pause": "Nag-pause ng naka-iskedyul na ulat",
+      "report_schedule_resume": "Nagpatuloy ng naka-iskedyul na ulat",
+      "report_schedule_stop": "Nagtigil ng naka-iskedyul na ulat",
+      "report_schedule_restore": "Nagbalik ng naka-iskedyul na ulat",
+      "report_run": "Gumawa ng ulat",
+      "report_download": "Nag-download ng ulat"
     },
     "entities": {
       "orders": "Order",
@@ -3340,8 +3348,176 @@
       "feature_flags": "Setting",
       "support_tickets": "Ticket",
       "rider_kyc_documents": "Dokumento ng rider",
-      "user_roles": "Role"
+      "user_roles": "Role",
+      "report_schedules": "Naka-iskedyul na ulat",
+      "report_runs": "Ulat"
     }
+  },
+  "ConsoleReports": {
+    "title": "Mga ulat",
+    "lead": "Gumawa ng ulat ngayon o ipadala ito ayon sa iskedyul. Puwedeng i-download ang bawat ulat bilang CSV, Excel o PDF.",
+    "create": "Bagong naka-iskedyul na ulat",
+    "pilotKpis": "Mga KPI ng pilot",
+    "kpis": "Aktibidad ng mga ulat",
+    "kpi": {
+      "scheduled": "Mga naka-iskedyul na ulat",
+      "scheduledNote": "{count, plural, =0 {Walang tumakbo ngayon} other {# ang tumakbo ngayon}}",
+      "thisMonth": "Mga ulat ngayong buwan",
+      "vsLastMonth": "{diff, plural, =0 {Kapareho ng nakaraang buwan} other {{sign}# kumpara sa nakaraang buwan}}",
+      "failed": "Mga pumalyang takbo",
+      "lastFailed": "{name}, {date}",
+      "noFailures": "Wala ngayong buwan",
+      "mostUsed": "Pinakaginagamit",
+      "mostUsedNote": "{count, plural, other {# takbo ngayong buwan}}",
+      "nothingYet": "Wala pang takbo"
+    },
+    "catalog": "Mga ulat na puwedeng gawin",
+    "runNow": "Gawin ngayon",
+    "schedule": "I-iskedyul",
+    "kinds": {
+      "sales_summary": {
+        "name": "Buod ng benta",
+        "summary": "Gross, komisyon, refund bawat araw"
+      },
+      "rider_performance": {
+        "name": "Performance ng rider",
+        "summary": "Mga delivery, rating, huling hatid"
+      },
+      "merchant_performance": {
+        "name": "Performance ng merchant",
+        "summary": "Mga order, oras ng paghahanda, kanselasyon"
+      },
+      "promo_performance": {
+        "name": "Performance ng promo",
+        "summary": "Mga gumamit, gastos, dagdag na order"
+      },
+      "area_demand": {
+        "name": "Demand bawat lugar",
+        "summary": "Mga order at bilang ng rider bawat lugar"
+      },
+      "payout_statement": {
+        "name": "Pahayag ng payout",
+        "summary": "Magkano ang naibayad sa bawat isa"
+      }
+    },
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "frequencies": {
+      "daily": "Araw-araw",
+      "weekly": "Lingguhan",
+      "monthly": "Buwanan"
+    },
+    "timing": {
+      "daily": "Araw-araw, {time}",
+      "weekly": "Lingguhan, {weekday}, {time}",
+      "monthly": "Buwanan, ika-{day}, {time}"
+    },
+    "statuses": {
+      "scheduled": "Naka-iskedyul",
+      "delivered": "Naipadala",
+      "failed": "Pumalya",
+      "paused": "Naka-pause",
+      "stopped": "Itinigil",
+      "running": "Ginagawa"
+    },
+    "tabsLabel": "Ipakita ang mga naka-iskedyul na ulat",
+    "tabs": {
+      "all": "Lahat",
+      "daily": "Araw-araw",
+      "weekly": "Lingguhan",
+      "monthly": "Buwanan",
+      "stopped": "Itinigil"
+    },
+    "search": "Hanapin ang ulat",
+    "searchPlaceholder": "Hanapin ayon sa pangalan, ulat o tatanggap",
+    "anyReport": "Lahat ng ulat",
+    "anyFormat": "Kahit anong format",
+    "columns": {
+      "name": "Naka-iskedyul na ulat",
+      "frequency": "Dalas",
+      "recipients": "Mga tatanggap",
+      "lastRun": "Huling takbo",
+      "format": "Format",
+      "status": "Status",
+      "report": "Ulat",
+      "area": "Lugar"
+    },
+    "recipientsMore": "{names}, +{count} pa",
+    "never": "Hindi pa tumatakbo",
+    "allAreas": "Lahat ng lugar",
+    "emptyFiltered": "Walang naka-iskedyul na ulat na tugma sa mga filter.",
+    "empty": {
+      "all": "Wala pang naka-iskedyul na ulat. Mag-iskedyul mula sa isang ulat sa itaas.",
+      "daily": "Walang araw-araw na ulat.",
+      "weekly": "Walang lingguhang ulat.",
+      "monthly": "Walang buwanang ulat.",
+      "stopped": "Walang itinigil na ulat."
+    },
+    "noun": "naka-iskedyul na ulat",
+    "details": "Detalye ng naka-iskedyul na ulat",
+    "nextRun": "Susunod na takbo",
+    "createdAt": "Idinagdag",
+    "recentRuns": "Mga huling takbo",
+    "noRuns": "Wala pang nagawang ulat. Gagawin ang una sa susunod na takbo.",
+    "runsFailed": "Hindi ma-load ang mga huling takbo.",
+    "runSummary": "{period} · {rows, plural, other {# hilera}} · ipinadala sa {sent, plural, =0 {walang tao} other {# tao}}",
+    "runFailedNote": "{period} · hindi nagawa",
+    "runRunning": "{period} · ginagawa",
+    "fileGone": "Binura ang file pagkalipas ng 90 araw",
+    "download": "I-download",
+    "downloadName": "I-download ang file para sa {period}",
+    "edit": "I-edit ang naka-iskedyul na ulat",
+    "stop": "Itigil ang naka-iskedyul na ulat",
+    "stopShort": "Itigil",
+    "restore": "Ibalik",
+    "addTitle": "Bagong naka-iskedyul na ulat",
+    "editTitle": "I-edit ang {name}",
+    "name": "Pangalan",
+    "report": "Ulat",
+    "frequency": "Dalas",
+    "weekday": "Araw ng linggo",
+    "monthDay": "Araw ng buwan",
+    "monthDayHint": "Araw 1 hanggang 28, para mayroon nito ang bawat buwan.",
+    "hour": "Oras (Maynila)",
+    "format": "Format",
+    "area": "Lugar",
+    "status": "Status",
+    "active": "Aktibo",
+    "paused": "Naka-pause",
+    "recipients": "Mga tatanggap",
+    "recipientsHint": "Ang mga makakabukas lang ng Mga ulat. May abiso sila sa KlikGo kapag handa na ang ulat.",
+    "noRecipients": "Wala pang ibang makakabukas ng Mga ulat.",
+    "recipientsFailed": "Hindi ma-load kung sino ang puwedeng tumanggap ng ulat.",
+    "periodHint": {
+      "daily": "Saklaw ng bawat ulat ang nakaraang araw.",
+      "weekly": "Saklaw ng bawat ulat ang nakaraang 7 araw.",
+      "monthly": "Saklaw ng bawat ulat ang nakaraang buwan."
+    },
+    "reason": "Dahilan ng pagbabago",
+    "save": "I-save ang naka-iskedyul na ulat",
+    "added": "Naka-iskedyul na ang {name}",
+    "saved": "Na-save ang {name}",
+    "stopTitle": "Itigil ang {name}?",
+    "stopBody": "Titigil ang iskedyul at wala nang tatanggap ng ulat na ito. Mananatili sa listahan ang mga nagawa nang ulat hanggang mabura ang mga file pagkalipas ng 90 araw. Puwede mo itong ibalik.",
+    "keep": "Huwag itigil",
+    "stopped": "Itinigil ang {name}",
+    "restoreTitle": "Ibalik ang {name}?",
+    "restoreBody": "Magsisimula ulit ang iskedyul sa susunod nitong oras ng takbo.",
+    "restored": "Naibalik ang {name}",
+    "runTitle": "Gawin ang {report}",
+    "runTitleAny": "Gumawa ng ulat",
+    "from": "Mula",
+    "to": "Hanggang",
+    "runHint": "Hanggang 366 na araw, na matatapos ngayong araw o mas maaga. Gagawin agad ang ulat.",
+    "run": "Gawin ang ulat",
+    "running": "Ginagawa ang ulat…",
+    "ready": "Handa na ang ulat",
+    "readyBody": "{rows, plural, =0 {Walang aktibidad sa mga araw na ito, kaya mga heading lang ang laman ng file.} other {# hilera.}} Itatago ang file nang 90 araw.",
+    "downloadReport": "I-download ang ulat",
+    "done": "Tapos na"
   },
   "Chat": {
     "title": "Chats",

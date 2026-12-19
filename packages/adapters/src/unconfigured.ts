@@ -4,6 +4,7 @@ import {
   type AppError,
   type IDeliveryProofStorage,
   type IReceiptStorage,
+  type IReportFiles,
   type IAccountAuthAdmin,
   type ICallBridge,
   type ISupportSheet,
@@ -116,5 +117,23 @@ export class UnconfiguredCallBridge implements ICallBridge {
 export class UnconfiguredSupportSheet implements ISupportSheet {
   append(): Promise<SupportSheetResult> {
     return Promise.resolve({ status: "off" });
+  }
+}
+
+/**
+ * Report files without the service-role key: a report can't be stored, so its run is recorded as
+ * failed ("storage_failed") and the screen says so; there is never a file to read or delete.
+ */
+export class UnconfiguredReportFiles implements IReportFiles {
+  save(): Promise<void> {
+    return Promise.reject(new Error("report storage is not set up"));
+  }
+
+  read(): Promise<Uint8Array | null> {
+    return Promise.resolve(null);
+  }
+
+  remove(): Promise<void> {
+    return Promise.resolve();
   }
 }

@@ -230,6 +230,33 @@ export const SUPPORT_SHEET_COPIES = ["off", "copied", "failed"] as const;
 export const SupportSheetCopySchema = z.enum(SUPPORT_SHEET_COPIES);
 export type SupportSheetCopy = z.infer<typeof SupportSheetCopySchema>;
 
+/** The admin console's reports (Phase 14.2e). */
+export const REPORT_KINDS = [
+  "sales_summary",
+  "rider_performance",
+  "merchant_performance",
+  "promo_performance",
+  "area_demand",
+  "payout_statement",
+] as const;
+export const ReportKindSchema = z.enum(REPORT_KINDS);
+export type ReportKind = z.infer<typeof ReportKindSchema>;
+
+/** File formats a report can be made in. */
+export const REPORT_FORMATS = ["csv", "xlsx", "pdf"] as const;
+export const ReportFormatSchema = z.enum(REPORT_FORMATS);
+export type ReportFormat = z.infer<typeof ReportFormatSchema>;
+
+/** How often a scheduled report is made. */
+export const REPORT_FREQUENCIES = ["daily", "weekly", "monthly"] as const;
+export const ReportFrequencySchema = z.enum(REPORT_FREQUENCIES);
+export type ReportFrequency = z.infer<typeof ReportFrequencySchema>;
+
+/** How one report run went. */
+export const REPORT_RUN_STATUSES = ["running", "delivered", "failed"] as const;
+export const ReportRunStatusSchema = z.enum(REPORT_RUN_STATUSES);
+export type ReportRunStatus = z.infer<typeof ReportRunStatusSchema>;
+
 /** Every enum above, keyed by its Postgres type name (used by the DB parity test). */
 export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   app_role: APP_ROLES,
@@ -265,6 +292,10 @@ export const POSTGRES_ENUMS: Readonly<Record<string, readonly string[]>> = {
   support_topic: SUPPORT_TOPICS,
   support_message_status: SUPPORT_MESSAGE_STATUSES,
   support_sheet_copy: SUPPORT_SHEET_COPIES,
+  report_kind: REPORT_KINDS,
+  report_format: REPORT_FORMATS,
+  report_frequency: REPORT_FREQUENCIES,
+  report_run_status: REPORT_RUN_STATUSES,
 };
 
 /**

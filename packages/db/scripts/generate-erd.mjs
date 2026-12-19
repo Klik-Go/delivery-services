@@ -90,6 +90,7 @@ const DOMAINS = [
       "pilot_invites",
     ],
   ],
+  ["Reports", ["report_schedules", "report_runs"]],
 ];
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });

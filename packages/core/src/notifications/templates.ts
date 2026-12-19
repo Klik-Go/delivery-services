@@ -109,6 +109,11 @@ const RENDERERS: Readonly<Record<NotificationTemplate, Renderer>> = {
     body: "Open your job to read and reply.",
     url: "/rider",
   }),
+  report_ready: (p) => ({
+    title: `Report ready: ${text(p, "name")}`,
+    body: `Covers ${text(p, "period")}. Open Reports to download it.`,
+    url: `/admin/reports?schedule=${text(p, "scheduleId")}`,
+  }),
   rider_approved: () => ({
     title: "You're approved to ride",
     body: "Welcome to Klik Go! Open the rider app and go online to get jobs.",

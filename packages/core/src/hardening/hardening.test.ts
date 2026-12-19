@@ -520,6 +520,51 @@ describe("BackgroundJobs run records", () => {
     expect(run.kycPurged).toBe(0);
     expect(logger.lines.some((l) => l.message === "jobs.kyc_retention_failed")).toBe(true);
   });
+
+  it("makes the scheduled reports that are due, a few at a time, and deletes old files", async () => {
+    const w = orderingWorld(NOW);
+    const runs = new InMemoryJobRuns();
+    const asked: number[] = [];
+    let purged = 0;
+    const run = await new BackgroundJobs({
+      notifications: { deliverQueued: () => Promise.resolve(0) },
+      lifecycle: w.store,
+      refunds: w.refunds,
+      reports: {
+        runDue: (limit) => {
+          asked.push(limit);
+          return Promise.resolve({ made: 2, failed: 1 });
+        },
+        purgeExpired: () => {
+          purged += 1;
+          return Promise.resolve({ purged: 4 });
+        },
+      },
+      runs: { repository: runs, clock: new FakeClock(NOW) },
+      logger: new MemoryLogger(),
+    }).run();
+    expect(run).toMatchObject({ reportsMade: 2, reportsFailed: 1 });
+    expect(asked[0]).toBeLessThanOrEqual(5);
+    expect(purged).toBe(1);
+    expect(runs.runs[0]?.summary).toMatchObject({ reportsMade: 2, reportsFailed: 1 });
+  });
+
+  it("logs and carries on when the reports job fails", async () => {
+    const w = orderingWorld(NOW);
+    const logger = new MemoryLogger();
+    const run = await new BackgroundJobs({
+      notifications: { deliverQueued: () => Promise.resolve(0) },
+      lifecycle: w.store,
+      refunds: w.refunds,
+      reports: {
+        runDue: () => Promise.reject(new Error("db")),
+        purgeExpired: () => Promise.resolve({ purged: 0 }),
+      },
+      logger,
+    }).run();
+    expect(run).toMatchObject({ reportsMade: 0, reportsFailed: 0 });
+    expect(logger.lines.some((l) => l.message === "jobs.reports_failed")).toBe(true);
+  });
 });
 
 describe("switches during an outage", () => {

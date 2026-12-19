@@ -3323,7 +3323,15 @@
       "payout_failed": "Payout failed",
       "privacy_erase": "Erased a customer's data",
       "privacy_export": "Exported a customer's data",
-      "feature_flag_update": "Changed a setting"
+      "feature_flag_update": "Changed a setting",
+      "report_schedule_create": "Scheduled a report",
+      "report_schedule_update": "Edited a scheduled report",
+      "report_schedule_pause": "Paused a scheduled report",
+      "report_schedule_resume": "Resumed a scheduled report",
+      "report_schedule_stop": "Stopped a scheduled report",
+      "report_schedule_restore": "Restored a scheduled report",
+      "report_run": "Ran a report",
+      "report_download": "Downloaded a report"
     },
     "entities": {
       "orders": "Order",
@@ -3340,8 +3348,176 @@
       "feature_flags": "Setting",
       "support_tickets": "Ticket",
       "rider_kyc_documents": "Rider document",
-      "user_roles": "Role"
+      "user_roles": "Role",
+      "report_schedules": "Scheduled report",
+      "report_runs": "Report"
     }
+  },
+  "ConsoleReports": {
+    "title": "Reports",
+    "lead": "Run a report now or have it sent on a schedule. Every report can be downloaded as CSV, Excel or PDF.",
+    "create": "New scheduled report",
+    "pilotKpis": "Pilot KPIs",
+    "kpis": "Report activity",
+    "kpi": {
+      "scheduled": "Scheduled reports",
+      "scheduledNote": "{count, plural, =0 {None run today} one {# run today} other {# run today}}",
+      "thisMonth": "Reports run this month",
+      "vsLastMonth": "{diff, plural, =0 {Same as last month} other {{sign}# vs last month}}",
+      "failed": "Failed runs",
+      "lastFailed": "{name}, {date}",
+      "noFailures": "None this month",
+      "mostUsed": "Most used",
+      "mostUsedNote": "{count, plural, one {# run this month} other {# runs this month}}",
+      "nothingYet": "No runs yet"
+    },
+    "catalog": "Reports you can run",
+    "runNow": "Run now",
+    "schedule": "Schedule",
+    "kinds": {
+      "sales_summary": {
+        "name": "Sales summary",
+        "summary": "Gross, commission, refunds by day"
+      },
+      "rider_performance": {
+        "name": "Rider performance",
+        "summary": "Deliveries, ratings, late drops"
+      },
+      "merchant_performance": {
+        "name": "Merchant performance",
+        "summary": "Orders, prep time, cancellations"
+      },
+      "promo_performance": {
+        "name": "Promo performance",
+        "summary": "Redemptions, cost, order lift"
+      },
+      "area_demand": {
+        "name": "Area demand",
+        "summary": "Orders and rider supply by area"
+      },
+      "payout_statement": {
+        "name": "Payout statement",
+        "summary": "What each payee was paid"
+      }
+    },
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "frequencies": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
+    "timing": {
+      "daily": "Daily, {time}",
+      "weekly": "Weekly, {weekday}, {time}",
+      "monthly": "Monthly, {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}, {time}"
+    },
+    "statuses": {
+      "scheduled": "Scheduled",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "paused": "Paused",
+      "stopped": "Stopped",
+      "running": "Running"
+    },
+    "tabsLabel": "Show scheduled reports",
+    "tabs": {
+      "all": "All",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "stopped": "Stopped"
+    },
+    "search": "Search reports",
+    "searchPlaceholder": "Search by name, report or recipient",
+    "anyReport": "All reports",
+    "anyFormat": "Any format",
+    "columns": {
+      "name": "Scheduled report",
+      "frequency": "Frequency",
+      "recipients": "Recipients",
+      "lastRun": "Last run",
+      "format": "Format",
+      "status": "Status",
+      "report": "Report",
+      "area": "Area"
+    },
+    "recipientsMore": "{names}, +{count} more",
+    "never": "Not run yet",
+    "allAreas": "All areas",
+    "emptyFiltered": "No scheduled reports match these filters.",
+    "empty": {
+      "all": "No scheduled reports yet. Schedule one from a report above.",
+      "daily": "No daily reports.",
+      "weekly": "No weekly reports.",
+      "monthly": "No monthly reports.",
+      "stopped": "No stopped reports."
+    },
+    "noun": "scheduled reports",
+    "details": "Scheduled report details",
+    "nextRun": "Next run",
+    "createdAt": "Added",
+    "recentRuns": "Recent runs",
+    "noRuns": "No reports made yet. The first one is made at the next run.",
+    "runsFailed": "Couldn't load the recent runs.",
+    "runSummary": "{period} · {rows, plural, one {# row} other {# rows}} · sent to {sent, plural, =0 {nobody} one {# person} other {# people}}",
+    "runFailedNote": "{period} · couldn't be made",
+    "runRunning": "{period} · being made",
+    "fileGone": "File deleted after 90 days",
+    "download": "Download",
+    "downloadName": "Download the {period} file",
+    "edit": "Edit scheduled report",
+    "stop": "Stop scheduled report",
+    "stopShort": "Stop",
+    "restore": "Restore",
+    "addTitle": "New scheduled report",
+    "editTitle": "Edit {name}",
+    "name": "Name",
+    "report": "Report",
+    "frequency": "Frequency",
+    "weekday": "Day of the week",
+    "monthDay": "Day of the month",
+    "monthDayHint": "Days 1 to 28, so every month has one.",
+    "hour": "Time (Manila)",
+    "format": "Format",
+    "area": "Area",
+    "status": "Status",
+    "active": "Active",
+    "paused": "Paused",
+    "recipients": "Recipients",
+    "recipientsHint": "Only people who can open Reports. They get a notice in KlikGo when the report is ready.",
+    "noRecipients": "Nobody else can open Reports yet.",
+    "recipientsFailed": "Couldn't load who can get reports.",
+    "periodHint": {
+      "daily": "Each report covers the day before.",
+      "weekly": "Each report covers the 7 days before.",
+      "monthly": "Each report covers the month before."
+    },
+    "reason": "Reason for the change",
+    "save": "Save scheduled report",
+    "added": "{name} is scheduled",
+    "saved": "{name} saved",
+    "stopTitle": "Stop {name}?",
+    "stopBody": "The schedule stops and nobody gets this report again. Reports already made stay in the list until their files are deleted after 90 days. You can restore it.",
+    "keep": "Keep it",
+    "stopped": "{name} stopped",
+    "restoreTitle": "Restore {name}?",
+    "restoreBody": "The schedule starts again from its next run time.",
+    "restored": "{name} restored",
+    "runTitle": "Run {report}",
+    "runTitleAny": "Run a report",
+    "from": "From",
+    "to": "To",
+    "runHint": "Up to 366 days, ending today at the latest. The report is made straight away.",
+    "run": "Make report",
+    "running": "Making report…",
+    "ready": "Report ready",
+    "readyBody": "{rows, plural, =0 {No activity in these days, so the file only has its headings.} one {# row.} other {# rows.}} The file is kept for 90 days.",
+    "downloadReport": "Download report",
+    "done": "Done"
   },
   "Chat": {
     "title": "Chats",

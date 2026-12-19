@@ -45,6 +45,8 @@ export const DEFAULT_NOTIFICATION_POLICY: NotificationPolicy = {
   order_chat_rider: ["push", "in_app"],
   chat_store_message: ["push"],
   chat_rider_message: ["push"],
+  // Scheduled reports for console users (no email provider yet, OPEN_QUESTIONS Q14).
+  report_ready: ["push", "in_app"],
 };
 
 /** The order facts a status message needs. */

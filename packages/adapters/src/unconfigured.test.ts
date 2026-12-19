@@ -5,6 +5,7 @@ import {
   UnconfiguredKycStorage,
   UnconfiguredMenuParser,
   UnconfiguredPhotoStorage,
+  UnconfiguredReportFiles,
   UnconfiguredSupportSheet,
 } from "./unconfigured";
 
@@ -34,5 +35,12 @@ describe("unconfigured adapters", () => {
     expect(new UnconfiguredPhotoStorage("https://abc.supabase.co/").publicUrl("m/p.webp")).toBe(
       "https://abc.supabase.co/storage/v1/object/public/menu-photos/m/p.webp",
     );
+  });
+
+  it("records a report as failed when report storage is not set up, with nothing to read", async () => {
+    const files = new UnconfiguredReportFiles();
+    await expect(files.save()).rejects.toThrow("not set up");
+    expect(await files.read()).toBeNull();
+    await expect(files.remove()).resolves.toBeUndefined();
   });
 });
