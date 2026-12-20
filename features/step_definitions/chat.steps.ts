@@ -82,6 +82,17 @@ Then(
   },
 );
 
+Then(
+  "the customer sees their own message {string} in the rider chat",
+  async function (this: KlikWorld, text: string) {
+    const thread = data<Thread>(await this.api.request("GET", chatPath(this, "rider")));
+    assert.ok(
+      thread.messages.some((m) => m.body === text && m.mine),
+      JSON.stringify(thread.messages),
+    );
+  },
+);
+
 Then("{string} cannot open the rider chat", async function (this: KlikWorld, name: string) {
   const response = await rider(this, name).request("GET", chatPath(this, "rider"));
   assert.equal(response.status, 404, response.bodyText);

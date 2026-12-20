@@ -41,11 +41,23 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.5 | Support messages (in-app Get help form + Google Sheet copy) | 🟡 In review (PR open against `main`) | [#55](https://github.com/Klik-Go/delivery-services/pull/55) | Built at the owner's request (2026-12-18). Sheet copy is off until the owner adds a Google service account key in Vercel (Q46); fil strings need a native-speaker check |
 | 14.6 | Business settings in the admin console (order times, unpaid timeout, rider pay and coaching, default commission, store strikes, Pabili) | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#57](https://github.com/Klik-Go/delivery-services/pull/57) | Built at the owner's request (2026-12-18, "Start Phase 14.6"). Settings are rows of `feature_flags`, edited on the existing Settings page; the owner confirmed 3 strikes in 7 days (Q26); fil strings need a native-speaker check |
 | 14.7 | A ready-made role for each console module | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#58](https://github.com/Klik-Go/delivery-services/pull/58) | Built at the owner's request (2026-12-18, Q45). 12 read-only roles on Admin, one per section; holders of a narrowed role can't hand out more than they hold; migration waits on the production deploy approval; fil strings need a native-speaker check |
+| 14.8 | Hide phone numbers typed into chats | 🟡 In review (PR open against `main`) | | Built at the owner's request (2026-12-18, Q44). Numbers masked for the other side on every read; message text no longer readable with a user token, so the migration waits on the production deploy approval; fil strings need a native-speaker check |
 | 14.11 | Beta tester numbers: a console page to list, add and remove the numbers that may use the test code | 🟡 In review (PR open against `main`) | | Built at the owner's request (2026-12-19). "Beta list only" switch starts off (Q47); migration waits on the production deploy approval; fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.8 — Hide phone numbers typed into chats (branch `claude/project-thread-71knkn`)
+Started 2026-12-20 from `main` after #63, at the owner's request (Q44, 2026-12-18: "hide phone numbers in chats: yes"). Choices to confirm: OPEN_QUESTIONS Q44 "Built (Phase 14.8)".
+- [x] `maskPhoneNumbers()` in `packages/core/src/chat/phone-mask.ts`: Philippine mobiles (`09…`, `+63…`, `63…`, `9…`) and landlines with their area code, spaced, dashed, dotted, slashed or bracketed; keeps the network prefix or area code and the last two digits (`0917 ••• ••67`)
+- [x] `ChatService` masks on every read for everyone but the sender (thread and Chats tab preview) and flags `numberHidden`; the chat screen shows "Phone number hidden from the other side" under the sender's own message and "Phone number hidden for privacy" under the other side's
+- [x] Migration `20261220090000_chat_body_server_only.sql`: signed-in users keep their RLS-scoped read of `chat_messages` without the `body` column, so the raw text can't be fetched around the BFF; `LATEST_MIGRATION` bumped (Prisma schema and ERD unchanged)
+- [x] Tests: Vitest (`phone-mask.test.ts` over number formats and false matches such as order codes, prices, dates, plates and payment references; `chat-service.test.ts` for who sees what), DB test (`rls-visibility`: message text denied to customer, rider, store and admin tokens), Cucumber (`features/chats/chats-and-calls.feature`: the customer types their number and the rider sees it masked), Playwright (`e2e/chats.spec.ts`: both notes, light and dark, no serious accessibility violations)
+- [x] Q26 line in OPEN_QUESTIONS.md now says the owner confirmed 3 missed confirms in 7 days
+- [ ] Owner: merge, approve the production database deploy, confirm the Q44 choices (local numbers without an area code stay readable); native-speaker check of the two new fil strings
+
+Next: owner review of the 14.8 PR.
+
 ### Phase 14.11 — Beta tester numbers (branch `claude/project-thread-5u6w6f`, parallel session)
 Started 2026-12-19 at the owner's request ("create a module on admin dashboard where I can manage those numbers… as part of beta testing"), from `main` after #58 and #59. The owner chose "Beta list only" (Q47).
 - [x] Migration `20261219120000_beta_testers.sql`: `beta_testers` (RLS, server-only writes, removal kept as history, one active row per number, erased with the account) and the `beta_list_only` switch, off
@@ -547,7 +559,7 @@ The owner answered the open choices on 2026-12-18 (answers recorded in place in 
 |---|---|---|---|
 | 14.6 | Business settings in the admin console (order times, unpaid timeout 25 min, rider pay and coaching, default commission, store strikes, Pabili) | ✅ Done (moved to the table above) | Q18, Q21, Q26, Q29, Q32, Q38, Q40 |
 | 14.7 | A ready-made role for each console module | 🟡 In review (moved to the table above) | Q45 |
-| 14.8 | Hide phone numbers typed into chats | ⬜ Not started | Q44 |
+| 14.8 | Hide phone numbers typed into chats | 🟡 In review (moved to the table above) | Q44 |
 | 14.9 | Monthly statement download (PDF) | ⬜ Not started | Q42 |
 | 14.10 | Points and tiers, recorded but not shown until the owner launches them | ⬜ Not started | Q42 |
 

@@ -20,6 +20,7 @@ import {
   type AppError,
 } from "../shared/errors";
 import { err, ok, type Result } from "../shared/result";
+import { hasPhoneNumber, maskPhoneNumbers } from "./phone-mask";
 import type { ChatMessageRecord, ChatOrderFacts, IChatRepository, IMessageNotifier } from "./ports";
 
 /** Chats close this long after the order ends (delivered, cancelled, rejected or failed). */
@@ -58,7 +59,13 @@ export interface ChatMessageView {
   readonly id: string;
   readonly side: ChatSide;
   readonly mine: boolean;
+  /** As typed for the sender; with phone numbers masked for everyone else (Phase 14.8). */
   readonly body: string;
+  /**
+   * True when the message holds a phone number: masked here for the reader, or (on the sender's
+   * own message) masked for the other side. The screen says so under the bubble.
+   */
+  readonly numberHidden: boolean;
   readonly createdAt: Date;
 }
 
@@ -109,6 +116,7 @@ export interface ChatListEntry {
   readonly code: string;
   readonly channel: ChatChannel;
   readonly name: string | null;
+  /** The last message; phone numbers masked unless the customer sent it. */
   readonly preview: string;
   readonly lastFromMe: boolean;
   readonly lastAt: Date;
@@ -126,7 +134,9 @@ export interface ChatList {
  * order's own people take part: the customer, the store's team (with their second sign-in
  * factor) and the rider holding the job, who sees only their own conversation. A chat opens
  * once the order is placed (the rider chat once a rider has it) and closes 24 hours after the
- * order ends. Notifications carry the order code, never the message text.
+ * order ends. Notifications carry the order code, never the message text. Phone numbers typed
+ * into a message are shown masked to everyone but the sender (Phase 14.8), so the private call
+ * line stays the only way to reach each other by phone.
  */
 export class ChatService {
   constructor(
@@ -152,7 +162,7 @@ export class ChatService {
       code: record.code,
       channel: record.channel,
       name: record.counterpartName,
-      preview: record.last.body,
+      preview: forReader(record.last.body, record.last.senderSide === "customer"),
       lastFromMe: record.last.senderSide === "customer",
       lastAt: record.last.createdAt,
       unread: record.unread,
@@ -417,12 +427,23 @@ function counterpartOf(
 }
 
 function toView(record: ChatMessageRecord, side: ChatSide): ChatMessageView {
+  // Each side is one party: anyone on the store team sees the team's messages as their own.
+  const mine = record.senderSide === side;
   return {
     id: record.id,
     side: record.senderSide,
-    // Each side is one party: anyone on the store team sees the team's messages as their own.
-    mine: record.senderSide === side,
-    body: record.body,
+    mine,
+    body: forReader(record.body, mine),
+    numberHidden: hasPhoneNumber(record.body),
     createdAt: record.createdAt,
   };
+}
+
+/**
+ * The text a reader may see: the sender keeps what they typed, the other side gets phone numbers
+ * masked. Masking happens on every read, not on save, so the rule can change without rewriting
+ * stored messages.
+ */
+function forReader(body: string, mine: boolean): string {
+  return mine ? body : maskPhoneNumbers(body);
 }

@@ -397,6 +397,22 @@ describeDb("row-level security: who can see which rows", () => {
     expect(anon).toMatch(/permission denied/);
   });
 
+  it("chat message text is server-only, so a typed phone number can't be read unmasked", async () => {
+    const text = `select body from public.chat_messages where order_id = $1`;
+    for (const viewer of ["customer1", "riderA1", "ownerA", "admin"] as const) {
+      const denied = await asUser(db(), w.users[viewer], () =>
+        failureOf(db(), () => db().query(text, [w.order1])),
+      );
+      expect(denied, viewer).toMatch(/permission denied/);
+    }
+    // The other columns stay readable for the unread badges and live updates.
+    expect(
+      await seenAt("riderA1", "aal1", `select id from public.chat_messages where order_id = $1`, [
+        w.order1,
+      ]),
+    ).toHaveLength(1);
+  });
+
   it("chat read marks belong to one person; call requests to the caller and support", async () => {
     const reads = `select user_id as id from public.chat_reads where order_id = any($1)`;
     const both = [[w.order1, w.order2]];

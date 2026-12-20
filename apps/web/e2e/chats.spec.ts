@@ -132,4 +132,41 @@ test.describe("Feature: order chats", () => {
       await expect(page.getByTestId("chat-entry").first()).toBeVisible();
     });
   });
+
+  test("Scenario: a phone number typed into the chat is hidden from the other side", async ({
+    page,
+  }, testInfo) => {
+    // Phase 14.8: the sender keeps their text as typed; the other side sees the number masked.
+    await signIn(page, "/");
+    await placeCashOrder(page);
+    const orderId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
+    await page.getByTestId("order-contact").getByTestId("message-store").click();
+    await page.waitForURL(/\/chat\/store$/);
+
+    await page.getByLabel("Message", { exact: true }).fill("Text me at 0917 123 4567");
+    await page.getByTestId("chat-send").click();
+    const mine = page.getByTestId("chat-message").last();
+    await expect(mine).toContainText("Text me at 0917 123 4567");
+    await expect(mine.getByTestId("chat-number-hidden")).toHaveText(
+      "Phone number hidden from the other side",
+    );
+
+    // The store's reply is written the way the server saves it, then read back as the customer.
+    await sql(
+      `insert into public.chat_messages (order_id, channel, sender_side, body)
+       values ($1, 'store', 'store', 'Our branch line is (045) 123 4567')`,
+      [orderId],
+    );
+    await page.reload();
+    const theirs = page.locator('[data-testid="chat-message"][data-mine="false"]').last();
+    await expect(theirs).toContainText("Our branch line is (045) ••• ••67");
+    await expect(theirs).not.toContainText("123 4567");
+    await expect(theirs.getByTestId("chat-number-hidden")).toHaveText(
+      "Phone number hidden for privacy",
+    );
+
+    await inBothThemes(page, "chat-number-hidden", testInfo.project.name, async () => {
+      await expect(page.getByTestId("chat-number-hidden")).toHaveCount(2);
+    });
+  });
 });
