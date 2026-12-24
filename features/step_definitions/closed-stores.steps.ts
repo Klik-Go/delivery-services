@@ -17,7 +17,8 @@ function orderWindow(value: unknown, what: string): OrderWindowView {
   const view = value as Partial<OrderWindowView> | undefined;
   assert.ok(view?.opening, `${what} has no open state`);
   assert.ok(view.firstSlot !== undefined, `${what} has no first slot`);
-  return view as OrderWindowView;
+  // Only these two fields: the store page also carries the store and its menu.
+  return { opening: view.opening, firstSlot: view.firstSlot };
 }
 
 When("they open the store page of {string}", async function (this: KlikWorld, name: string) {
