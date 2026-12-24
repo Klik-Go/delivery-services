@@ -2,15 +2,9 @@ import type { OpeningStatus } from "@klikgo/core";
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
+import { formatSlot } from "@/lib/format-time";
 import { useOpensAtText } from "./opening-label";
 import { StatePanel } from "./states";
-
-const SLOT_TIME = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Manila",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
 
 /**
  * The one "this store is closed" message, shown the same way on the store page, the cart and
@@ -34,7 +28,7 @@ export function ClosedNotice({
   if (opening.open) return null;
   const when = opensAt(opening.opensAt);
   const next = firstSlot
-    ? t("closedNotice.laterToday", { time: SLOT_TIME.format(new Date(firstSlot)) })
+    ? t("closedNotice.laterToday", { time: formatSlot(firstSlot) })
     : when
       ? t("closedNotice.wait")
       : t("closedNotice.paused");

@@ -149,7 +149,7 @@ test.describe("Feature: checkout", () => {
     await page.reload();
     const notice = page.getByTestId("checkout-closed");
     await expect(notice).toContainText("Kape't Tinapay is closed right now");
-    await expect(notice).toContainText("Opens tomorrow 07:00. You can order once it opens.");
+    await expect(notice).toContainText("Opens tomorrow 7:00 AM. You can order once it opens.");
     await expect(page.getByRole("button", { name: "Store closed" })).toBeDisabled();
     expect(await seriousViolations(page)).toEqual([]);
 
