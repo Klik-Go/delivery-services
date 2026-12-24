@@ -8,6 +8,7 @@ import {
   Bike,
   CloudAlert,
   LifeBuoy,
+  Lock,
   Package,
   Phone,
   SendHorizontal,
@@ -231,6 +232,15 @@ export function ChatThread({
                 >
                   {message.body}
                 </span>
+                {message.numberHidden ? (
+                  <span
+                    className="text-label text-ink-muted inline-flex items-center gap-1"
+                    data-testid="chat-number-hidden"
+                  >
+                    <Lock aria-hidden className="size-3" />
+                    {message.mine ? t("numberHiddenMine") : t("numberHiddenTheirs")}
+                  </span>
+                ) : null}
                 <time
                   className="text-label text-ink-faint font-mono tabular-nums"
                   dateTime={message.createdAt}

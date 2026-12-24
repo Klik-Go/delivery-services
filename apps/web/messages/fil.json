@@ -3592,6 +3592,8 @@
     "closed": "Nagsara ang chat na ito 24 oras pagkatapos matapos ang order.",
     "contactSupport": "Kailangan ng tulong? Kontakin ang support",
     "threadEmpty": "Wala pang mensahe. Bumati ka.",
+    "numberHiddenMine": "Nakatago ang numero sa kausap mo",
+    "numberHiddenTheirs": "Nakatago ang numero para sa privacy",
     "threadFailed": "Hindi namin ma-load ang chat na ito.",
     "live": "Live",
     "call": "Tawagan si {name}",

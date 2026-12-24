@@ -3592,6 +3592,8 @@
     "closed": "This chat closed 24 hours after the order ended.",
     "contactSupport": "Need help? Contact support",
     "threadEmpty": "No messages yet. Say hello.",
+    "numberHiddenMine": "Phone number hidden from the other side",
+    "numberHiddenTheirs": "Phone number hidden for privacy",
     "threadFailed": "We couldn't load this chat.",
     "live": "Live",
     "call": "Call {name}",

@@ -140,6 +140,63 @@ describe("ChatService", () => {
     });
   });
 
+  it("hides a phone number the customer types from the rider, but not from the customer", async () => {
+    const w = chatWorld();
+    const sent = await w.service.send(customer, "o-1", "rider", "Text me at 0917 123 4567");
+    expect(sent.ok && sent.value).toMatchObject({
+      body: "Text me at 0917 123 4567",
+      mine: true,
+      numberHidden: true,
+    });
+    const riderView = await w.service.thread(rider, "o-1", "rider");
+    expect(riderView.ok && riderView.value.messages[0]).toMatchObject({
+      body: "Text me at 0917 ••• ••67",
+      mine: false,
+      numberHidden: true,
+    });
+    const customerView = await w.service.thread(customer, "o-1", "rider");
+    expect(customerView.ok && customerView.value.messages[0]?.body).toBe(
+      "Text me at 0917 123 4567",
+    );
+  });
+
+  it("hides a number the store team types from the customer, chat list included", async () => {
+    const w = chatWorld();
+    await w.service.send(owner, "o-1", "store", "Call our branch at (045) 123 4567");
+    const customerView = await w.service.thread(customer, "o-1", "store");
+    expect(customerView.ok && customerView.value.messages[0]?.body).toBe(
+      "Call our branch at (045) ••• ••67",
+    );
+    // The rest of the store team sees the team's own message as typed.
+    const staff = sessionUser("staff-1", [{ role: "merchant_staff", merchantId: "m-1" }]);
+    const staffView = await w.service.thread(staff, "o-1", "store");
+    expect(staffView.ok && staffView.value.messages[0]?.body).toBe(
+      "Call our branch at (045) 123 4567",
+    );
+    const list = await w.service.list(customer);
+    expect(list.ok && list.value.entries[0]?.preview).toBe("Call our branch at (045) ••• ••67");
+  });
+
+  it("keeps the customer's own number in their chat list preview", async () => {
+    const w = chatWorld();
+    await w.service.send(customer, "o-1", "store", "My number is 09171234567");
+    const list = await w.service.list(customer);
+    expect(list.ok && list.value.entries[0]).toMatchObject({
+      preview: "My number is 09171234567",
+      lastFromMe: true,
+    });
+  });
+
+  it("leaves ordinary messages as they are", async () => {
+    const w = chatWorld();
+    await w.service.send(customer, "o-1", "store", "Order KG-9BTWYB, change for ₱1,000 please");
+    const storeView = await w.service.thread(owner, "o-1", "store");
+    expect(storeView.ok && storeView.value.messages[0]).toMatchObject({
+      body: "Order KG-9BTWYB, change for ₱1,000 please",
+      numberHidden: false,
+    });
+  });
+
   it("shows a new rider only their own conversation after the job changes hands", async () => {
     const w = chatWorld();
     await w.service.send(customer, "o-1", "rider", "For the first rider");
