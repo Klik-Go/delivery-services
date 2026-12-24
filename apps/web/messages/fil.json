@@ -456,7 +456,7 @@
       "replaceLead": "May laman ang cart mo mula sa {store}. Mabubura ito kapag idinagdag mo ito.",
       "replace": "Bagong cart",
       "keep": "Panatilihin ang cart",
-      "closedNotice": "Sarado ang tindahan ngayon. Maaari mo pa ring tingnan ang menu."
+      "closedAdd": "Sarado ngayon"
     },
     "cart": {
       "title": "Ang cart mo",
@@ -518,7 +518,9 @@
       "placing": "Inilalagay ang order mo…",
       "failed": "Hindi namin nailagay ang order mo. Pakisubukang muli.",
       "signIn": "Mag-sign in para mag-checkout",
-      "closed": "Sarado ang tindahan ngayon. Puwede kang mag-schedule mamaya."
+      "availablePromos": "Mga promo code na magagamit ({count})",
+      "applyCode": "Gamitin ang {code}",
+      "yourVoucher": "Voucher mo"
     },
     "order": {
       "title": "Order {code}",
@@ -601,6 +603,12 @@
       "skip": "Laktawan papunta sa nilalaman",
       "chats": "Chats",
       "chatsUnread": "Chats, {count} hindi pa nababasa"
+    },
+    "closedNotice": {
+      "title": "Sarado ang {store} ngayon",
+      "laterToday": "Puwede ka pa ring mag-order para mamaya, simula {time}.",
+      "wait": "Makakapag-order ka pagbukas nito.",
+      "paused": "Hindi muna ito tumatanggap ng order."
     }
   },
   "Push": {
@@ -2638,7 +2646,10 @@
         "picked_up": "Papunta na",
         "progress": "Takbo ng order",
         "track": "Subaybayan ang order"
-      }
+      },
+      "allClosedTitle": "Sarado ngayon ang mga tindahang malapit sa iyo",
+      "allClosedLead": "{opens} ang pinakamaaga. Puwede mo pa ring tingnan ang mga menu.",
+      "allClosedLeadNoTime": "Puwede mo pa ring tingnan ang mga menu at mag-order pagbukas ng tindahan."
     },
     "inbox": {
       "title": "Mga abiso",
@@ -2891,7 +2902,8 @@
       "summary": "Buod",
       "notDeliverableLead": "Pumili ng ibang address na abot ng tindahang ito.",
       "changeAddress": "Palitan ang address",
-      "goToCheckout": "Mag-checkout"
+      "goToCheckout": "Mag-checkout",
+      "closedCheckout": "Sarado ang tindahan"
     },
     "checkout": {
       "storeLine": "{store} · {count, plural, one {# item} other {# na item}}",

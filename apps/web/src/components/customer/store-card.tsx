@@ -42,6 +42,17 @@ export function StoreCard({
               {t("promoFree")}
             </Badge>
           ) : null}
+          {store.opening.open ? null : (
+            // Seen with the picture at a glance; the label under the name says it for readers.
+            <Badge
+              aria-hidden
+              tone="awaiting"
+              className="shadow-panel absolute top-2 right-2 font-semibold"
+              data-testid="closed-badge"
+            >
+              {t("closed")}
+            </Badge>
+          )}
         </div>
         <div className="flex flex-col gap-1 px-3 py-3">
           <span className="text-body text-ink line-clamp-1 font-semibold">{store.name}</span>

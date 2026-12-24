@@ -19,6 +19,7 @@ import type { JSX, ReactNode } from "react";
 import { useCart } from "@/lib/cart-store";
 import { requestJson } from "@/lib/post-json";
 import { useHydrated } from "@/lib/use-hydrated";
+import { ClosedNotice } from "./closed-notice";
 import { StatePanel } from "./states";
 
 /**
@@ -142,11 +143,22 @@ export function CartView({
     data?.lines.map((l) => [`${l.itemId}:${[...l.optionIds].sort().join(":")}`, l]),
   );
   const issues = new Map(data?.issues.map((i) => [i.itemId, i.code]));
-  const canCheckout = Boolean(data?.deliverable && data.issues.length === 0);
+  // Closed with no time left today: the cart is kept, but checkout waits for the store to open.
+  const waitsForOpening = Boolean(data && !data.opening.open && data.firstSlot === null);
+  const canCheckout = Boolean(data?.deliverable && data.issues.length === 0 && !waitsForOpening);
 
   return (
     <div className="flex flex-col gap-4 pb-24">
       {header(storeLink, clearButton)}
+
+      {data ? (
+        <ClosedNotice
+          store={store.name}
+          opening={data.opening}
+          firstSlot={data.firstSlot}
+          testId="cart-closed"
+        />
+      ) : null}
 
       {data && data.issues.length > 0 ? (
         <div
@@ -310,7 +322,7 @@ export function CartView({
             </Button>
           ) : (
             <Button size="tap" disabled className="w-full">
-              {tApp("goToCheckout")}
+              {waitsForOpening ? tApp("closedCheckout") : tApp("goToCheckout")}
             </Button>
           )}
         </div>

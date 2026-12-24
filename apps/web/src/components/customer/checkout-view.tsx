@@ -1,7 +1,15 @@
 "use client";
 
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { formatPeso, type CheckoutQuote, type PlacedOrder } from "@klikgo/core";
+import {
+  availablePromos,
+  formatPeso,
+  type AvailablePromo,
+  type CheckoutQuote,
+  type FeaturedPromo,
+  type PlacedOrder,
+  type VoucherView,
+} from "@klikgo/core";
 import {
   CheckoutAddressSchema,
   TIP_PRESETS_CENTAVOS,
@@ -12,11 +20,13 @@ import { Button, cn, Skeleton } from "@klikgo/ui";
 import { useQuery } from "@tanstack/react-query";
 import {
   Banknote,
+  ChevronDown,
   Clock,
   CreditCard,
   MapPin,
   ShoppingBag,
   Smartphone,
+  Ticket,
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
@@ -32,6 +42,7 @@ import { requestJson } from "@/lib/post-json";
 import { trackFunnel } from "@/lib/telemetry";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useOnline } from "@/lib/use-online";
+import { ClosedNotice } from "./closed-notice";
 import { StatePanel } from "./states";
 
 /** The address fields as the form edits them (empty strings for blanks). */
@@ -50,13 +61,20 @@ export function CheckoutView({
   dropoff,
   initialAddress,
   initialPromo = null,
+  featuredPromos = [],
+  vouchers = [],
 }: {
   readonly dropoff: { lat: number; lng: number } | null;
   readonly initialAddress: CheckoutAddressDraft;
   /** A voucher picked in Rewards ("Use at checkout"), applied straight away. */
   readonly initialPromo?: string | null;
+  /** Home's featured promos for the pin's zone (listed under the promo field when they fit). */
+  readonly featuredPromos?: readonly FeaturedPromo[];
+  /** The customer's own vouchers from Rewards. */
+  readonly vouchers?: readonly VoucherView[];
 }): JSX.Element {
   const t = useTranslations("Customer.checkout");
+  const tCustomer = useTranslations("Customer");
   const tFallback = useTranslations("Hardening.fallback");
   const tPilot = useTranslations("Pilot.checkout");
   const tCart = useTranslations("Customer.cart");
@@ -72,6 +90,7 @@ export function CheckoutView({
   const [tipCentavos, setTipCentavos] = useState(0);
   const [chosenMethod, setChosenMethod] = useState<PaymentMethod | null>(null);
   const [chosenWhen, setChosenWhen] = useState<When | null>(null);
+  const [showPromos, setShowPromos] = useState(false);
   const [slot, setSlot] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -168,6 +187,21 @@ export function CheckoutView({
     online &&
     !placing;
   const itemCount = lines.reduce((sum, l) => sum + l.quantity, 0);
+  const promoChoices = availablePromos({
+    featured: featuredPromos,
+    vouchers,
+    merchantId: store.merchantId,
+    now: new Date(),
+  });
+  /** "Free delivery", "10% off" or "₱50 off" for a listed promo code. */
+  const promoTitle = (promo: AvailablePromo): string =>
+    promo.type === "free_delivery"
+      ? tCustomer("promoFree")
+      : promo.type === "percent_off"
+        ? tCustomer("promoPercent", { percent: (promo.discountBps ?? 0) / 100 })
+        : tCustomer("promoFixed", {
+            amount: formatPeso(promo.discountCentavos ?? 0).replace("₱", ""),
+          });
 
   const place = async (address: CheckoutAddress): Promise<void> => {
     if (!cart || !method || !data) return;
@@ -220,6 +254,15 @@ export function CheckoutView({
       <p className="text-record text-ink-muted -mt-2" data-testid="checkout-store">
         {tApp("storeLine", { store: store.name, count: itemCount })}
       </p>
+
+      {data ? (
+        <ClosedNotice
+          store={store.name}
+          opening={data.quote.opening}
+          firstSlot={data.slots[0] ?? null}
+          testId="checkout-closed"
+        />
+      ) : null}
 
       {!online ? (
         <div
@@ -276,7 +319,6 @@ export function CheckoutView({
           <Clock aria-hidden className="text-action size-5" />
           {t("when")}
         </legend>
-        {!open ? <p className="text-record text-ink-muted">{t("closed")}</p> : null}
         <div className="flex flex-wrap gap-2">
           {open ? (
             <button
@@ -418,6 +460,67 @@ export function CheckoutView({
           </div>
         )}
         {promoCode && data?.promoError ? <FormError message={data.promoError} /> : null}
+        {promoChoices.length > 0 && !(promoCode && data?.promo) ? (
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              className="text-link min-h-tap text-record inline-flex items-center gap-1 self-start font-semibold"
+              aria-expanded={showPromos}
+              aria-controls="promo-choices"
+              onClick={() => setShowPromos((shown) => !shown)}
+              data-testid="promo-toggle"
+            >
+              <Ticket aria-hidden className="size-4" />
+              {t("availablePromos", { count: promoChoices.length })}
+              <ChevronDown
+                aria-hidden
+                className={cn("size-4 transition-transform", showPromos && "rotate-180")}
+              />
+            </button>
+            {showPromos ? (
+              <ul
+                id="promo-choices"
+                className="divide-rule border-rule rounded-control divide-y border"
+              >
+                {promoChoices.map((choice) => (
+                  <li key={choice.code} className="flex items-center gap-3 px-3 py-2">
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-record text-ink font-semibold">
+                        {promoTitle(choice)}
+                      </span>
+                      <span className="text-label text-ink-muted flex flex-wrap items-center gap-x-2">
+                        <span className="bg-accent text-ink rounded-control px-1.5 font-mono font-semibold">
+                          {choice.code}
+                        </span>
+                        {choice.source === "voucher" ? <span>{t("yourVoucher")}</span> : null}
+                        {choice.minSubtotalCentavos > 0 ? (
+                          <span>
+                            {tCustomer("promoMin", {
+                              amount: formatPeso(choice.minSubtotalCentavos),
+                            })}
+                          </span>
+                        ) : null}
+                      </span>
+                    </span>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      aria-label={t("applyCode", { code: choice.code })}
+                      onClick={() => {
+                        setPromoInput(choice.code);
+                        setPromoCode(choice.code);
+                        setShowPromos(false);
+                      }}
+                    >
+                      {t("apply")}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
       </section>
 
       <fieldset className={card}>
@@ -491,7 +594,9 @@ export function CheckoutView({
         >
           {placing
             ? t("placing")
-            : t("place", { total: data ? formatPeso(data.totalCentavos) : "…" })}
+            : !open && slots.length === 0
+              ? tCartApp("closedCheckout")
+              : t("place", { total: data ? formatPeso(data.totalCentavos) : "…" })}
         </Button>
       </div>
     </form>

@@ -410,6 +410,7 @@ export function createContainer(env: ServerEnv): Container {
     surcharges: [new SmallOrderFee(), new ServiceFee()],
     clock,
     switches,
+    pilot,
   });
   const feed = new FeedService({ serviceArea, catalog, pricing, photos, cache, clock, pilot });
   const menu = new MenuService({
@@ -601,7 +602,13 @@ export function createContainer(env: ServerEnv): Container {
       authz,
       logger,
     }),
-    storefront: new StorefrontService({ storefronts: stores, menus, menuService: menu }),
+    storefront: new StorefrontService({
+      storefronts: stores,
+      menus,
+      menuService: menu,
+      clock,
+      pilot,
+    }),
     pricing,
     feed,
     search: new SearchService({ serviceArea, search: new PrismaSearchRepository(prisma), feed }),

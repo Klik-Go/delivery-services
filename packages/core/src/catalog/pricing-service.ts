@@ -4,6 +4,8 @@ import { NotFoundError, type AppError } from "../shared/errors";
 import { addCentavos, type Centavos } from "../shared/money";
 import { err, ok, type Result } from "../shared/result";
 import type { Clock } from "../ports/clock";
+import { orderWindow } from "../ordering/schedule";
+import type { IPilotSettings } from "../pilot/ports";
 import {
   FlatZoneFee,
   type DeliveryFeeStrategy,
@@ -11,7 +13,7 @@ import {
   type SurchargeStrategy,
 } from "./fee-strategies";
 import { etaRange, roadMeters } from "./geo";
-import { openingStatus, type OpeningStatus } from "./hours";
+import type { OpeningStatus } from "./hours";
 import type { IPricingCatalog, IServiceArea, PricedItem, QuoteCatalog, ZoneFees } from "./ports";
 
 /** Why a cart line could not be priced. */
@@ -48,6 +50,8 @@ export interface CartQuote {
   /** Whether this store delivers to the pin (same zone, within the store's radius). */
   readonly deliverable: boolean;
   readonly opening: OpeningStatus;
+  /** First "Schedule for later today" time (ISO), or null; the cart says so while closed. */
+  readonly firstSlot: string | null;
 }
 
 /** While the flat fee is on, distance does not matter. */
@@ -68,6 +72,8 @@ export class PricingService {
       clock: Clock;
       /** flat_delivery_fee on = every delivery costs the zone base fee. */
       switches?: IFeatureSwitches;
+      /** scheduled_orders switch; scheduling counts as on when not wired. */
+      pilot?: IPilotSettings;
     },
   ) {}
 
@@ -128,6 +134,8 @@ export class PricingService {
       addCentavos(
         ...this.deps.surcharges.filter((s) => s.kind === kind).map((s) => s.amount(context)),
       );
+    const scheduled = this.deps.pilot ? (await this.deps.pilot.current()).scheduledOrders : true;
+    const when = orderWindow(merchant, this.deps.clock.now(), scheduled);
     const smallOrderFee = lines.length > 0 ? surcharge("small_order") : 0;
     const serviceFee = lines.length > 0 ? surcharge("service") : 0;
 
@@ -144,7 +152,8 @@ export class PricingService {
       distanceMeters: distanceM,
       eta: etaRange(merchant.prepMinutes, distanceM),
       deliverable: zone?.id === merchant.zoneId && distanceM <= merchant.radiusKm * 1000,
-      opening: openingStatus(merchant, this.deps.clock.now()),
+      opening: when.opening,
+      firstSlot: when.firstSlot,
     };
     return ok({ quote, store: merchant });
   }

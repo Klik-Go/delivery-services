@@ -110,9 +110,14 @@ export class PrismaStoreRepository implements IStoreRepository, IStorefrontRepos
         description: true,
         category: true,
         is_open: true,
+        hours: true,
         accepts_cod: true,
         default_prep_minutes: true,
         address_line: true,
+        merchant_closures: {
+          where: { closed_on: { gte: new Date(manilaDate(new Date())) } },
+          select: { closed_on: true },
+        },
       },
     });
     return store
@@ -123,6 +128,8 @@ export class PrismaStoreRepository implements IStoreRepository, IStorefrontRepos
           description: store.description,
           category: store.category,
           isOpen: store.is_open,
+          hours: readHours(store.hours),
+          closedDates: store.merchant_closures.map((closure) => isoDate(closure.closed_on)),
           acceptsCod: store.accepts_cod,
           defaultPrepMinutes: store.default_prep_minutes,
           addressLine: store.address_line,

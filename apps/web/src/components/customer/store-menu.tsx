@@ -49,9 +49,15 @@ const minFor = (group: MenuGroupView): number =>
 export function StoreMenu({
   store,
   categories,
+  orderable = true,
 }: {
   readonly store: CartStore;
   readonly categories: readonly MenuCategoryView[];
+  /**
+   * False while the store is closed and nothing can be scheduled for later today: the menu stays
+   * browsable, but nothing goes into the cart (Dec 23 report: a customer got to checkout first).
+   */
+  readonly orderable?: boolean;
 }): JSX.Element {
   const t = useTranslations("Customer.store");
   const [active, setActive] = useState(categories[0]?.id ?? "");
@@ -152,7 +158,7 @@ export function StoreMenu({
                           className="rounded-control size-18 object-cover"
                         />
                       ) : null}
-                      {item.isAvailable ? (
+                      {item.isAvailable && orderable ? (
                         // The whole row is the button; this is only the visible "add" cue.
                         <span
                           aria-hidden
@@ -170,7 +176,14 @@ export function StoreMenu({
         ))}
       </div>
 
-      {picked ? <ItemSheet store={store} item={picked} onClose={() => setPicked(null)} /> : null}
+      {picked ? (
+        <ItemSheet
+          store={store}
+          item={picked}
+          orderable={orderable}
+          onClose={() => setPicked(null)}
+        />
+      ) : null}
       <CartBar />
     </>
   );
@@ -179,10 +192,12 @@ export function StoreMenu({
 function ItemSheet({
   store,
   item,
+  orderable,
   onClose,
 }: {
   readonly store: CartStore;
   readonly item: MenuItemView;
+  readonly orderable: boolean;
   readonly onClose: () => void;
 }): JSX.Element {
   const t = useTranslations("Customer.store");
@@ -236,7 +251,7 @@ function ItemSheet({
 
   const line = { itemId: item.id, name: item.name, optionIds, optionNames, quantity };
   function submit(): void {
-    if (missing) return;
+    if (missing || !orderable) return;
     if (add(store, line) === "replace") setConfirmReplace(true);
     else {
       trackFunnel({ name: "cart_item_added", storeId: store.merchantId }, `cart:${item.id}`);
@@ -290,10 +305,17 @@ function ItemSheet({
                 <Plus aria-hidden className="size-4" />
               </Button>
             </div>
-            <Button className="flex-1" onClick={submit} disabled={missing !== undefined}>
-              {missing
-                ? t("choose", { group: missing.name })
-                : `${t("add")} · ${formatPeso(unit * quantity)}`}
+            <Button
+              className="flex-1"
+              onClick={submit}
+              disabled={missing !== undefined || !orderable}
+              data-testid="add-to-cart"
+            >
+              {!orderable
+                ? t("closedAdd")
+                : missing
+                  ? t("choose", { group: missing.name })
+                  : `${t("add")} · ${formatPeso(unit * quantity)}`}
             </Button>
           </div>
         )

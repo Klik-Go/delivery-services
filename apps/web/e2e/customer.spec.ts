@@ -39,6 +39,20 @@ async function deliverTo(page: Page, pin: { lat: number; lng: number }): Promise
   expect(lastStatus, "PUT /api/location").toBe(200);
 }
 
+test.beforeAll(async () => {
+  // A closed store's menu no longer adds to the cart, and the seeded stores keep lunch and
+  // dinner hours; these tests run at any hour, so both stores stay open all day for this run
+  // (a `pnpm db:reset` restores the seed).
+  const allDay = [{ open: "00:00", close: "23:59" }];
+  const hours = Object.fromEntries(
+    ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((day) => [day, allDay]),
+  );
+  await sql(
+    "update public.merchants set hours = $1, is_open = true where slug in ('kapet-tinapay', 'aling-nenas-karinderya')",
+    [JSON.stringify(hours)],
+  );
+});
+
 test.beforeEach(async () => {
   await resetTestNumberLimits();
 });

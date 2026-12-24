@@ -2,19 +2,41 @@ import { describe, expect, it } from "vitest";
 import { FakeClock } from "../testing/fake-clock";
 import { DistanceBandFee, ServiceFee, SmallOrderFee, ZoneBaseFee } from "./fee-strategies";
 import { PricingService } from "./pricing-service";
+import { InMemoryPilotSettings } from "../testing/pilot-fakes";
 import { AYALA, catalogWorld } from "../testing/catalog-world";
 
-function setup() {
+function setup(pilot?: InMemoryPilotSettings) {
   const { area, catalog } = catalogWorld();
   const pricing = new PricingService({
     catalog,
     serviceArea: area,
     delivery: [new DistanceBandFee(), new ZoneBaseFee()],
     surcharges: [new SmallOrderFee(), new ServiceFee()],
+    // Monday 2026-11-02, 11:00 in Manila.
     clock: new FakeClock(new Date("2026-11-02T03:00:00Z")),
+    ...(pilot ? { pilot } : {}),
   });
   return { pricing, catalog };
 }
+
+/** Kape't Tinapay open only for dinner (17:00–21:00) on Mondays, or never today. */
+function dinnerOnly(catalog: ReturnType<typeof setup>["catalog"], dinner = true): void {
+  const kape = catalog.stores.find((store) => store.merchantId === "kape");
+  if (!kape) throw new Error("kape missing");
+  const week = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
+  catalog.stores[catalog.stores.indexOf(kape)] = {
+    ...kape,
+    hours: dinner
+      ? { ...week, mon: [{ open: "17:00", close: "21:00" }] }
+      : { ...week, tue: [{ open: "07:00", close: "21:00" }] },
+  };
+}
+
+const ONE_BARAKO = {
+  merchantId: "kape",
+  items: [{ itemId: "item-barako", quantity: 1, optionIds: ["o-less"] }],
+  dropoff: AYALA,
+};
 
 describe("PricingService", () => {
   it("prices items and choices from the menu, then adds delivery and small-order fees", async () => {
@@ -141,5 +163,30 @@ describe("PricingService", () => {
       dropoff: AYALA,
     });
     expect(!missing.ok && missing.error.code).toBe("NOT_FOUND");
+  });
+
+  it("tells a closed store's cart when it opens and the first time it can be scheduled today", async () => {
+    const { pricing, catalog } = setup();
+    dinnerOnly(catalog);
+    const quote = await pricing.quote(ONE_BARAKO);
+    expect(quote.ok && quote.value.opening).toEqual({
+      open: false,
+      opensAt: { day: "today", time: "17:00" },
+    });
+    // 17:00 Manila is 09:00 UTC, the first slot of the dinner window.
+    expect(quote.ok && quote.value.firstSlot).toBe("2026-11-02T09:00:00.000Z");
+  });
+
+  it("has no time to schedule when the store opens another day or scheduling is off", async () => {
+    const tomorrow = setup();
+    dinnerOnly(tomorrow.catalog, false);
+    const closed = await tomorrow.pricing.quote(ONE_BARAKO);
+    expect(closed.ok && closed.value.opening.opensAt).toEqual({ day: "tomorrow", time: "07:00" });
+    expect(closed.ok && closed.value.firstSlot).toBe(null);
+
+    const off = setup(new InMemoryPilotSettings().set({ scheduledOrders: false }));
+    dinnerOnly(off.catalog);
+    const noScheduling = await off.pricing.quote(ONE_BARAKO);
+    expect(noScheduling.ok && noScheduling.value.firstSlot).toBe(null);
   });
 });

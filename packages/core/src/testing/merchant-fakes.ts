@@ -185,6 +185,8 @@ export class InMemoryStoreRepository implements IStoreRepository, IStorefrontRep
             description: store.description,
             category: "food",
             isOpen: store.isOpen,
+            hours: store.hours,
+            closedDates: store.closures.map((closure) => closure.closedOn),
             acceptsCod: store.acceptsCod,
             defaultPrepMinutes: store.defaultPrepMinutes,
             addressLine: null,

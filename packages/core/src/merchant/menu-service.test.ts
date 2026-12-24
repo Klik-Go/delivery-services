@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { AuthorizationService } from "../auth/authorization-service";
 import {
   FakePhotoStorage,
+  FakeClock,
   InMemoryMenuRepository,
+  InMemoryPilotSettings,
   InMemoryStoreRepository,
   MemoryLogger,
   sessionUser,
@@ -16,6 +18,8 @@ const B = "22222222-2222-4222-8222-222222222222";
 const PHOTO = "33333333-3333-4333-8333-333333333333";
 const staffA = sessionUser("staff-a", [{ role: "merchant_staff", merchantId: A }]);
 const staffB = sessionUser("staff-b", [{ role: "merchant_staff", merchantId: B }]);
+/** Monday 2026-11-02, 3 PM in Manila: between lunch and dinner. */
+const MONDAY_3PM = new Date("2026-11-02T15:00:00+08:00");
 
 describe("MenuService", () => {
   let menus: InMemoryMenuRepository;
@@ -174,12 +178,76 @@ describe("MenuService", () => {
     const stores = new InMemoryStoreRepository();
     stores.add(A, { slug: "aling-nena" });
     stores.add(B, { slug: "pending-store", status: "pending" });
-    const storefronts = new StorefrontService({ storefronts: stores, menus, menuService: service });
+    const storefronts = new StorefrontService({
+      storefronts: stores,
+      menus,
+      menuService: service,
+      clock: new FakeClock(MONDAY_3PM),
+    });
 
     const live = await storefronts.store("aling-nena");
     const pending = await storefronts.store("pending-store");
 
     expect(live.ok && live.value.menu.map((c) => c.name)).toEqual(["Silog Meals"]);
     expect(!pending.ok && pending.error.code).toBe("NOT_FOUND");
+  });
+
+  describe("a store's page says whether it takes orders now", () => {
+    const LUNCH_DINNER = {
+      mon: [
+        { open: "10:00", close: "14:00" },
+        { open: "17:00", close: "21:00" },
+      ],
+      tue: [{ open: "08:00", close: "20:00" }],
+      wed: [],
+      thu: [],
+      fri: [],
+      sat: [],
+      sun: [],
+    };
+
+    async function page(
+      overrides: Parameters<InMemoryStoreRepository["add"]>[1],
+      pilot?: InMemoryPilotSettings,
+    ) {
+      await service.createItem(staffA, A, item());
+      const stores = new InMemoryStoreRepository();
+      stores.add(A, { slug: "aling-nena", isOpen: true, hours: LUNCH_DINNER, ...overrides });
+      const storefronts = new StorefrontService({
+        storefronts: stores,
+        menus,
+        menuService: service,
+        clock: new FakeClock(MONDAY_3PM),
+        ...(pilot ? { pilot } : {}),
+      });
+      const result = await storefronts.store("aling-nena");
+      if (!result.ok) throw new Error("store page missing");
+      return result.value;
+    }
+
+    it("shows a closed store between lunch and dinner with its next opening and first slot", async () => {
+      const view = await page({});
+      expect(view.opening).toEqual({ open: false, opensAt: { day: "today", time: "17:00" } });
+      expect(view.firstSlot).toBe("2026-11-02T09:00:00.000Z");
+      expect(view.store.hours).toEqual(LUNCH_DINNER);
+    });
+
+    it("offers no later time when the store is closed for the holiday or the owner closed it", async () => {
+      const holiday = await page({
+        closures: [{ id: "c1", closedOn: "2026-11-02", reason: "Undas" }],
+      });
+      expect(holiday.opening.opensAt).toEqual({ day: "tomorrow", time: "08:00" });
+      expect(holiday.firstSlot).toBe(null);
+
+      const paused = await page({ isOpen: false });
+      expect(paused.opening).toEqual({ open: false, opensAt: null });
+      expect(paused.firstSlot).toBe(null);
+    });
+
+    it("offers no later time while scheduled orders are switched off", async () => {
+      const view = await page({}, new InMemoryPilotSettings().set({ scheduledOrders: false }));
+      expect(view.opening.open).toBe(false);
+      expect(view.firstSlot).toBe(null);
+    });
   });
 });

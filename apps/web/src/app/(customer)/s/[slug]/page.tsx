@@ -1,5 +1,5 @@
 import { formatPeso } from "@klikgo/core";
-import { ArrowLeft, Banknote, Clock, MapPin, Search } from "lucide-react";
+import { ArrowLeft, Banknote, MapPin, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { Initials } from "@/components/customer/chips";
+import { ClosedNotice } from "@/components/customer/closed-notice";
 import { OpeningLabel } from "@/components/customer/opening-label";
 import { StoreMenu } from "@/components/customer/store-menu";
 import { FunnelStep } from "@/components/hardening/telemetry";
@@ -42,7 +43,7 @@ export default async function StorePage({ params }: Params): Promise<JSX.Element
     getTranslations("Customer.categories"),
     readDeliveryLocation(),
   ]);
-  const { store, menu } = data;
+  const { store, menu, opening, firstSlot } = data;
   const card = location
     ? (await getContainer().feed.feed(location.location, null)).stores.find(
         (s) => s.merchantId === store.merchantId,
@@ -126,15 +127,14 @@ export default async function StorePage({ params }: Params): Promise<JSX.Element
           ))}
         </dl>
         <div className="text-record text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-1">
-          {card ? (
-            card.opening.open ? (
-              <span className="bg-certified-wash text-certified rounded-control text-label px-2 py-0.5 font-semibold">
-                {tApp("openNow")}
-              </span>
-            ) : (
-              <OpeningLabel opening={card.opening} />
-            )
-          ) : null}
+          {/* From the store's own hours, so it shows with or without a delivery pin. */}
+          {opening.open ? (
+            <span className="bg-certified-wash text-certified rounded-control text-label px-2 py-0.5 font-semibold">
+              {tApp("openNow")}
+            </span>
+          ) : (
+            <OpeningLabel opening={opening} />
+          )}
           {store.addressLine ? (
             <span className="inline-flex min-w-0 items-center gap-1">
               <MapPin aria-hidden className="size-4 shrink-0" />
@@ -153,18 +153,16 @@ export default async function StorePage({ params }: Params): Promise<JSX.Element
             {t("promoFree")}
           </p>
         ) : null}
-        {card && !card.opening.open ? (
-          <div
-            className="bg-awaiting-wash border-awaiting/30 rounded-panel flex items-start gap-3 border px-3 py-3"
-            data-testid="store-closed"
-          >
-            <Clock aria-hidden className="text-awaiting mt-0.5 size-5 shrink-0" />
-            <p className="text-record text-ink">{t("store.closedNotice")}</p>
-          </div>
-        ) : null}
+        <ClosedNotice
+          store={store.name}
+          opening={opening}
+          firstSlot={firstSlot}
+          testId="store-closed"
+        />
       </header>
       <StoreMenu
         store={{ merchantId: store.merchantId, name: store.name, slug: store.slug }}
+        orderable={opening.open || firstSlot !== null}
         categories={menu.map((category) => ({
           id: category.id,
           name: category.name,

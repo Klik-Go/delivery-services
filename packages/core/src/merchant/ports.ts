@@ -239,6 +239,9 @@ export interface Storefront {
   readonly description: string | null;
   readonly category: MerchantCategory;
   readonly isOpen: boolean;
+  /** Weekly hours (Asia/Manila) and coming holiday closures (YYYY-MM-DD), for "Closed · Opens …". */
+  readonly hours: WeeklyHours;
+  readonly closedDates: readonly string[];
   readonly acceptsCod: boolean;
   readonly defaultPrepMinutes: number;
   readonly addressLine: string | null;
