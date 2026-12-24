@@ -177,6 +177,6 @@ test.describe("Feature: checkout", () => {
 
     await list.getByRole("button", { name: "Apply LIBREHATID" }).click();
     await expect(list).toHaveCount(0);
-    await expect(page.getByLabel("Promo code")).toHaveValue("LIBREHATID");
+    await expect(page.getByRole("textbox", { name: "Promo code" })).toHaveValue("LIBREHATID");
   });
 });
