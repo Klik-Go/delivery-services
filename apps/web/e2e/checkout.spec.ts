@@ -154,7 +154,9 @@ test.describe("Feature: checkout", () => {
     expect(await seriousViolations(page)).toEqual([]);
 
     await page.goto("/cart");
-    await expect(page.getByTestId("cart-closed")).toContainText("Kape't Tinapay is closed right now");
+    await expect(page.getByTestId("cart-closed")).toContainText(
+      "Kape't Tinapay is closed right now",
+    );
     await expect(page.getByRole("button", { name: "Store closed" })).toBeDisabled();
     await expect(page.getByRole("link", { name: "Checkout" })).toHaveCount(0);
   });

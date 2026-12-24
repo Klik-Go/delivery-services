@@ -82,9 +82,10 @@ describe("the soonest opening when every store is closed", () => {
 
   it("picks today before tomorrow before a later weekday, then the earlier time", () => {
     const now = mondayAt("22:00");
-    expect(
-      earliestOpening([closed("wed", "06:00"), closed("tomorrow", "09:00")], now),
-    ).toEqual({ day: "tomorrow", time: "09:00" });
+    expect(earliestOpening([closed("wed", "06:00"), closed("tomorrow", "09:00")], now)).toEqual({
+      day: "tomorrow",
+      time: "09:00",
+    });
     expect(
       earliestOpening([closed("tomorrow", "09:00"), closed("tomorrow", "07:30")], now),
     ).toEqual({ day: "tomorrow", time: "07:30" });
@@ -95,8 +96,9 @@ describe("the soonest opening when every store is closed", () => {
   });
 
   it("counts the same weekday as a week away", () => {
-    expect(earliestOpening([closed("mon", "08:00"), closed("wed", "08:00")], mondayAt("22:00")))
-      .toEqual({ day: "wed", time: "08:00" });
+    expect(
+      earliestOpening([closed("mon", "08:00"), closed("wed", "08:00")], mondayAt("22:00")),
+    ).toEqual({ day: "wed", time: "08:00" });
   });
 
   it("says nothing while any store is open or when no store says when it opens", () => {
