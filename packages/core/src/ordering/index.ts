@@ -1,3 +1,4 @@
+export * from "./available-promos";
 export * from "./background-jobs";
 export * from "./gateway-registry";
 export * from "./ledger-service";

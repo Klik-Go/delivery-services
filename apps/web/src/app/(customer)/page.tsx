@@ -1,4 +1,4 @@
-import { formatPeso, type FeaturedPromo } from "@klikgo/core";
+import { earliestOpening, formatPeso, type FeaturedPromo } from "@klikgo/core";
 import { Button } from "@klikgo/ui";
 import { MapPin, Store } from "lucide-react";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import {
   OffersRail,
   WelcomeCard,
 } from "@/components/customer/home-sections";
+import { AllClosedPanel } from "@/components/customer/closed-notice";
 import { StatePanel } from "@/components/customer/states";
 import { StoreCard } from "@/components/customer/store-card";
 import { getSessionUser } from "@/server/auth/session";
@@ -37,6 +38,9 @@ export default async function HomePage(): Promise<JSX.Element> {
   const live = history?.ok
     ? history.value.find((order) => LIVE_STATUSES.has(order.status))
     : undefined;
+  // Every store near the pin closed (late night, holidays): say so before the rails, not per card.
+  const allClosed =
+    feed !== null && feed.stores.length > 0 && feed.stores.every((store) => !store.opening.open);
   const categories = [
     ...(feed?.categories ?? []).map((key) => ({
       key,
@@ -85,6 +89,14 @@ export default async function HomePage(): Promise<JSX.Element> {
           />
         ) : (
           <>
+            {allClosed ? (
+              <AllClosedPanel
+                opensAt={earliestOpening(
+                  feed.stores.map((store) => store.opening),
+                  new Date(),
+                )}
+              />
+            ) : null}
             {categories.length > 1 ? (
               <CategoryGrid label={t("search.category")} categories={categories} />
             ) : null}

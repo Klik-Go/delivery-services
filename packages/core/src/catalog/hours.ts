@@ -58,3 +58,33 @@ export function openingStatus(
   }
   return { open: false, opensAt: null };
 }
+
+/** Days from today (Manila) until an opening label: today 0, tomorrow 1, a weekday 2–6. */
+function daysAhead(day: "today" | "tomorrow" | Weekday, today: Weekday): number {
+  if (day === "today") return 0;
+  if (day === "tomorrow") return 1;
+  return (WEEKDAYS.indexOf(day) - WEEKDAYS.indexOf(today) + 7) % 7 || 7;
+}
+
+/**
+ * The soonest next opening among stores that are all closed (e.g. for "Stores open again
+ * tomorrow 7:00" on home). Null when any store is open or none says when it opens.
+ */
+export function earliestOpening(
+  statuses: readonly OpeningStatus[],
+  now: Date,
+): OpeningStatus["opensAt"] {
+  if (statuses.some((status) => status.open)) return null;
+  const today = manilaNow(now).weekday;
+  let best: OpeningStatus["opensAt"] = null;
+  for (const { opensAt } of statuses) {
+    if (!opensAt) continue;
+    if (
+      !best ||
+      daysAhead(opensAt.day, today) * 1440 + minutes(opensAt.time) <
+        daysAhead(best.day, today) * 1440 + minutes(best.time)
+    )
+      best = opensAt;
+  }
+  return best;
+}

@@ -1,4 +1,5 @@
 import { WEEKDAYS, type Weekday, type WeeklyHours } from "@klikgo/types";
+import { openingStatus, type OpeningStatus } from "../catalog/hours";
 import { manilaDate } from "../shared/time";
 
 /** Earliest a scheduled delivery can be booked, and how slots are spaced. */
@@ -46,4 +47,28 @@ export function deliverySlots(
     }
   }
   return slots;
+}
+
+/**
+ * When a customer can order from a store: whether it is open now (and if not, when it opens) and
+ * the first "Schedule for later today" time, so every screen from the store page to checkout can
+ * say the same thing ("Closed · Opens 17:00, you can schedule from 5:30 PM").
+ */
+export interface OrderWindow {
+  readonly opening: OpeningStatus;
+  /** First delivery slot today (ISO); null when none is left or scheduled orders are off. */
+  readonly firstSlot: string | null;
+}
+
+export function orderWindow(
+  store: {
+    readonly isOpen: boolean;
+    readonly hours: WeeklyHours;
+    readonly closedDates: readonly string[];
+  },
+  now: Date,
+  scheduledOrders: boolean,
+): OrderWindow {
+  const first = scheduledOrders ? deliverySlots(store, now)[0] : undefined;
+  return { opening: openingStatus(store, now), firstSlot: first ? first.toISOString() : null };
 }

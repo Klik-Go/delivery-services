@@ -122,4 +122,59 @@ test.describe("Feature: checkout", () => {
     await page.goto("/checkout");
     await page.waitForURL(/\/auth\/sign-in\?next=%2Fcheckout|\/auth\/sign-in\?next=\/checkout/);
   });
+
+  test("Scenario: a store that closes before checkout says so and checkout waits", async ({
+    page,
+  }, testInfo) => {
+    await readyToCheckout(page, testInfo.project.name);
+    // The store closes for the night after the cart was filled: the quotes say so (the server's
+    // own refusal is covered by the Cucumber scenario "A closed store does not take orders").
+    const closed = { open: false, opensAt: { day: "tomorrow", time: "07:00" } };
+    await page.route("**/api/checkout/quote", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as {
+        data: { quote: Record<string, unknown>; slots: string[] };
+      };
+      body.data.quote = { ...body.data.quote, opening: closed, firstSlot: null };
+      body.data.slots = [];
+      await route.fulfill({ response, json: body });
+    });
+    await page.route("**/api/cart/quote", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { data: Record<string, unknown> };
+      body.data = { ...body.data, opening: closed, firstSlot: null };
+      await route.fulfill({ response, json: body });
+    });
+
+    await page.reload();
+    const notice = page.getByTestId("checkout-closed");
+    await expect(notice).toContainText("Kape't Tinapay is closed right now");
+    await expect(notice).toContainText("Opens tomorrow 07:00. You can order once it opens.");
+    await expect(page.getByRole("button", { name: "Store closed" })).toBeDisabled();
+    expect(await seriousViolations(page)).toEqual([]);
+
+    await page.goto("/cart");
+    await expect(page.getByTestId("cart-closed")).toContainText("Kape't Tinapay is closed right now");
+    await expect(page.getByRole("button", { name: "Store closed" })).toBeDisabled();
+    await expect(page.getByRole("link", { name: "Checkout" })).toHaveCount(0);
+  });
+
+  test("Scenario: available promo codes open under the promo field and apply with one tap", async ({
+    page,
+  }, testInfo) => {
+    await readyToCheckout(page, testInfo.project.name);
+    const toggle = page.getByTestId("promo-toggle");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const list = page.locator("#promo-choices");
+    // The seeded featured promos for Makati.
+    await expect(list.getByText("LIBREHATID", { exact: true })).toBeVisible();
+    await expect(list.getByText("KAINTAYO", { exact: true })).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+
+    await list.getByRole("button", { name: "Apply LIBREHATID" }).click();
+    await expect(list).toHaveCount(0);
+    await expect(page.getByLabel("Promo code")).toHaveValue("LIBREHATID");
+  });
 });

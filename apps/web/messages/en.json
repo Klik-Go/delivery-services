@@ -456,7 +456,7 @@
       "replaceLead": "Your cart has items from {store}. Adding this clears them.",
       "replace": "Start new cart",
       "keep": "Keep my cart",
-      "closedNotice": "This store is closed now. You can still look at the menu."
+      "closedAdd": "Closed now"
     },
     "cart": {
       "title": "Your cart",
@@ -518,7 +518,9 @@
       "placing": "Placing your order…",
       "failed": "We couldn't place your order. Please try again.",
       "signIn": "Sign in to check out",
-      "closed": "This store is closed right now. You can schedule for later today."
+      "availablePromos": "Available promo codes ({count})",
+      "applyCode": "Apply {code}",
+      "yourVoucher": "Your voucher"
     },
     "order": {
       "title": "Order {code}",
@@ -601,6 +603,12 @@
       "skip": "Skip to content",
       "chats": "Chats",
       "chatsUnread": "Chats, {count, plural, one {# unread} other {# unread}}"
+    },
+    "closedNotice": {
+      "title": "{store} is closed right now",
+      "laterToday": "You can still order for later today, from {time}.",
+      "wait": "You can order once it opens.",
+      "paused": "It isn't taking orders for now."
     }
   },
   "Push": {
@@ -2638,7 +2646,10 @@
         "picked_up": "On the way",
         "progress": "Order progress",
         "track": "Track order"
-      }
+      },
+      "allClosedTitle": "Stores near you are closed right now",
+      "allClosedLead": "{opens} at the earliest. You can still look at menus.",
+      "allClosedLeadNoTime": "You can still look at menus and order once a store opens."
     },
     "inbox": {
       "title": "Notifications",
@@ -2891,7 +2902,8 @@
       "summary": "Summary",
       "notDeliverableLead": "Pick another address that this store can reach.",
       "changeAddress": "Change address",
-      "goToCheckout": "Go to checkout"
+      "goToCheckout": "Go to checkout",
+      "closedCheckout": "Store closed"
     },
     "checkout": {
       "storeLine": "{store} · {count, plural, one {# item} other {# items}}",

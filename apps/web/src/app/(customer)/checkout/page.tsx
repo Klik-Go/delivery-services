@@ -31,6 +31,13 @@ export default async function CheckoutPage({
     readDeliveryLocation(),
     getContainer().addresses.list(user),
   ]);
+  // Codes to list under the promo field: home's featured promos for the pin's zone and the
+  // customer's own vouchers (checkout-view keeps the ones for the cart's store).
+  const pin = location?.location ?? null;
+  const [feed, rewards] = await Promise.all([
+    pin ? getContainer().feed.feed(pin, user.id) : null,
+    getContainer().rewards.summary(user),
+  ]);
   const addresses = saved.ok ? saved.value : [];
   const preferred = addresses.find((a) => a.isDefault) ?? addresses[0];
   const address: CheckoutAddressDraft = {
@@ -59,6 +66,8 @@ export default async function CheckoutPage({
         dropoff={location?.location ?? preferred?.location ?? null}
         initialAddress={address}
         initialPromo={promo.success ? promo.data : null}
+        featuredPromos={feed?.promos ?? []}
+        vouchers={rewards.ok ? rewards.value.vouchers : []}
       />
     </main>
   );

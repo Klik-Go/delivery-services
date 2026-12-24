@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { etaRange, haversineMeters, roadMeters } from "./geo";
-import { openingStatus } from "./hours";
+import { earliestOpening, openingStatus } from "./hours";
 import { ALL_DAY } from "../testing/catalog-world";
 
 const LUNCH_DINNER = {
@@ -71,5 +71,40 @@ describe("opening hours (Asia/Manila)", () => {
         mondayAt("11:00"),
       ),
     ).toEqual({ open: false, opensAt: null });
+  });
+});
+
+describe("the soonest opening when every store is closed", () => {
+  const closed = (day: "today" | "tomorrow" | "mon" | "wed", time: string) => ({
+    open: false,
+    opensAt: { day, time },
+  });
+
+  it("picks today before tomorrow before a later weekday, then the earlier time", () => {
+    const now = mondayAt("22:00");
+    expect(
+      earliestOpening([closed("wed", "06:00"), closed("tomorrow", "09:00")], now),
+    ).toEqual({ day: "tomorrow", time: "09:00" });
+    expect(
+      earliestOpening([closed("tomorrow", "09:00"), closed("tomorrow", "07:30")], now),
+    ).toEqual({ day: "tomorrow", time: "07:30" });
+    expect(earliestOpening([closed("tomorrow", "07:00"), closed("today", "23:00")], now)).toEqual({
+      day: "today",
+      time: "23:00",
+    });
+  });
+
+  it("counts the same weekday as a week away", () => {
+    expect(earliestOpening([closed("mon", "08:00"), closed("wed", "08:00")], mondayAt("22:00")))
+      .toEqual({ day: "wed", time: "08:00" });
+  });
+
+  it("says nothing while any store is open or when no store says when it opens", () => {
+    const now = mondayAt("12:00");
+    expect(earliestOpening([{ open: true, opensAt: null }, closed("today", "17:00")], now)).toBe(
+      null,
+    );
+    expect(earliestOpening([{ open: false, opensAt: null }], now)).toBe(null);
+    expect(earliestOpening([], now)).toBe(null);
   });
 });
