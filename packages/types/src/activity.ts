@@ -29,3 +29,8 @@ export type TransactionFilter = z.infer<typeof TransactionFilterSchema>;
 export const TransactionQuerySchema = z.object({
   filter: TransactionFilterSchema.default("all"),
 });
+
+/** GET /api/transactions/statements/:month — a Manila month as `YYYY-MM`. */
+export const StatementMonthSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use a month like 2026-12");

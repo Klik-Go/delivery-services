@@ -2740,6 +2740,12 @@
         "status": "Katayuan",
         "when": "Kailan",
         "order": "Order"
+      },
+      "statements": {
+        "title": "Mga statement",
+        "lead": "Isang PDF bawat buwan ng iyong mga bayad, refund, natipid sa rewards at kabuuan.",
+        "download": "I-download ang statement",
+        "downloadMonth": "I-download ang statement para sa {month}"
       }
     },
     "support": {

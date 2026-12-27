@@ -1,7 +1,9 @@
 import type {
   IInboxRepository,
+  IStatementRenderer,
   ITransactionRepository,
   InboxRecord,
+  MonthlyStatement,
   TransactionRecord,
 } from "../activity/ports";
 
@@ -56,5 +58,16 @@ export class InMemoryTransactions implements ITransactionRepository {
         .filter((row) => row.customerId === customerId && row.record.at >= since)
         .map((row) => row.record),
     );
+  }
+}
+
+/** Keeps every statement it is asked to render and returns its JSON as the file. */
+export class RecordingStatementRenderer implements IStatementRenderer {
+  readonly contentType = "application/pdf";
+  readonly rendered: MonthlyStatement[] = [];
+
+  render(statement: MonthlyStatement): Promise<Uint8Array> {
+    this.rendered.push(statement);
+    return Promise.resolve(new TextEncoder().encode(JSON.stringify(statement)));
   }
 }

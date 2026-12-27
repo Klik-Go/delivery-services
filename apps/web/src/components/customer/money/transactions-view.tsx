@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   BarChart3,
   CloudAlert,
+  Download,
   Gift,
   HandCoins,
   ReceiptText,
@@ -157,6 +158,8 @@ export function TransactionsView(): JSX.Element {
           <SpendingTable months={months} locale={locale} />
         )}
       </section>
+
+      <Statements months={months} locale={locale} />
 
       <div role="group" aria-label={t("filter")} className="-mx-4 flex gap-2 overflow-x-auto px-4">
         {TRANSACTION_FILTERS.map((key) => (
@@ -422,6 +425,63 @@ function SpendingTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+function monthLong(month: string, locale: string): string {
+  const [year, index] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year ?? 2026, (index ?? 1) - 1, 1)));
+}
+
+/**
+ * Monthly statements (Phase 14.9): a PDF per Manila month, newest first, built on the server for
+ * the signed-in customer. A plain link with `download`, so the browser saves the file itself.
+ */
+function Statements({
+  months,
+  locale,
+}: {
+  readonly months: readonly MonthSpending[];
+  readonly locale: string;
+}): JSX.Element {
+  const t = useTranslations("CustomerApp.money");
+  return (
+    <section
+      aria-labelledby="statements-heading"
+      className="rounded-panel border-rule bg-sheet shadow-panel flex flex-col gap-2 border p-4"
+      data-testid="statements"
+    >
+      <h2 id="statements-heading" className="text-title text-ink">
+        {t("statements.title")}
+      </h2>
+      <p className="text-label text-ink-muted">{t("statements.lead")}</p>
+      <ul className="flex flex-col">
+        {[...months].reverse().map((m) => {
+          const label = monthLong(m.month, locale);
+          return (
+            <li
+              key={m.month}
+              className="border-rule flex items-center justify-between gap-3 border-b py-1 last:border-0"
+            >
+              <span className="text-record text-ink font-semibold">{label}</span>
+              <a
+                href={`/api/transactions/statements/${m.month}`}
+                download={`klikgo-statement-${m.month}.pdf`}
+                aria-label={t("statements.downloadMonth", { month: label })}
+                className="rounded-control text-record text-aura-strong hover:bg-aura-wash min-h-tap inline-flex items-center gap-1 px-2 font-semibold"
+              >
+                <Download aria-hidden className="size-4" />
+                {t("statements.download")}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

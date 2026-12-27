@@ -72,4 +72,6 @@ export {
 export { SupabaseReportFiles, REPORTS_BUCKET } from "./storage/supabase-report-files";
 export { XlsxReportRenderer } from "./reports/xlsx-report-renderer";
 export { PdfReportRenderer } from "./reports/pdf-report-renderer";
+export { PdfStatementRenderer } from "./statements/pdf-statement-renderer";
+export { pdfText, pdfTextRuns } from "./statements/pdf-text";
 export * from "./repositories/prisma-beta-testers";

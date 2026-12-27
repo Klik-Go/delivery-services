@@ -19,6 +19,7 @@ import {
   SupabaseKycStorage,
   UnconfiguredKycStorage,
   PdfReportRenderer,
+  PdfStatementRenderer,
   PrismaReportData,
   PrismaReportDirectory,
   PrismaReportRuns,
@@ -164,6 +165,7 @@ import {
   SupportService,
   type ISupportSheet,
   InboxService,
+  StatementService,
   TransactionService,
   ManualDisbursement,
   PayoutService,
@@ -297,6 +299,7 @@ export interface Container {
   /** Phase 14.3: the customer's notification inbox and money history. */
   readonly inbox: InboxService;
   readonly transactions: TransactionService;
+  readonly statements: StatementService;
   /** Phase 14.4: order chats (customer and store, customer and rider) and private rider calls. */
   readonly chats: ChatService;
   readonly calls: CallService;
@@ -367,6 +370,7 @@ export function createContainer(env: ServerEnv): Container {
   const authz = new AuthorizationService();
   const userRoles = new PrismaUserRoleRepository(prisma);
   const invites = new PrismaInviteRepository(prisma);
+  const transactionRepository = new PrismaTransactionRepository(prisma);
   const rateLimiter = new PostgresRateLimiter(prisma);
   const sms = env.SEMAPHORE_API_KEY
     ? new SemaphoreSmsSender({
@@ -726,8 +730,10 @@ export function createContainer(env: ServerEnv): Container {
     }),
     rewards,
     inbox: new InboxService({ inbox: new PrismaInboxRepository(prisma), clock }),
-    transactions: new TransactionService({
-      transactions: new PrismaTransactionRepository(prisma),
+    transactions: new TransactionService({ transactions: transactionRepository, clock }),
+    statements: new StatementService({
+      transactions: transactionRepository,
+      renderer: new PdfStatementRenderer(),
       clock,
     }),
     chats: new ChatService({
