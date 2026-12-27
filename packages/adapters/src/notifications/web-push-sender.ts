@@ -12,7 +12,8 @@ import {
   type RenderedNotification,
   type Result,
 } from "@klikgo/core";
-import webpush from "web-push";
+// web-push 4 is ESM-only with named exports (no default export).
+import { sendNotification } from "web-push";
 
 /** VAPID keys (`npx web-push generate-vapid-keys`); the private key is server only. */
 export interface VapidKeys {
@@ -34,7 +35,7 @@ export type PushDelivery = (
 ) => Promise<{ readonly statusCode: number }>;
 
 const defaultDelivery: PushDelivery = async (subscription, payload, options) => {
-  const result = await webpush.sendNotification(
+  const result = await sendNotification(
     { endpoint: subscription.endpoint, keys: { ...subscription.keys } },
     payload,
     {
