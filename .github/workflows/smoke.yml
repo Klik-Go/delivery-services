@@ -2,7 +2,9 @@ name: Smoke test (production)
 
 # features/smoke + features/health.feature (@smoke) against a deployed app, using public API calls
 # only (no database access). Run after each production deploy and every pilot morning
-# (docs/LAUNCH.md §5). Configure on the "production" environment:
+# (docs/LAUNCH.md §5). Configure on the "production-smoke" environment (no required reviewer,
+# deployment branches limited to main). It is separate from "production" because that
+# environment's required reviewer exists to gate migrations, and it would hold every daily run:
 #   variable SMOKE_BASE_URL (e.g. https://your-domain), optional SMOKE_STORE_SLUG, SMOKE_LAT, SMOKE_LNG
 #   secrets  SMOKE_CUSTOMER_PHONE + SMOKE_OTP_CODE (a Supabase test number and its fixed code)
 on:
@@ -23,7 +25,7 @@ jobs:
     name: Smoke (@smoke)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: production
+    environment: production-smoke
     env:
       BASE_URL: ${{ vars.SMOKE_BASE_URL }}
       SMOKE_STORE_SLUG: ${{ vars.SMOKE_STORE_SLUG }}
