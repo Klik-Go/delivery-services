@@ -121,7 +121,9 @@ test.describe("Feature: system status", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Background jobs" })).toBeVisible();
     await expect(page.getByTestId("system-webhooks")).toBeVisible();
     await expect(page.getByTestId("system-sla")).toBeVisible();
-    await expect(page.getByText("merchant-sla")).toBeVisible();
+    await expect(
+      page.getByTestId("system-cron").getByText("merchant-sla").filter({ visible: true }),
+    ).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
     await shot(page, `${testInfo.project.name}-system-status`);
     await context.close();
