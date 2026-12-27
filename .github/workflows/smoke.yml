@@ -39,7 +39,7 @@ jobs:
         id: config
         run: |
           if [ -z "$BASE_URL" ]; then
-            echo "::warning::Set the SMOKE_BASE_URL variable on the production environment (docs/LAUNCH.md). Skipping."
+            echo "::warning::Set the SMOKE_BASE_URL variable on the production-smoke environment (docs/LAUNCH.md). Skipping."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -48,6 +48,11 @@ jobs:
         if: steps.config.outputs.ready == 'true'
       - uses: ./.github/actions/setup
         if: steps.config.outputs.ready == 'true'
+      # The step definitions import @klikgo/db, whose Prisma client is generated, not committed.
+      # CI gets it through turbo's db:generate dependency; this job runs Cucumber directly.
+      - name: Generate the Prisma client
+        if: steps.config.outputs.ready == 'true'
+        run: pnpm --filter @klikgo/db db:generate
       - name: Install the browser
         if: steps.config.outputs.ready == 'true'
         run: pnpm --filter @klikgo/web exec playwright install chromium
