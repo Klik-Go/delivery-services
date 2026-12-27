@@ -36,6 +36,7 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.2c | Redesign — catalog and coverage (Product tags, Promo codes, Allowed areas) | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#53](https://github.com/Klik-Go/delivery-services/pull/53) | Deviations in Q43; fil strings need a native-speaker check |
 | 14.2d | Redesign — access (Users, Roles and permissions, Activity logs) | ✅ Done (merged) | [Klik-Go/delivery-services#54](https://github.com/Klik-Go/delivery-services/pull/54) | Custom roles narrow Admin or Coordinator; choices in Q45; fil strings need a native-speaker check |
 | 14.2e | Redesign — Reports with scheduled reports | ✅ Done (merged) | [Klik-Go/delivery-services#61](https://github.com/Klik-Go/delivery-services/pull/61) | Six reports, run now or scheduled; CSV, Excel and PDF; in-app notice (no email yet); choices in Q48; fil strings need a native-speaker check |
+| 14.2f | Redesign — the console's tool pages (Support messages, Low ratings, Invites, System status, Pilot KPIs, Settings) | ✅ Done (merged) | [Klik-Go/delivery-services#68](https://github.com/Klik-Go/delivery-services/pull/68) | Owner chose this phase on 2026-12-27. Restyle only: same APIs, no migration; choices in Q49; fil strings need a native-speaker check |
 | 14.3 | Redesign — customer app (18 screens, every state) | ✅ Done (merged) | [Klik-Go/delivery-services#51](https://github.com/Klik-Go/delivery-services/pull/51) | Built in parallel with 14.2 at the owner's request (2026-12-16). All 18 screens built (the remaining nine were added to the same PR at the owner's request). Choices in Q42; fil strings need a native-speaker check. Chats wait for 14.4 |
 | 14.4 | Chats and masked calls (customer, merchant, rider) | ✅ Done (merged) | [Klik-Go/delivery-services#52](https://github.com/Klik-Go/delivery-services/pull/52) | Built in a parallel session at the owner's request (2026-12-17). Chats work end to end; private calls wait for a calling provider (owner decision, Q44); fil strings need a native-speaker check |
 | 14.5 | Support messages (in-app Get help form + Google Sheet copy) | ✅ Done (merged) | [#55](https://github.com/Klik-Go/delivery-services/pull/55) | Built at the owner's request (2026-12-18). Sheet copy is off until the owner adds a Google service account key in Vercel (Q46); fil strings need a native-speaker check |
@@ -48,7 +49,7 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
-Statuses checked against merged PRs on 2026-12-27: every phase above is merged to `main` (last: #67, 14.9, on 2026-12-27) except 14.10, in review in #70. Dependency updates: TypeScript 7 waits until `typescript-eslint` supports it (its peer range stops below 6.1).
+Statuses checked against merged PRs on 2026-12-27: every phase above is merged to `main` (last: #68, 14.2f, on 2026-12-27) except 14.10, in review in #70. Dependency updates: TypeScript 7 waits until `typescript-eslint` supports it (its peer range stops below 6.1).
 
 ## Current phase checklist
 ### Phase 14.10 — Points and tiers, recorded but not shown (branch `claude/project-thread-agje95`)
@@ -61,6 +62,17 @@ Started 2026-12-27 from `main` after #65, at the owner's request (Q42: "earn and
 - [ ] Owner: merge, approve the production database deploy, set the numbers (Q42), then turn on Launch points when ready; BUSINESS.md gets the rewards rule once the numbers are set; native-speaker check of the new fil strings
 
 Next: owner review of the 14.10 PR.
+
+### Phase 14.2f — Redesign: the console's tool pages (branch `claude/project-thread-tg70am`, from `main`)
+Started 2026-12-27 at the owner's request (the "Redesign the six older More tools pages" card). The six pages the admin canvas has no slot for (OPEN_QUESTIONS Q40, "More tools") still used the pre-redesign layout. Choices to confirm: OPEN_QUESTIONS Q49.
+- [x] Screens: Support messages, Low ratings, Invites, System status, Pilot KPIs and Settings now use the records kit (`RecordHeader`, `KpiGrid`, `RecordTabs`, `SearchBox`, `RecordList`, `Pagination`, `RecordDrawer`, `FormDialog`, `useToast`): four headline figures each, tabs with counts, search, a table on the desk and cards on phones, light and dark. Closing a support message or a low rating moves into the details drawer; creating codes and inviting the waitlist move into form dialogs; Settings gets a search, an "On this page" index on the desk and one card per setting with its own Save.
+- [x] No API, service or database change: the pages read the same routes as before. Their lists come whole, so tabs, search and pages are worked out in the browser (`components/console/tool-lists.ts`, unit-tested).
+- [x] Old components removed (`ticket-queue`, `support-inbox`, `invites-console`, `system-status-view`, `kpi-dashboard`, `settings-admin`).
+- [x] Text: new `ConsoleTools` strings in English and Filipino.
+- [x] Evidence: Vitest `tool-lists.test.ts`; Cucumber `features/admin/console-tools.feature`; Playwright `e2e/console-tools.spec.ts` (Pixel 7 + desktop, axe on all six pages in light and dark, settings search and save, waitlist dialog, coordinator refused Invites and Settings) and the updated `support`, `retention`, `pilot`, `hardening` and `ops-console` specs; screenshots `docs/screenshots/phase-14-tools-*.png`.
+- [ ] Owner: confirm Q49; native-speaker check of the new `fil` strings (`ConsoleTools`).
+
+Merged in #68 on 2026-12-27; the owner items above stay open. The Settings page's Points and tiers card (14.10) moved into this screen in #70.
 
 ### Phase 14.9 — Monthly statement download (branch `claude/project-thread-s5yvyx`)
 Started 2026-12-27 from `main` after #65 (owner answer to Q42, 2026-12-18: "yes, a PDF per month"). Choices to confirm: OPEN_QUESTIONS Q42 "Built (Phase 14.9)".

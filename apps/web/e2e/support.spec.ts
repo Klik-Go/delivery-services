@@ -79,8 +79,11 @@ test("a customer sends a message from Get help and an admin sees it in the Suppo
   const inbox = await context.newPage();
   await inbox.goto("/admin/support");
   await expect(inbox.getByRole("heading", { level: 1, name: "Support messages" })).toBeVisible();
-  const card = inbox.locator(`[data-support="${reference ?? ""}"]`);
-  await expect(card).toContainText(text);
+  const card = inbox
+    .getByTestId("console-support")
+    .locator("tr, li")
+    .filter({ visible: true })
+    .filter({ hasText: reference ?? "" });
   await expect(card).toContainText("Sheet not set up");
   expect(await seriousViolations(inbox)).toEqual([]);
   if (SHOTS)
@@ -88,8 +91,17 @@ test("a customer sends a message from Get help and an admin sees it in the Suppo
       path: `${SHOTS}/phase-14-support-inbox-${testInfo.project.name}.png`,
       fullPage: true,
     });
-  await card.getByLabel("What did you do?").fill("Texted them the steps");
-  await card.getByRole("button", { name: "Mark as done" }).click();
+  await inbox.getByRole("button", { name: `View: ${reference ?? ""}` }).click();
+  const drawer = inbox.getByRole("dialog");
+  await expect(drawer).toContainText(text);
+  expect(await seriousViolations(inbox)).toEqual([]);
+  if (SHOTS)
+    await inbox.screenshot({
+      path: `${SHOTS}/phase-14-support-details-${testInfo.project.name}.png`,
+    });
+  await drawer.getByLabel("What did you do?").fill("Texted them the steps");
+  await drawer.getByRole("button", { name: "Mark as done" }).click();
+  await expect(drawer).toBeHidden();
   await expect(card).toHaveCount(0);
   await context.close();
 });

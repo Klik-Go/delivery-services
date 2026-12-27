@@ -3708,5 +3708,221 @@
       "add": "Idagdag",
       "failed": "Hindi namin maidagdag ang numerong ito. Subukan ulit."
     }
+  },
+  "ConsoleTools": {
+    "support": {
+      "kpis": "Mga bilang ng support message",
+      "kpi": {
+        "open": "Sasagutin",
+        "openNote": "Naghihintay ng sagot",
+        "allClear": "Nasagot na lahat",
+        "waiting": "Pinakamatagal na paghihintay",
+        "waitingNote": "Pinakalumang bukas na message",
+        "resolved": "Nasagot",
+        "resolvedNote": "Isinara nang may tala",
+        "sheet": "Wala sa Sheet",
+        "sheetNote": "Nakopya lahat",
+        "sheetBad": "Kopyahin ulit mula sa message"
+      },
+      "hours": "{hours} oras",
+      "tabsLabel": "Mga message ayon sa status",
+      "search": "Maghanap ng message",
+      "searchPlaceholder": "Reference, customer, order o salita sa message",
+      "allTopics": "Lahat ng paksa",
+      "columns": {
+        "reference": "Reference",
+        "topic": "Paksa",
+        "customer": "Customer",
+        "order": "Order",
+        "received": "Natanggap",
+        "sheet": "Kopya sa Sheet",
+        "status": "Status"
+      },
+      "noOrder": "Walang order",
+      "emptyFiltered": "Walang message na tugma sa hinanap mo.",
+      "noun": "na message",
+      "details": "Support message",
+      "phone": "Telepono",
+      "message": "Message",
+      "whatWasDone": "Ang ginawa",
+      "resolvedAt": "Isinara",
+      "noteHint": "Sumulat ng kahit 3 letra. Itatabi ang tala kasama ng message.",
+      "doneNote": "Sarado na ang message na ito.",
+      "resolved": "Minarkahang tapos ang {code}",
+      "copied": "Ipinadala ulit sa Sheet"
+    },
+    "ratings": {
+      "kpis": "Mga bilang ng mababang rating",
+      "kpi": {
+        "open": "Aasikasuhin",
+        "openNote": "May rating na 2 star pababa",
+        "allClear": "Walang aasikasuhin",
+        "waiting": "Pinakamatagal na paghihintay",
+        "waitingNote": "Pinakalumang bukas na rating",
+        "comments": "May komento",
+        "commentsNote": "Mga bukas na rating na may isinulat ang customer",
+        "resolved": "Tapos na",
+        "resolvedNote": "Naasikaso nang may tala"
+      },
+      "hours": "{hours} oras",
+      "tabsLabel": "Mga mababang rating ayon sa status",
+      "search": "Maghanap ng mababang rating",
+      "searchPlaceholder": "Order code o salita sa komento",
+      "columns": {
+        "order": "Order",
+        "summary": "Ang nangyari",
+        "comment": "Komento ng customer",
+        "received": "Na-rate",
+        "status": "Status"
+      },
+      "noComment": "Walang komento",
+      "empty": {
+        "open": "Walang aasikasuhin.",
+        "resolved": "Wala pang naasikasong rating."
+      },
+      "emptyFiltered": "Walang mababang rating na tugma sa hinanap mo.",
+      "noun": "na rating",
+      "details": "Mababang rating",
+      "whatWasDone": "Ang ginawa",
+      "resolvedAt": "Naasikaso",
+      "noteHint": "Sumulat ng kahit 3 letra. Itatabi ang tala kasama ng rating.",
+      "doneNote": "Naasikaso na ang rating na ito.",
+      "resolved": "Minarkahang tapos ang {code}"
+    },
+    "invites": {
+      "kpis": "Mga bilang ng invite",
+      "kpi": {
+        "total": "Mga code na ginawa",
+        "batches": "{count, plural, one {# batch} other {# batch}}",
+        "used": "Nagamit",
+        "usedShare": "{share}% ng lahat ng code",
+        "usedNone": "Wala pang code",
+        "sent": "Na-text, hindi pa nagamit",
+        "sentNote": "Ipinadala sa waitlist",
+        "open": "Hindi pa nagamit",
+        "expired": "{count, plural, one {# code ang nag-expire} other {# code ang nag-expire}}"
+      },
+      "tabsLabel": "Mga code ayon sa status",
+      "tabs": {
+        "all": "Lahat",
+        "open": "Hindi pa nagamit",
+        "sent": "Na-text",
+        "used": "Nagamit",
+        "expired": "Expired"
+      },
+      "states": {
+        "open": "Hindi pa nagamit",
+        "sent": "Na-text",
+        "used": "Nagamit",
+        "expired": "Expired"
+      },
+      "search": "Maghanap ng code",
+      "searchPlaceholder": "Code o pangalan ng batch",
+      "allBatches": "Lahat ng batch",
+      "columns": {
+        "code": "Code",
+        "batch": "Batch",
+        "source": "Ginawa para sa",
+        "created": "Ginawa",
+        "when": "Detalye",
+        "state": "Status"
+      },
+      "fromWaitlist": "Waitlist",
+      "fromBatch": "Batch",
+      "expiresOn": "mag-e-expire sa {date}",
+      "expiredOn": "nag-expire noong {date}",
+      "noExpiry": "walang expiry",
+      "emptyTab": "Walang code na may ganitong status.",
+      "emptyFiltered": "Walang code na tugma sa hinanap mo.",
+      "noun": "na code",
+      "countHint": "1 hanggang 200 code bawat gawa.",
+      "expiresHint": "Iwanang blangko para sa code na hindi nag-e-expire.",
+      "batchRequired": "Bigyan ng pangalan ang batch.",
+      "createdToast": "{count, plural, one {# code ang nagawa} other {# code ang nagawa}}",
+      "copied": "Nakopya ang mga code",
+      "sending": "Ipinapadala…"
+    },
+    "system": {
+      "kpis": "Mga bilang ng system",
+      "kpi": {
+        "jobs": "Mga background job",
+        "cron": "Mga iskedyul ng database",
+        "cronOk": "Maayos lahat noong huling takbo",
+        "cronFailing": "{count, plural, one {# ang pumalya noong huli} other {# ang pumalya noong huli}}",
+        "webhooks": "Mga problema sa webhook",
+        "sla": "Mga lumampas sa oras",
+        "look": "Tingnan ang listahan sa ibaba"
+      },
+      "seconds": "{seconds}s ang nakalipas",
+      "recentRuns": "Mga huling takbo",
+      "cronLead": "Mga trabahong kusang pinapatakbo ng database, kasama ang huling resulta.",
+      "cronNone": "Walang nakitang iskedyul ng database.",
+      "outcome": {
+        "ok": "OK",
+        "failed": "Pumalya",
+        "running": "Tumatakbo",
+        "never": "Hindi pa tumatakbo"
+      },
+      "columns": {
+        "started": "Nagsimula",
+        "job": "Job",
+        "finished": "Natapos",
+        "error": "Error",
+        "outcome": "Resulta",
+        "name": "Iskedyul",
+        "schedule": "Kailan",
+        "lastRun": "Huling takbo",
+        "received": "Natanggap",
+        "gateway": "Gateway",
+        "type": "Event",
+        "problem": "Problema",
+        "when": "Kailan",
+        "order": "Order",
+        "store": "Tindahan"
+      }
+    },
+    "kpis": {
+      "kpis": "Mga pangunahing bilang",
+      "kpi": {
+        "ordersToday": "Mga order ngayon",
+        "delivered": "{count} ang naihatid",
+        "gmvWeek": "GMV, 7 araw",
+        "aov": "Karaniwang order {value}",
+        "delivery": "Oras ng delivery, 7 araw",
+        "target": "Target {value}",
+        "onTarget": "Pasok sa target (30 araw)",
+        "onTargetValue": "{met} sa {total}",
+        "onTargetNote": "Mga sukatang pasok sa business plan"
+      },
+      "measuresTitle": "Mga sukatan at target",
+      "measuresLead": "May marka ang mga bilang na hindi umabot sa target. Ang resulta ay batay sa huling 30 araw.",
+      "verdict": {
+        "header": "Resulta",
+        "met": "Pasok sa target",
+        "missed": "Kulang sa target",
+        "none": "Wala pang datos"
+      },
+      "noDays": "Walang order sa huling 14 na araw."
+    },
+    "settings": {
+      "kpis": "Mga bilang ng settings",
+      "kpi": {
+        "business": "Mga business setting",
+        "businessNote": "Mga numerong nagpapatakbo sa KlikGo",
+        "switches": "Iba pang switch",
+        "switchesNote": "Mga feature na puwedeng i-on o i-off",
+        "on": "Naka-on",
+        "onNote": "sa {total} na may switch",
+        "off": "Naka-off",
+        "offNote": "Walang nakakakita ng mga feature na ito"
+      },
+      "index": "Sa page na ito",
+      "search": "Maghanap ng setting",
+      "searchPlaceholder": "Pangalan ng setting o salita sa paliwanag",
+      "emptyFiltered": "Walang setting na tugma sa hinanap mo.",
+      "always": "Laging naka-on",
+      "unsaved": "Hindi pa naka-save",
+      "saved": "Na-save ang {name}"
+    }
   }
 }

@@ -184,13 +184,23 @@ test.describe("Feature: ratings, order again and rewards", () => {
     const code = (await sql("select code from public.orders where id = $1", [orderId])).rows[0] as {
       code: string;
     };
-    const ticket = ops.locator(`[data-ticket="${code.code}"]`);
+    const ticket = ops
+      .getByTestId("console-ratings")
+      .locator("tr, li")
+      .filter({ visible: true })
+      .filter({ hasText: code.code });
     await expect(ticket).toContainText("rated 1/5");
     await expect(ticket).toContainText("Cold when it arrived");
     await shot(ops, `${project}-low-rating-ticket`);
     expect(await seriousViolations(ops)).toEqual([]);
-    await ticket.getByLabel("What did you do?").fill("Called the store; sent a voucher");
-    await ticket.getByRole("button", { name: "Mark as done" }).click();
+    await ops.getByRole("button", { name: `View: ${code.code}` }).click();
+    const drawer = ops.getByRole("dialog", { name: code.code });
+    await expect(drawer).toContainText("Cold when it arrived");
+    expect(await seriousViolations(ops)).toEqual([]);
+    await drawer.getByLabel("What did you do?").fill("Called the store; sent a voucher");
+    await drawer.getByRole("button", { name: "Mark as done" }).click();
+    await expect(drawer).toBeHidden();
+    await expect(ops.getByRole("status")).toContainText(`${code.code} marked as done`);
     await expect(ticket).toHaveCount(0);
     await context.close();
   });

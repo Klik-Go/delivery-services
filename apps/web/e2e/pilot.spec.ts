@@ -43,15 +43,26 @@ test.describe("Feature: invite-only pilot", () => {
     const project = testInfo.project.name;
     const admin = await adminPage(browser, baseURL ?? "", project);
     await admin.goto("/admin/invites");
-    await admin.getByLabel("Batch name (e.g. Flyers Poblacion)").fill(`E2E flyers ${project}`);
-    await admin.getByLabel("How many", { exact: true }).fill("3");
     await admin.getByRole("button", { name: "Create codes" }).click();
+    const form = admin.getByRole("dialog", { name: "Create codes" });
+    await form.getByLabel("Batch name (e.g. Flyers Poblacion)").fill(`E2E flyers ${project}`);
+    await form.getByLabel("How many", { exact: true }).fill("3");
+    expect(await seriousViolations(admin)).toEqual([]);
+    await form.getByRole("button", { name: "Create codes" }).click();
+    await expect(form).toBeHidden();
     const codes = admin.getByTestId("new-codes");
     await expect(codes).toBeVisible();
     const code =
-      ((await codes.locator("p.font-mono").textContent()) ?? "").trim().split(/\s+/)[0] ?? "";
+      ((await codes.locator("[data-codes]").textContent()) ?? "").trim().split(/\s+/)[0] ?? "";
     expect(code).toMatch(/^[A-Z0-9]{8}$/);
-    await expect(admin.getByRole("listitem").filter({ hasText: code })).toContainText("not used");
+    await admin.getByRole("searchbox", { name: "Search codes" }).fill(code);
+    const row = admin
+      .getByTestId("console-invites")
+      .locator("tr, li")
+      .filter({ visible: true })
+      .filter({ hasText: code });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("Not used");
     expect(await seriousViolations(admin)).toEqual([]);
     await shot(admin, `${project}-invites`);
     await admin.context().close();
@@ -95,8 +106,15 @@ test.describe("Feature: invite-only pilot", () => {
     await admin.goto("/admin/kpis");
     const table = admin.getByTestId("kpi-table");
     await expect(table).toBeVisible();
-    await expect(table.getByRole("columnheader", { name: "30 days" })).toBeVisible();
-    await expect(admin.locator('[data-kpi="confirm"]')).toContainText("< 180s");
+    await expect(
+      table.getByText("30 days", { exact: true }).filter({ visible: true }).first(),
+    ).toBeVisible();
+    await expect(
+      table
+        .locator("tr, li")
+        .filter({ visible: true })
+        .filter({ hasText: "Store confirmation time" }),
+    ).toContainText("< 180s");
     await expect(admin.getByRole("heading", { name: "Last 14 days" })).toBeVisible();
     expect(await seriousViolations(admin)).toEqual([]);
     await shot(admin, `${project}-kpis`);
