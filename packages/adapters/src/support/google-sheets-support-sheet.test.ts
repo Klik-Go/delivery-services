@@ -103,7 +103,7 @@ describe("GoogleSheetsSupportSheet", () => {
 
   it("reports which step failed, without the key or the message", async () => {
     const refused = vi.fn(() => Promise.resolve(new Response("no", { status: 400 })));
-    expect(await sheetWith(refused as unknown as typeof fetch).append(ROW)).toEqual({
+    expect(await sheetWith(refused).append(ROW)).toEqual({
       status: "failed",
       reason: "token HTTP 400",
     });
@@ -119,13 +119,13 @@ describe("GoogleSheetsSupportSheet", () => {
     });
 
     const offline = vi.fn(() => Promise.reject(new TypeError("fetch failed")));
-    expect(await sheetWith(offline as unknown as typeof fetch).append(ROW)).toEqual({
+    expect(await sheetWith(offline).append(ROW)).toEqual({
       status: "failed",
       reason: "token TypeError",
     });
 
     const noToken = vi.fn(() => Promise.resolve(Response.json({})));
-    expect(await sheetWith(noToken as unknown as typeof fetch).append(ROW)).toEqual({
+    expect(await sheetWith(noToken).append(ROW)).toEqual({
       status: "failed",
       reason: "token missing",
     });
