@@ -14,6 +14,7 @@ import {
   PrismaMenuRepository,
   PrismaMerchantApplicationRepository,
   PrismaStoreRepository,
+  PrismaOwnerSalesQuery,
   PrismaZoneLocator,
   SupabaseDeliveryProofStorage,
   SupabaseKycStorage,
@@ -147,6 +148,7 @@ import {
   MenuService,
   MerchantOnboardingService,
   MyStoresService,
+  OwnerSalesService,
   MfaService,
   OtpSmsService,
   PhoneOtpService,
@@ -261,6 +263,7 @@ export interface Container {
   readonly storeSettings: StoreSettingsService;
   /** The merchant store picker: a person's stores with orders waiting at each. */
   readonly myStores: MyStoresService;
+  readonly ownerSales: OwnerSalesService;
   readonly menu: MenuService;
   readonly menuImport: MenuImportService;
   readonly storefront: StorefrontService;
@@ -617,6 +620,7 @@ export function createContainer(env: ServerEnv): Container {
     otpSms: new OtpSmsService({ sms, logger }),
     storeSettings: new StoreSettingsService({ stores, authz }),
     myStores: new MyStoresService({ summaries: stores, authz }),
+    ownerSales: new OwnerSalesService({ query: new PrismaOwnerSalesQuery(prisma), authz, clock }),
     menu,
     menuImport: new MenuImportService({
       parser: menuParser(env, logger),

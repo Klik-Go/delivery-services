@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Settings,
   UtensilsCrossed,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
@@ -64,7 +65,17 @@ export default async function MerchantPage({
       lead: t("settingsLead"),
       Icon: Settings,
     },
-    // Money is the owner's business: staff don't see payouts.
+    // Money is the owner's business: branch staff see neither sales nor payouts.
+    ...(getContainer().authz.can(user, { type: "merchant.sales", merchantId: store.merchantId })
+      ? [
+          {
+            href: `/merchant/sales${query}`,
+            title: t("salesLink"),
+            lead: t("salesLinkLead"),
+            Icon: TrendingUp,
+          },
+        ]
+      : []),
     ...(getContainer().authz.can(user, { type: "merchant.settings", merchantId: store.merchantId })
       ? [
           {
