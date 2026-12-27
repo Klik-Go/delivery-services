@@ -2769,6 +2769,12 @@
         "status": "Status",
         "when": "When",
         "order": "Order"
+      },
+      "statements": {
+        "title": "Statements",
+        "lead": "A PDF for each month with your payments, refunds, reward savings and totals.",
+        "download": "Download statement",
+        "downloadMonth": "Download statement for {month}"
       }
     },
     "support": {

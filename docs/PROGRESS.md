@@ -42,12 +42,13 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.6 | Business settings in the admin console (order times, unpaid timeout, rider pay and coaching, default commission, store strikes, Pabili) | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#57](https://github.com/Klik-Go/delivery-services/pull/57) | Built at the owner's request (2026-12-18, "Start Phase 14.6"). Settings are rows of `feature_flags`, edited on the existing Settings page; the owner confirmed 3 strikes in 7 days (Q26); fil strings need a native-speaker check |
 | 14.7 | A ready-made role for each console module | ✅ Done (merged) | [Klik-Go/delivery-services#58](https://github.com/Klik-Go/delivery-services/pull/58) | Built at the owner's request (2026-12-18, Q45). 12 read-only roles on Admin, one per section; holders of a narrowed role can't hand out more than they hold; migration waits on the production deploy approval; fil strings need a native-speaker check |
 | 14.8 | Hide phone numbers typed into chats | ✅ Done (merged) | [Klik-Go/delivery-services#64](https://github.com/Klik-Go/delivery-services/pull/64) | Built at the owner's request (2026-12-18, Q44). Numbers masked for the other side on every read; message text no longer readable with a user token, so the migration waits on the production deploy approval; fil strings need a native-speaker check |
+| 14.9 | Monthly statement download (PDF per Manila month from Transactions) | ✅ Done (merged) | [Klik-Go/delivery-services#67](https://github.com/Klik-Go/delivery-services/pull/67) | Built from the plan (Q42, owner answer 2026-12-18). No migration, no new dependency (reuses `pdf-lib`), no env vars; the statement carries no name, phone or address (choices in Q42 "Built (Phase 14.9)"); fil strings need a native-speaker check |
 | 14.10 | Points and tiers, recorded but not shown until the owner launches them | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#70](https://github.com/Klik-Go/delivery-services/pull/70) | Built at the owner's request (Q42, 2026-12-18; started 2026-12-27). Points recorded from the first job run after deploy, past orders filled in; "Launch points" starts off; suggested numbers (1 point per ₱10, Silver 500, Gold 1,500) wait for the owner (Q42); migration waits on the production deploy approval; fil strings need a native-speaker check |
 | 14.11 | Beta tester numbers: a console page to list, add and remove the numbers that may use the test code | ✅ Done (merged) | [Klik-Go/delivery-services#60](https://github.com/Klik-Go/delivery-services/pull/60) | Built at the owner's request (2026-12-19). "Beta list only" switch starts off (Q47); migration waits on the production deploy approval; fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
-Statuses checked against merged PRs on 2026-12-27: every phase above is merged to `main` (last: #65 on 2026-12-24) except 14.10, in review in #70. Next planned: 14.9 (below). Dependency updates: TypeScript 7 waits until `typescript-eslint` supports it (its peer range stops below 6.1).
+Statuses checked against merged PRs on 2026-12-27: every phase above is merged to `main` (last: #67, 14.9, on 2026-12-27) except 14.10, in review in #70. Dependency updates: TypeScript 7 waits until `typescript-eslint` supports it (its peer range stops below 6.1).
 
 ## Current phase checklist
 ### Phase 14.10 — Points and tiers, recorded but not shown (branch `claude/project-thread-agje95`)
@@ -60,6 +61,17 @@ Started 2026-12-27 from `main` after #65, at the owner's request (Q42: "earn and
 - [ ] Owner: merge, approve the production database deploy, set the numbers (Q42), then turn on Launch points when ready; BUSINESS.md gets the rewards rule once the numbers are set; native-speaker check of the new fil strings
 
 Next: owner review of the 14.10 PR.
+
+### Phase 14.9 — Monthly statement download (branch `claude/project-thread-s5yvyx`)
+Started 2026-12-27 from `main` after #65 (owner answer to Q42, 2026-12-18: "yes, a PDF per month"). Choices to confirm: OPEN_QUESTIONS Q42 "Built (Phase 14.9)".
+- [x] `StatementService` in `packages/core/src/activity/statement-service.ts`: the signed-in customer's own movements for one Manila month (no customer id in the request), any of the six months Transactions shows; totals come from the same `monthTotals()` the screen uses, so they can't disagree
+- [x] `PdfStatementRenderer` (A4 portrait, `pdf-lib` Helvetica, amounts as "PHP 1,234.50"): the month's totals (paid with tips, rider tips, refunded, reward savings, net paid), then every movement with date, order code, store, type, payment method and status; pending and failed lines listed, not totalled
+- [x] `GET /api/transactions/statements/:month` (`YYYY-MM`, zod-checked) sends the PDF as an attachment, `private, no-store`
+- [x] Transactions screen: a **Statements** card with "Download statement" on each of the six months (en + fil)
+- [x] Tests: Vitest (`statement-service.test.ts`: totals equal the screen's month, Manila month edges, the six-month window, other customers never read; `pdf-statement-renderer.test.ts`; route test: attachment, guest 401, bad month 400, another customer gets their own empty statement; `StatementMonthSchema`), Cucumber (`features/customer/inbox-and-transactions.feature`: statement totals match Transactions, another customer's statement shows none of Mika's orders, a guest is asked to sign in), Playwright (`e2e/statements.spec.ts`: downloads one on Pixel 7 and desktop, reads its totals, no serious accessibility violations). Sample: `docs/screenshots/phase-14-9-statement-sample.png`
+- [ ] Owner: review and merge; confirm the Q42 statement choices; native-speaker check of the four new fil strings
+
+Merged in #67 on 2026-12-27; the owner items above stay open.
 
 ### Phase 14.8 — Hide phone numbers typed into chats (branch `claude/project-thread-71knkn`)
 Started 2026-12-20 from `main` after #63, at the owner's request (Q44, 2026-12-18: "hide phone numbers in chats: yes"). Choices to confirm: OPEN_QUESTIONS Q44 "Built (Phase 14.8)".
@@ -575,7 +587,7 @@ The owner answered the open choices on 2026-12-18 (answers recorded in place in 
 | 14.6 | Business settings in the admin console (order times, unpaid timeout 25 min, rider pay and coaching, default commission, store strikes, Pabili) | ✅ Done (moved to the table above) | Q18, Q21, Q26, Q29, Q32, Q38, Q40 |
 | 14.7 | A ready-made role for each console module | ✅ Done (moved to the table above) | Q45 |
 | 14.8 | Hide phone numbers typed into chats | ✅ Done (moved to the table above) | Q44 |
-| 14.9 | Monthly statement download (PDF) | ⬜ Not started | Q42 |
+| 14.9 | Monthly statement download (PDF) | ✅ Done (merged, moved to the table above) | Q42 |
 | 14.10 | Points and tiers, recorded but not shown until the owner launches them | 🟡 In review (moved to the table above) | Q42 |
 
 Still with the owner: the calling provider (Q44, calls stay off), the invite email provider (Q14, still comparing), and a UI/UX review after the complete demo (Q39). The sign-in code by phone call stays off.
