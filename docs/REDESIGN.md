@@ -52,9 +52,10 @@ Two canvases from the owner (Jha) replace the remaining R-phase defaults: an **a
 | 14.2b | `phase-14-admin-operations` | Orders, Sales (manual adjustment / refund via the ledger), Riders, Merchants, Payouts | Merged (with #48) |
 | 14.2c | `phase-14-admin-catalog` | Product tags (new table), Promo codes, Allowed areas (coverage map) | Merged (#53); choices in OPEN_QUESTIONS Q43 |
 | 14.2d | `phase-14-admin-access` | Users, Roles and permissions (custom roles that narrow Admin or Coordinator), Activity logs | Merged (#54); choices in OPEN_QUESTIONS Q45 |
-| 14.2e | `phase-14-admin-reports` | Reports with scheduled reports (run now or daily / weekly / monthly; CSV, Excel, PDF) | In review (from `main`); choices in OPEN_QUESTIONS Q48 |
-| 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Built, in review (PR #51): all 18 screens with their states; choices in OPEN_QUESTIONS Q42 (PROGRESS.md) |
-| 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Built, in review: chats end to end; calls wait for a provider (OPEN_QUESTIONS Q44) |
+| 14.2e | `phase-14-admin-reports` | Reports with scheduled reports (run now or daily / weekly / monthly; CSV, Excel, PDF) | Merged (#61); choices in OPEN_QUESTIONS Q48 |
+| 14.2f | `claude/project-thread-tg70am` | The tool pages under "More tools" (Support messages, Low ratings, Invites, System status, Pilot KPIs, Settings) in the records look | In review (from `main`); choices in OPEN_QUESTIONS Q49 |
+| 14.3 | `phase-14-customer-app` | All 18 customer canvas screens with empty, loading, error and offline states; support web view | Merged (#51); choices in OPEN_QUESTIONS Q42 |
+| 14.4 | `phase-14-chats-calls` | Chats (customer ↔ store, customer ↔ rider) and masked calls, with merchant and rider sides | Merged (#52): chats end to end; calls wait for a provider (OPEN_QUESTIONS Q44) |
 
 Design rules added in 14.1:
 - Purple (`magic-*`, `aura-*`) is for backgrounds, rings, labels, selected chips, focus and chart accents. **Never a button fill.** Buttons, switches and the chat send button stay action blue in both themes.
@@ -88,3 +89,8 @@ Reports rules added in 14.2e:
 - Report files are private: they are made by the server, kept in the `reports` bucket for 90 days and downloaded only through `/api/admin/console/reports/runs/[runId]/download`, which checks access and audits every download. No signed URL leaves the server.
 - A scheduled report is **stopped**, not deleted (square icon); **Restore** uses the confirm dialog's safe tone. Pause lives in the form's Status field.
 - The figures in a report use the console's own definitions (the same SQL rules as Sales and the overview), so a report never disagrees with a screen.
+
+Tool page rules added in 14.2f:
+- Pages outside the canvas (Support messages, Low ratings, Invites, System status, Pilot KPIs, Settings) use the same records kit as the canvas sections and stay under "More tools" in the rail.
+- When an API returns a whole list, the page does tabs, search and paging in the browser with `tool-lists.ts`; a page that shrinks moves back to the last page with rows.
+- Closing work that needs a note (a support message, a low rating) happens in the details drawer, never inline in the list.

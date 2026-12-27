@@ -3672,5 +3672,221 @@
       "add": "Add",
       "failed": "We couldn't add this number. Try again."
     }
+  },
+  "ConsoleTools": {
+    "support": {
+      "kpis": "Support message figures",
+      "kpi": {
+        "open": "To answer",
+        "openNote": "Waiting for a reply",
+        "allClear": "All answered",
+        "waiting": "Longest wait",
+        "waitingNote": "Oldest message still open",
+        "resolved": "Answered",
+        "resolvedNote": "Closed with a note",
+        "sheet": "Not in the Sheet",
+        "sheetNote": "Every message copied",
+        "sheetBad": "Copy them again from the message"
+      },
+      "hours": "{hours} h",
+      "tabsLabel": "Messages by status",
+      "search": "Search messages",
+      "searchPlaceholder": "Reference, customer, order or words in the message",
+      "allTopics": "All topics",
+      "columns": {
+        "reference": "Reference",
+        "topic": "Topic",
+        "customer": "Customer",
+        "order": "Order",
+        "received": "Received",
+        "sheet": "Sheet copy",
+        "status": "Status"
+      },
+      "noOrder": "No order",
+      "emptyFiltered": "No messages match your search.",
+      "noun": "messages",
+      "details": "Support message",
+      "phone": "Phone",
+      "message": "Message",
+      "whatWasDone": "What was done",
+      "resolvedAt": "Closed",
+      "noteHint": "Write at least 3 characters. The note is kept with the message.",
+      "doneNote": "This message is closed.",
+      "resolved": "{code} marked as done",
+      "copied": "Sent to the Sheet again"
+    },
+    "ratings": {
+      "kpis": "Low rating figures",
+      "kpi": {
+        "open": "To follow up",
+        "openNote": "Rated 2 stars or less",
+        "allClear": "Nothing to follow up",
+        "waiting": "Longest wait",
+        "waitingNote": "Oldest rating still open",
+        "comments": "With a comment",
+        "commentsNote": "Open ratings where the customer wrote something",
+        "resolved": "Done",
+        "resolvedNote": "Followed up with a note"
+      },
+      "hours": "{hours} h",
+      "tabsLabel": "Low ratings by status",
+      "search": "Search low ratings",
+      "searchPlaceholder": "Order code or words in the comment",
+      "columns": {
+        "order": "Order",
+        "summary": "What happened",
+        "comment": "Customer's comment",
+        "received": "Rated",
+        "status": "Status"
+      },
+      "noComment": "No comment",
+      "empty": {
+        "open": "Nothing to follow up.",
+        "resolved": "No followed-up ratings yet."
+      },
+      "emptyFiltered": "No low ratings match your search.",
+      "noun": "ratings",
+      "details": "Low rating",
+      "whatWasDone": "What was done",
+      "resolvedAt": "Followed up",
+      "noteHint": "Write at least 3 characters. The note is kept with the rating.",
+      "doneNote": "This rating is followed up.",
+      "resolved": "{code} marked as done"
+    },
+    "invites": {
+      "kpis": "Invite figures",
+      "kpi": {
+        "total": "Codes made",
+        "batches": "{count, plural, one {# batch} other {# batches}}",
+        "used": "Used",
+        "usedShare": "{share}% of all codes",
+        "usedNone": "No codes yet",
+        "sent": "Texted, not used",
+        "sentNote": "Sent to the waitlist",
+        "open": "Not used yet",
+        "expired": "{count, plural, one {# code expired} other {# codes expired}}"
+      },
+      "tabsLabel": "Codes by status",
+      "tabs": {
+        "all": "All",
+        "open": "Not used",
+        "sent": "Texted",
+        "used": "Used",
+        "expired": "Expired"
+      },
+      "states": {
+        "open": "Not used",
+        "sent": "Texted",
+        "used": "Used",
+        "expired": "Expired"
+      },
+      "search": "Search codes",
+      "searchPlaceholder": "Code or batch name",
+      "allBatches": "All batches",
+      "columns": {
+        "code": "Code",
+        "batch": "Batch",
+        "source": "Made for",
+        "created": "Made",
+        "when": "Details",
+        "state": "Status"
+      },
+      "fromWaitlist": "Waitlist",
+      "fromBatch": "Batch",
+      "expiresOn": "expires {date}",
+      "expiredOn": "expired {date}",
+      "noExpiry": "no expiry",
+      "emptyTab": "No codes with this status.",
+      "emptyFiltered": "No codes match your search.",
+      "noun": "codes",
+      "countHint": "1 to 200 codes at a time.",
+      "expiresHint": "Leave empty for codes that never expire.",
+      "batchRequired": "Give the batch a name.",
+      "createdToast": "{count, plural, one {# code made} other {# codes made}}",
+      "copied": "Codes copied",
+      "sending": "Sending…"
+    },
+    "system": {
+      "kpis": "System figures",
+      "kpi": {
+        "jobs": "Background jobs",
+        "cron": "Database schedules",
+        "cronOk": "All ran fine last time",
+        "cronFailing": "{count, plural, one {# failed last time} other {# failed last time}}",
+        "webhooks": "Webhook problems",
+        "sla": "Missed deadlines",
+        "look": "Look at the list below"
+      },
+      "seconds": "{seconds}s ago",
+      "recentRuns": "Recent runs",
+      "cronLead": "Jobs the database runs on its own, with their last result.",
+      "cronNone": "No database schedules found.",
+      "outcome": {
+        "ok": "OK",
+        "failed": "Failed",
+        "running": "Running",
+        "never": "Not run yet"
+      },
+      "columns": {
+        "started": "Started",
+        "job": "Job",
+        "finished": "Finished",
+        "error": "Error",
+        "outcome": "Result",
+        "name": "Schedule",
+        "schedule": "When",
+        "lastRun": "Last run",
+        "received": "Received",
+        "gateway": "Gateway",
+        "type": "Event",
+        "problem": "Problem",
+        "when": "When",
+        "order": "Order",
+        "store": "Store"
+      }
+    },
+    "kpis": {
+      "kpis": "Headline figures",
+      "kpi": {
+        "ordersToday": "Orders today",
+        "delivered": "{count} delivered",
+        "gmvWeek": "GMV, 7 days",
+        "aov": "Average order {value}",
+        "delivery": "Delivery time, 7 days",
+        "target": "Target {value}",
+        "onTarget": "On target (30 days)",
+        "onTargetValue": "{met} of {total}",
+        "onTargetNote": "Measures that meet the business plan"
+      },
+      "measuresTitle": "Measures and targets",
+      "measuresLead": "Figures that miss their target are marked. The result column reads the last 30 days.",
+      "verdict": {
+        "header": "Result",
+        "met": "On target",
+        "missed": "Below target",
+        "none": "No data yet"
+      },
+      "noDays": "No orders in the last 14 days."
+    },
+    "settings": {
+      "kpis": "Settings figures",
+      "kpi": {
+        "business": "Business settings",
+        "businessNote": "Numbers that run KlikGo",
+        "switches": "Other switches",
+        "switchesNote": "Features you can turn on or off",
+        "on": "Switched on",
+        "onNote": "of {total} with a switch",
+        "off": "Switched off",
+        "offNote": "Nobody sees these features"
+      },
+      "index": "On this page",
+      "search": "Search settings",
+      "searchPlaceholder": "Setting name or words in its description",
+      "emptyFiltered": "No settings match your search.",
+      "always": "Always on",
+      "unsaved": "Not saved yet",
+      "saved": "{name} saved"
+    }
   }
 }
