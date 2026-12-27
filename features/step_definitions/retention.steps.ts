@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { Given, Then, When } from "@cucumber/cucumber";
+import { After, Given, Then, When } from "@cucumber/cucumber";
 import { ApiClient, type ApiResponse } from "../support/api-client";
 import { signInWithPhone } from "../support/phone-session";
 import { signedInStaff } from "../support/staff-session";
@@ -735,3 +735,190 @@ Then(
     assert.equal((await rewards(this, name)).stamps.count, count);
   },
 );
+
+// ---------------------------------------------------------------------------
+// Points and tiers (Phase 14.10)
+// ---------------------------------------------------------------------------
+
+/** The suggested settings; each @points scenario ends with them and points not launched. */
+const POINTS_DEFAULTS = { centavos_per_point: 1000, silver_points: 500, gold_points: 1500 };
+
+After({ tags: "@points" }, async function (this: KlikWorld) {
+  // Through the API when an admin is signed in, so the server's cached switch is cleared too.
+  if (this.ops.admin) {
+    await this.ops.admin.client.request("PUT", "/api/admin/settings/flags/points", {
+      json: { enabled: false, rollout: POINTS_DEFAULTS },
+    });
+  }
+  await this.db.query(
+    "update public.feature_flags set enabled = false, rollout = $1 where key = 'points'",
+    [JSON.stringify(POINTS_DEFAULTS)],
+  );
+});
+
+/** The points markup's test ids. Pages stream, so they may sit in the RSC payload: match anywhere. */
+const POINTS_MARKUP = /account-points|points-card/;
+
+/**
+ * A page's HTML once `ready` holds, or the last one after 15 s. Pages read the points switch
+ * through their own short cache (10 s), so a change made through the API shows within seconds.
+ */
+async function pageUntil(
+  client: ApiClient,
+  path: string,
+  ready: (body: string) => boolean,
+): Promise<string> {
+  const deadline = Date.now() + 15_000;
+  for (;;) {
+    const page = await client.request("GET", path);
+    assert.equal(page.status, 200, path);
+    if (ready(page.bodyText) || Date.now() > deadline) return page.bodyText;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+}
+
+/** The last order stored in this scenario (refund steps use it). */
+const pointsOrders = new WeakMap<KlikWorld, string>();
+
+/** Runs the jobs until no delivered order or refund is waiting for its points. */
+async function catchUpOnPoints(world: KlikWorld): Promise<void> {
+  // Every run records the 50 oldest delivered orders, so other scenarios' orders may come first.
+  for (let run = 0; run < 40; run += 1) {
+    const response = await new ApiClient(BASE_URL).request("POST", "/api/internal/jobs", {
+      headers: { authorization: `Bearer ${process.env.CRON_SECRET ?? ""}` },
+    });
+    assert.equal(response.status, 200, response.bodyText);
+    const [left] = await world.db.query<{ n: number }>(
+      `select (select count(*)::int from public.orders
+                where status = 'delivered' and points_recorded_at is null)
+            + (select count(*)::int from public.refunds r
+                 join public.points_ledger e on e.order_id = r.order_id and e.kind = 'earn'
+                where r.status = 'succeeded'
+                  and not exists (select 1 from public.points_ledger x where x.refund_id = r.id)) as n`,
+    );
+    if ((left?.n ?? 0) === 0) return;
+  }
+  assert.fail("The points job did not catch up");
+}
+
+When("the background jobs have caught up on points", async function (this: KlikWorld) {
+  await catchUpOnPoints(this);
+});
+
+Then(
+  "{string} has {int} points recorded",
+  async function (this: KlikWorld, name: string, points: number) {
+    const [row] = await this.db.query<{ points: number }>(
+      "select coalesce(sum(points), 0)::int as points from public.points_ledger where customer_id = $1",
+      [customer(this, name).userId],
+    );
+    assert.equal(row?.points, points);
+  },
+);
+
+Then("{string} sees no points anywhere in the app", async function (this: KlikWorld, name: string) {
+  const who = customer(this, name);
+  const points = await who.client.request("GET", "/api/rewards/points");
+  assert.equal(points.status, 404, points.bodyText);
+  const rewardsPage = await who.client.request("GET", "/api/rewards");
+  assert.doesNotMatch(rewardsPage.bodyText, /points|tier/i);
+  for (const path of ["/account", "/rewards"]) {
+    const page = await pageUntil(who.client, path, (body) => !POINTS_MARKUP.test(body));
+    assert.doesNotMatch(page, POINTS_MARKUP, path);
+  }
+});
+
+Given(
+  "{string}'s paid order of {int} centavos is delivered and has earned its points",
+  async function (this: KlikWorld, name: string, subtotal: number) {
+    const id = await storedOrder(this, customer(this, name).userId, subtotal);
+    // Paid online: the payment covers the items and the ₱39 delivery fee.
+    await this.db.query(`update public.orders set payment_method = 'gcash' where id = $1`, [id]);
+    await this.db.query(
+      `insert into public.payments (order_id, gateway, intent_id, amount_centavos, status, method, paid_at)
+       values ($1::uuid, 'paymongo', 'pi_' || $1::text, $2, 'paid', 'gcash', now())`,
+      [id, subtotal + 3900],
+    );
+    await deliver(this, id);
+    await catchUpOnPoints(this);
+    pointsOrders.set(this, id);
+  },
+);
+
+async function refundPart(world: KlikWorld, amount: number | null): Promise<void> {
+  const id = pointsOrders.get(world);
+  assert.ok(id, "No paid order in this scenario");
+  await world.db.query(
+    `insert into public.refunds (order_id, payment_id, amount_centavos, reason, status)
+     select p.order_id, p.id,
+            coalesce($2::int, p.amount_centavos - coalesce((select sum(r.amount_centavos)::int
+                                                              from public.refunds r
+                                                             where r.payment_id = p.id
+                                                               and r.status = 'succeeded'), 0)),
+            'Missing item', 'succeeded'
+       from public.payments p where p.order_id = $1`,
+    [id, amount],
+  );
+}
+
+When(
+  "{int} centavos of {string}'s order is refunded",
+  async function (this: KlikWorld, amount: number, _name: string) {
+    await refundPart(this, amount);
+  },
+);
+
+When("the rest of {string}'s order is refunded", async function (this: KlikWorld, _name: string) {
+  await refundPart(this, null);
+});
+
+Given(
+  "{string} had orders of {int}, {int} and {int} centavos delivered before points existed",
+  async function (this: KlikWorld, name: string, a: number, b: number, c: number) {
+    const userId = customer(this, name).userId;
+    for (const [subtotal, daysAgo] of [
+      [a, 30],
+      [b, 20],
+      [c, 10],
+    ] as const) {
+      await deliver(this, await storedOrder(this, userId, subtotal), { daysAgo });
+    }
+  },
+);
+
+When(
+  "the admin sets Silver to start at {int} points and launches points",
+  async function (this: KlikWorld, silver: number) {
+    assert.ok(this.ops.admin, "No admin signed in");
+    this.lastResponse = await this.ops.admin.client.request(
+      "PUT",
+      "/api/admin/settings/flags/points",
+      { json: { enabled: true, rollout: { ...POINTS_DEFAULTS, silver_points: silver } } },
+    );
+    assert.equal(this.lastResponse.status, 200, this.lastResponse.bodyText);
+  },
+);
+
+Then(
+  "{string} sees {int} points and the Silver tier",
+  async function (this: KlikWorld, name: string, points: number) {
+    const who = customer(this, name);
+    const shown = data<{ points: number; tier: string }>(
+      await who.client.request("GET", "/api/rewards/points"),
+    );
+    assert.deepEqual([shown.points, shown.tier], [points, "silver"]);
+    assert.match(
+      await pageUntil(who.client, "/rewards", (body) => POINTS_MARKUP.test(body)),
+      POINTS_MARKUP,
+    );
+  },
+);
+
+Then("the admin sees the points recorded so far", async function (this: KlikWorld) {
+  assert.ok(this.ops.admin, "No admin signed in");
+  const totals = data<{ launched: boolean; customers: number; silver: number }>(
+    await this.ops.admin.client.request("GET", "/api/admin/settings/points"),
+  );
+  assert.equal(totals.launched, true);
+  assert.ok(totals.customers >= 1 && totals.silver >= 1, JSON.stringify(totals));
+});

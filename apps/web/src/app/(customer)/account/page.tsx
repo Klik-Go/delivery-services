@@ -72,12 +72,15 @@ export default async function AccountPage(): Promise<JSX.Element> {
   const user = await getSessionUser();
   if (!user) redirect("/auth/sign-in?next=/account");
   const container = getContainer();
-  const [t, tApp, tAppearance, rewards, pabili] = await Promise.all([
+  const [t, tApp, tAppearance, tRewards, rewards, pabili, points] = await Promise.all([
     getTranslations("Hardening.account"),
     getTranslations("CustomerApp.account"),
     getTranslations("Appearance"),
+    getTranslations("Retention.rewards"),
     container.rewards.summary(user),
     container.pabili.options(),
+    // Missing until an admin launches points (Phase 14.10): then nothing is shown.
+    container.points.forCustomer(user),
   ]);
   const who = maskPhone(user.phone) ?? user.email ?? tApp("you");
   const summary = rewards.ok ? rewards.value : null;
@@ -116,6 +119,14 @@ export default async function AccountPage(): Promise<JSX.Element> {
           <span className="text-mark text-aura font-semibold tracking-wider uppercase">
             {tApp("rewards")}
           </span>
+          {points.ok ? (
+            <span className="text-body text-ink font-semibold" data-testid="account-points">
+              {tApp("points", {
+                tier: tRewards(`tiers.${points.value.tier}`),
+                points: points.value.points,
+              })}
+            </span>
+          ) : null}
           <span className="text-body text-ink">
             {tApp("stamps", { count: summary.stamps.count, goal: summary.stamps.goal })}
           </span>

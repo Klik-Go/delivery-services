@@ -42,11 +42,23 @@ Phases are defined in `docs/BUILD_PLAN.md` §6. Agents update this file in every
 | 14.6 | Business settings in the admin console (order times, unpaid timeout, rider pay and coaching, default commission, store strikes, Pabili) | ✅ Done (merged to `main`) | [Klik-Go/delivery-services#57](https://github.com/Klik-Go/delivery-services/pull/57) | Built at the owner's request (2026-12-18, "Start Phase 14.6"). Settings are rows of `feature_flags`, edited on the existing Settings page; the owner confirmed 3 strikes in 7 days (Q26); fil strings need a native-speaker check |
 | 14.7 | A ready-made role for each console module | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#58](https://github.com/Klik-Go/delivery-services/pull/58) | Built at the owner's request (2026-12-18, Q45). 12 read-only roles on Admin, one per section; holders of a narrowed role can't hand out more than they hold; migration waits on the production deploy approval; fil strings need a native-speaker check |
 | 14.8 | Hide phone numbers typed into chats | 🟡 In review (PR open against `main`) | [Klik-Go/delivery-services#64](https://github.com/Klik-Go/delivery-services/pull/64) | Built at the owner's request (2026-12-18, Q44). Numbers masked for the other side on every read; message text no longer readable with a user token, so the migration waits on the production deploy approval; fil strings need a native-speaker check |
+| 14.10 | Points and tiers, recorded but not shown until the owner launches them | 🟡 In review (PR open against `main`) | | Built at the owner's request (Q42, 2026-12-18; started 2026-12-27). Points recorded from the first job run after deploy, past orders filled in; "Launch points" starts off; suggested numbers (1 point per ₱10, Silver 500, Gold 1,500) wait for the owner (Q42); migration waits on the production deploy approval; fil strings need a native-speaker check |
 | 14.11 | Beta tester numbers: a console page to list, add and remove the numbers that may use the test code | 🟡 In review (PR open against `main`) | | Built at the owner's request (2026-12-19). "Beta list only" switch starts off (Q47); migration waits on the production deploy approval; fil strings need a native-speaker check |
 
 Status values: ⬜ Not started · 🟡 In progress (PR open) · ✅ Done (merged) · ⛔ Blocked (say why)
 
 ## Current phase checklist
+### Phase 14.10 — Points and tiers, recorded but not shown (branch `claude/project-thread-agje95`)
+Started 2026-12-27 from `main` after #65, at the owner's request (Q42: "earn and store them from now on, but the owner decides when customers see them"). Choices to confirm: OPEN_QUESTIONS Q42 "Built (Phase 14.10)".
+- [x] Migration `20261227100000_points_ledger.sql`: `points_ledger` (one earn row per delivered order, one reverse row per refund, never edited; RLS: admins read, no client reads or writes), `orders.points_recorded_at` with a small index for the job, and the `points` settings row (1 point per ₱10 of items, Silver 500, Gold 1,500) with its switch off
+- [x] `PointsService` in `packages/core/src/points`: earning on the item subtotal, reversal in proportion to the money refunded (running total, so partial refunds that add up to the whole take back exactly what was earned), tiers; runs in the background job after rewards; the first runs after deploy fill in every past delivered order with the same code, so backfilled totals match live earning
+- [x] Settings page: "Points and tiers" card with the **Launch points** switch, the three numbers and the totals so far (points, customers, Silver, Gold, past orders still to record)
+- [x] Customer app, only once launched: points and tier on Account, a points card on Rewards, `GET /api/rewards/points` (404 until launched)
+- [x] Tests: Vitest (rules, service, job, schema, routes), DB tests (constraints, RLS read and write, switch off by default, adapter against local Supabase), Cucumber `features/retention/points.feature` (earn, refund, backfill, launch), Playwright `e2e/points.spec.ts` (Settings card, Pixel 7 and desktop, no serious accessibility violations)
+- [ ] Owner: merge, approve the production database deploy, set the numbers (Q42), then turn on Launch points when ready; BUSINESS.md gets the rewards rule once the numbers are set; native-speaker check of the new fil strings
+
+Next: owner review of the 14.10 PR.
+
 ### Phase 14.8 — Hide phone numbers typed into chats (branch `claude/project-thread-71knkn`)
 Started 2026-12-20 from `main` after #63, at the owner's request (Q44, 2026-12-18: "hide phone numbers in chats: yes"). Choices to confirm: OPEN_QUESTIONS Q44 "Built (Phase 14.8)".
 - [x] `maskPhoneNumbers()` in `packages/core/src/chat/phone-mask.ts`: Philippine mobiles (`09…`, `+63…`, `63…`, `9…`) and landlines with their area code, spaced, dashed, dotted, slashed or bracketed; keeps the network prefix or area code and the last two digits (`0917 ••• ••67`)
@@ -562,7 +574,7 @@ The owner answered the open choices on 2026-12-18 (answers recorded in place in 
 | 14.7 | A ready-made role for each console module | 🟡 In review (moved to the table above) | Q45 |
 | 14.8 | Hide phone numbers typed into chats | 🟡 In review (moved to the table above) | Q44 |
 | 14.9 | Monthly statement download (PDF) | ⬜ Not started | Q42 |
-| 14.10 | Points and tiers, recorded but not shown until the owner launches them | ⬜ Not started | Q42 |
+| 14.10 | Points and tiers, recorded but not shown until the owner launches them | 🟡 In review (moved to the table above) | Q42 |
 
 Still with the owner: the calling provider (Q44, calls stay off), the invite email provider (Q14, still comparing), and a UI/UX review after the complete demo (Q39). The sign-in code by phone call stays off.
 

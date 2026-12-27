@@ -43,6 +43,7 @@ erDiagram
   profiles |o--o{ payouts : "paid_by"
   profiles |o--o{ pilot_invites : "created_by"
   profiles |o--o| pilot_invites : "redeemed_by"
+  profiles ||--o{ points_ledger : "customer_id"
   profiles |o--o{ product_tags : "created_by"
   auth_users ||--o| profiles : "id"
   profiles ||--o{ promo_redemptions : "user_id"
@@ -393,6 +394,7 @@ erDiagram
   orders ||--o| pabili_requests : "order_id"
   orders ||--o| payments : "order_id"
   orders |o--o{ payout_lines : "order_id"
+  orders ||--o{ points_ledger : "order_id"
   orders ||--o| promo_redemptions : "order_id"
   orders ||--o{ ratings : "order_id"
   orders |o--o{ referrals : "qualifying_order_id"
@@ -452,6 +454,7 @@ erDiagram
     text delivery_proof_path
     timestamptz rewards_processed_at
     order_kind kind
+    timestamptz points_recorded_at
   }
   order_items {
     uuid id PK
@@ -616,6 +619,7 @@ erDiagram
   orders |o--o{ payout_lines : "order_id"
   payouts ||--o{ payout_lines : "payout_id"
   profiles |o--o{ payouts : "paid_by"
+  refunds |o--o| points_ledger : "refund_id"
   orders ||--o{ refunds : "order_id"
   payments ||--o{ refunds : "payment_id"
   profiles |o--o{ refunds : "requested_by"
@@ -768,6 +772,9 @@ erDiagram
   profiles |o--o{ pilot_invites : "created_by"
   profiles |o--o| pilot_invites : "redeemed_by"
   waitlist_signups |o--o{ pilot_invites : "waitlist_id"
+  profiles ||--o{ points_ledger : "customer_id"
+  orders ||--o{ points_ledger : "order_id"
+  refunds |o--o| points_ledger : "refund_id"
   orders ||--o| promo_redemptions : "order_id"
   promos ||--o{ promo_redemptions : "promo_id"
   profiles ||--o{ promo_redemptions : "user_id"
@@ -862,6 +869,16 @@ erDiagram
     timestamptz redeemed_at
     uuid redeemed_order_id FK
     uuid voucher_promo_id FK
+  }
+  points_ledger {
+    uuid id PK
+    uuid customer_id FK
+    uuid order_id FK
+    uuid refund_id FK, UK
+    text kind
+    int4 points
+    int4 basis_centavos
+    timestamptz created_at
   }
   device_push_subscriptions {
     uuid id PK
@@ -1054,6 +1071,7 @@ Role helpers live in the `private` schema (`has_role`, `is_admin`, `is_merchant_
 | `payout_lines` | on | `payout_lines_select` (select · authenticated) |
 | `payouts` | on | `payouts_select` (select · authenticated) |
 | `pilot_invites` | on | `pilot_invites_select` (select · authenticated) |
+| `points_ledger` | on | `points_ledger_select_admin` (select · authenticated) |
 | `product_tags` | on | `product_tags_select` (select · anon, authenticated) |
 | `profiles` | on | `profiles_select_own` (select · authenticated)<br>`profiles_select_zone_riders` (select · authenticated)<br>`profiles_update_own` (update · authenticated) |
 | `promo_redemptions` | on | `promo_redemptions_select` (select · authenticated) |

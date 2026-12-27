@@ -115,6 +115,8 @@ import {
   PrismaPilotSettings,
   PrismaPabiliRepository,
   PrismaBusinessSettings,
+  PrismaPointsLedger,
+  PrismaPointsSettings,
   PrismaPabiliSettings,
   PrismaBetaListSwitch,
   PrismaBetaTesterRepository,
@@ -173,6 +175,7 @@ import {
   RatingService,
   RetentionAdminService,
   RewardsService,
+  PointsService,
   RefundService,
   AdminOrderService,
   BackgroundJobs,
@@ -294,6 +297,8 @@ export interface Container {
   readonly ratings: RatingService;
   readonly orderHistory: OrderHistoryService;
   readonly rewards: RewardsService;
+  /** Phase 14.10: points and tiers, recorded always and shown once an admin launches them. */
+  readonly points: PointsService;
   /** Phase 14.3: the customer's notification inbox and money history. */
   readonly inbox: InboxService;
   readonly transactions: TransactionService;
@@ -487,6 +492,15 @@ export function createContainer(env: ServerEnv): Container {
     rewards: new PrismaRewardsRepository(prisma),
     hasher,
     clock,
+    logger,
+  });
+  const pointsSettings = new PrismaPointsSettings(prisma);
+  const pointsLedger = new PrismaPointsLedger(prisma);
+  const points = new PointsService({
+    ledger: pointsLedger,
+    reader: pointsLedger,
+    settings: pointsSettings,
+    access: consoleAccess,
     logger,
   });
   const kycStorage = admin ? new SupabaseKycStorage(admin, logger) : new UnconfiguredKycStorage();
@@ -685,6 +699,7 @@ export function createContainer(env: ServerEnv): Container {
         pabiliSettings.forget();
         businessSettings.forget();
         betaListSwitch.forget();
+        pointsSettings.forget();
       },
     }),
     betaTesters: new BetaTesterService({
@@ -725,6 +740,7 @@ export function createContainer(env: ServerEnv): Container {
       pricing,
     }),
     rewards,
+    points,
     inbox: new InboxService({ inbox: new PrismaInboxRepository(prisma), clock }),
     transactions: new TransactionService({
       transactions: new PrismaTransactionRepository(prisma),
@@ -776,6 +792,7 @@ export function createContainer(env: ServerEnv): Container {
       refunds,
       dispatch,
       rewards,
+      points,
       settlement,
       reports: consoleReports,
       kycRetention: new KycRetentionService({

@@ -855,6 +855,11 @@
         "pilot_scope": {
           "title": "Store types in the pilot",
           "help": "Which kinds of stores customers can order from."
+        },
+        "points": {
+          "title": "Points and tiers",
+          "help": "Customers earn points on the items of every delivered order; a refund takes back its share. Points are recorded from now on, with past orders filled in, but customers see nothing until you switch on Launch points.",
+          "switch": "Launch points"
         }
       },
       "fields": {
@@ -908,6 +913,11 @@
         },
         "pilot_scope": {
           "categories": "Store types customers can order from"
+        },
+        "points": {
+          "centavos_per_point": "Items needed for 1 point",
+          "silver_points": "Silver from",
+          "gold_points": "Gold from"
         }
       },
       "units": {
@@ -918,7 +928,8 @@
         "km": "km",
         "kph": "km/h",
         "stars": "stars",
-        "days": "days"
+        "days": "days",
+        "points": "points"
       },
       "choices": {
         "start": {
@@ -930,6 +941,14 @@
           "grocery": "Grocery",
           "pharmacy": "Pharmacy"
         }
+      },
+      "pointsTotals": {
+        "loading": "Counting points…",
+        "failed": "Couldn't load the points totals.",
+        "summary": "{points, plural, one {# point} other {# points}} recorded for {customers, plural, one {# customer} other {# customers}}: {silver} Silver, {gold} Gold.",
+        "waiting": "{count, plural, one {# past order} other {# past orders}} still to record. This finishes on its own within minutes.",
+        "hidden": "Customers can't see points yet.",
+        "shown": "Customers see their points and tier."
       }
     },
     "staff": {
@@ -1080,7 +1099,17 @@
       "amountOff": "{amount} off",
       "used": "Used",
       "until": "Use by {date}",
-      "use": "Use at checkout"
+      "use": "Use at checkout",
+      "pointsTitle": "Klik Go points",
+      "pointsLead": "You earn 1 point for every {amount} of items on a delivered order. A refund takes back the points for what was refunded.",
+      "pointsCount": "{points, plural, one {# point} other {# points}}",
+      "pointsNext": "{count, plural, one {# point} other {# points}} to {tier}",
+      "pointsTop": "You're at the top tier.",
+      "tiers": {
+        "member": "Member",
+        "silver": "Silver",
+        "gold": "Gold"
+      }
     },
     "riderRating": {
       "title": "Rate your customers",
@@ -2824,7 +2853,8 @@
       "terms": "Terms of service",
       "termsDetail": "How Klik Go works",
       "privacy": "Privacy notice",
-      "privacyDetail": "How we use your data"
+      "privacyDetail": "How we use your data",
+      "points": "{tier} · {points, plural, one {# point} other {# points}}"
     },
     "signIn": {
       "language": "Language",

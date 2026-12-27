@@ -127,6 +127,8 @@ describe("OrderLifecycleService", () => {
       refundsFailed: 0,
       dispatch: { expired: 0, offered: 0, flagged: 0 },
       rewards: 0,
+      pointsEarned: 0,
+      pointsReversed: 0,
       settled: 0,
       kycPurged: 0,
       reportsMade: 0,
@@ -145,6 +147,8 @@ describe("OrderLifecycleService", () => {
       refundsFailed: 1,
       dispatch: { expired: 0, offered: 0, flagged: 0 },
       rewards: 0,
+      pointsEarned: 0,
+      pointsReversed: 0,
       settled: 0,
       kycPurged: 0,
       reportsMade: 0,
@@ -263,7 +267,7 @@ describe("OrderLifecycleService", () => {
     expect(w.logger.lines.map((l) => l.message)).toContain("jobs.dispatch_failed");
   });
 
-  it("works out delivered orders' rewards with every run, and survives that failing", async () => {
+  it("works out delivered orders' rewards and points with every run, and survives that failing", async () => {
     const w = orderingWorld();
     let fail = false;
     const jobs = new BackgroundJobs({
@@ -274,16 +278,31 @@ describe("OrderLifecycleService", () => {
         processDelivered: () =>
           fail ? Promise.reject(new Error("db down")) : Promise.resolve({ processed: 2 }),
       },
+      points: {
+        processDue: () =>
+          fail ? Promise.reject(new Error("db down")) : Promise.resolve({ earned: 4, reversed: 1 }),
+      },
       settlement: {
         settleDueWeek: () =>
           fail ? Promise.reject(new Error("db down")) : Promise.resolve({ payouts: 3 }),
       },
       logger: w.logger,
     });
-    expect(await jobs.run()).toMatchObject({ rewards: 2, settled: 3 });
+    expect(await jobs.run()).toMatchObject({
+      rewards: 2,
+      pointsEarned: 4,
+      pointsReversed: 1,
+      settled: 3,
+    });
     fail = true;
-    expect(await jobs.run()).toMatchObject({ rewards: 0, settled: 0 });
+    expect(await jobs.run()).toMatchObject({
+      rewards: 0,
+      pointsEarned: 0,
+      pointsReversed: 0,
+      settled: 0,
+    });
     expect(w.logger.lines.map((l) => l.message)).toContain("jobs.rewards_failed");
+    expect(w.logger.lines.map((l) => l.message)).toContain("jobs.points_failed");
     expect(w.logger.lines.map((l) => l.message)).toContain("jobs.settlement_failed");
   });
 });

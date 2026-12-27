@@ -6,6 +6,7 @@ import {
 } from "./hardening";
 import {
   OrderTimesRolloutSchema,
+  PointsRolloutSchema,
   RiderCoachingRolloutSchema,
   StoresRolloutSchema,
   UnpaidOrdersRolloutSchema,
@@ -211,6 +212,7 @@ export const FLAG_ROLLOUT_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
   unpaid_orders: UnpaidOrdersRolloutSchema,
   rider_coaching: RiderCoachingRolloutSchema,
   stores: StoresRolloutSchema,
+  points: PointsRolloutSchema,
 };
 
 /** PUT /api/admin/feature-flags/:key */

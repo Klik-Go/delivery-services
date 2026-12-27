@@ -98,6 +98,15 @@ As in Q41, **nothing is hard-deleted**; each Delete became the reversible action
 
 **Owner answers (2026-12-18):** Support page: replaced by the in-app support form that copies each message to a Google Sheet (Phase 14.5, Q46). Statement download: **yes, a PDF per month** (Phase 14.9). Points and tiers: **yes, earn and store them from now on, but the owner decides when customers see them**, because tiers need history (Phase 14.10). "Get a call instead" for sign-in codes: **off for now**. Stamps, referral code and no saved cards: confirmed.
 
+**Built (Phase 14.10), please confirm:**
+- **Numbers to set.** Suggested until you change them on Settings → Points and tiers: **1 point per ₱10 of items**, **Silver from 500 points**, **Gold from 1,500 points**. Tell us your numbers, and we add the rule to BUSINESS.md.
+- **What earns.** Every delivered order earns points on its **item subtotal** (before fees, tip and discounts), rounded down, Pabili orders included. Points are worked out with the rate in force when the job records them.
+- **Refunds.** A successful refund takes back points **in proportion to the money refunded** (a ₱175 refund of a ₱350 payment takes back half). Cash orders are refunded by hand outside the app, so they keep their points: take them up with support if needed.
+- **Tiers** count all points kept so far (earned minus refunded), with no expiry and no yearly reset. Tell us if tiers should count only the last 12 months.
+- **History.** Every order delivered before this release is filled in by the background job in its first minutes after deploy, using the same rule, so the totals match what live earning would have given. The Settings card shows how many past orders are still to record.
+- **Hidden until launch.** With **Launch points** off, no customer screen or API shows points (the API answers "not found", and customers can't read the points table directly). Once on, Account shows the tier and points and Rewards shows a points card with the points to the next tier. A change applies within about 10 seconds. Points can't be spent: there is no redemption rule yet.
+- **Erased accounts** keep their ledger rows (numbers only, tied to the erased account, never shown).
+
 ### Q40. Admin console 14.2a: canvas items without a data source, and other choices (please confirm)
 - **"Rider documents expiring"** → **"Rider documents to review"** (pending KYC documents). KYC documents have no expiry date today; if licences should expire, that needs a new column and a reminder job (a follow-up).
 - **"Payouts on hold"** = payouts in `failed` state (the payout flow has no separate "hold" yet; 14.2b maps the canvas's "On hold" to it).
