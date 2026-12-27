@@ -47,6 +47,31 @@ export function startOfManilaMonth(now: Date, back: number): Date {
   );
 }
 
+/**
+ * One month's totals from its movements. Only completed movements count; payments include their
+ * tips. The Transactions screen and the monthly statement both use this, so they always agree.
+ */
+export function monthTotals(month: string, records: readonly TransactionRecord[]): MonthSpending {
+  let spentCentavos = 0;
+  let refundedCentavos = 0;
+  let savedCentavos = 0;
+  let tipsCentavos = 0;
+  let orders = 0;
+  for (const record of records) {
+    if (record.state !== "done" || manilaMonth(record.at) !== month) continue;
+    if (record.kind === "payment") {
+      spentCentavos += record.amountCentavos;
+      tipsCentavos += record.tipCentavos;
+      orders += 1;
+    } else if (record.kind === "refund") {
+      refundedCentavos += record.amountCentavos;
+    } else {
+      savedCentavos += record.amountCentavos;
+    }
+  }
+  return { month, spentCentavos, refundedCentavos, savedCentavos, tipsCentavos, orders };
+}
+
 function matches(record: TransactionRecord, filter: TransactionFilter): boolean {
   switch (filter) {
     case "all":
@@ -79,35 +104,14 @@ export class TransactionService {
     const since = startOfManilaMonth(now, SPENDING_MONTHS - 1);
     const records = await this.deps.transactions.since(user.id, since);
 
-    const months = new Map<string, { -readonly [K in keyof MonthSpending]: MonthSpending[K] }>();
+    const months: MonthSpending[] = [];
     for (let back = SPENDING_MONTHS - 1; back >= 0; back -= 1) {
-      const month = manilaMonth(startOfManilaMonth(now, back));
-      months.set(month, {
-        month,
-        spentCentavos: 0,
-        refundedCentavos: 0,
-        savedCentavos: 0,
-        tipsCentavos: 0,
-        orders: 0,
-      });
-    }
-    for (const record of records) {
-      const bucket = months.get(manilaMonth(record.at));
-      if (!bucket || record.state !== "done") continue;
-      if (record.kind === "payment") {
-        bucket.spentCentavos += record.amountCentavos;
-        bucket.tipsCentavos += record.tipCentavos;
-        bucket.orders += 1;
-      } else if (record.kind === "refund") {
-        bucket.refundedCentavos += record.amountCentavos;
-      } else {
-        bucket.savedCentavos += record.amountCentavos;
-      }
+      months.push(monthTotals(manilaMonth(startOfManilaMonth(now, back)), records));
     }
 
     const items = records
       .filter((record) => matches(record, filter))
       .sort((a, b) => b.at.getTime() - a.at.getTime() || a.id.localeCompare(b.id));
-    return ok({ filter, items, months: [...months.values()] });
+    return ok({ filter, items, months });
   }
 }

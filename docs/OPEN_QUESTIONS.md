@@ -98,6 +98,8 @@ As in Q41, **nothing is hard-deleted**; each Delete became the reversible action
 
 **Owner answers (2026-12-18):** Support page: replaced by the in-app support form that copies each message to a Google Sheet (Phase 14.5, Q46). Statement download: **yes, a PDF per month** (Phase 14.9). Points and tiers: **yes, earn and store them from now on, but the owner decides when customers see them**, because tiers need history (Phase 14.10). "Get a call instead" for sign-in codes: **off for now**. Stamps, referral code and no saved cards: confirmed.
 
+**Built (Phase 14.9), please confirm:** Transactions has a **Statements** card with "Download statement" for each of the six months it shows (older months aren't offered, the same window as the screen). The PDF is in **English**, A4 portrait, and amounts read "PHP 1,234.50" (the built-in PDF font can't draw ₱, as in Reports). It shows the month's totals exactly as the screen counts them (paid with tips included, rider tips, refunded, reward savings, and net paid = paid minus refunds), then every movement of the month with its date, order code, store, type, payment method and status; pending and failed ones are listed but not totalled. It carries **no name, phone number or address**. The file is made on request for the signed-in customer and not stored.
+
 ### Q40. Admin console 14.2a: canvas items without a data source, and other choices (please confirm)
 - **"Rider documents expiring"** → **"Rider documents to review"** (pending KYC documents). KYC documents have no expiry date today; if licences should expire, that needs a new column and a reminder job (a follow-up).
 - **"Payouts on hold"** = payouts in `failed` state (the payout flow has no separate "hold" yet; 14.2b maps the canvas's "On hold" to it).
