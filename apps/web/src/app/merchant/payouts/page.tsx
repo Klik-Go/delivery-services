@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { FormError } from "@/components/auth/form-error";
 import { PayoutsPanel } from "@/components/finance/payouts-panel";
 import { SurfaceShell } from "@/components/surface-shell";
+import { StoreSwitcher } from "@/components/merchant/store-switcher";
 import { requireSurface } from "@/server/auth/guards";
 import { getContainer } from "@/server/container";
 import { currentStoreId } from "@/server/merchant/current-store";
@@ -21,7 +22,7 @@ export default async function MerchantPayoutsPage({
     getTranslations("Finance"),
     getTranslations("Merchant"),
   ]);
-  const storeId = currentStoreId(user, (await searchParams).store);
+  const storeId = await currentStoreId(user, (await searchParams).store);
   const owner =
     storeId !== null &&
     getContainer().authz.can(user, { type: "merchant.settings", merchantId: storeId });
@@ -37,6 +38,7 @@ export default async function MerchantPayoutsPage({
       >
         ← {tMerchant("back")}
       </Link>
+      {storeId ? <StoreSwitcher currentStoreId={storeId} /> : null}
       {owner && storeId ? (
         <PayoutsPanel base={`/api/merchant/${storeId}/payouts`} kind="merchant" />
       ) : (

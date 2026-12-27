@@ -220,7 +220,20 @@
     "ordersLink": "Mga order",
     "ordersLinkLead": "Tanggapin ang bagong order at markahang handa",
     "payouts": "Mga bayad",
-    "payoutsLead": "Lingguhang statement at kung saan ka namin babayaran."
+    "payoutsLead": "Lingguhang statement at kung saan ka namin babayaran.",
+    "stores": {
+      "label": "Tindahan",
+      "choose": "Pumili ng tindahan",
+      "listLabel": "Ang iyong mga tindahan",
+      "open": "Bukas",
+      "closed": "Sarado",
+      "staff": "Staff",
+      "current": "Ang tindahang ito",
+      "failed": "Hindi ma-load ang iyong mga tindahan. Pakisubukang muli.",
+      "waiting": "{count, plural, one {# naghihintay} other {# naghihintay}}",
+      "waitingElsewhere": "{count, plural, one {# naghihintay sa iba} other {# naghihintay sa iba}}",
+      "waitingAt": "{count, plural, one {# order} other {# order}} ang naghihintay sa {store}. Buksan ang mga order"
+    }
   },
   "StoreSettings": {
     "title": "Settings ng tindahan",

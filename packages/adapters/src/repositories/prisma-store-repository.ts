@@ -3,7 +3,9 @@ import {
   type IStoreRepository,
   type IStorefrontRepository,
   type StoreSettings,
+  type IStoreSummaryRepository,
   type StoreSettingsUpdate,
+  type PickerStore,
   type Storefront,
 } from "@klikgo/core";
 import type { PrismaClient } from "@klikgo/db";
@@ -23,8 +25,34 @@ function isoDate(value: Date): string {
 }
 
 /** Store settings, open/closed, closures and public storefront lookups through Prisma. */
-export class PrismaStoreRepository implements IStoreRepository, IStorefrontRepository {
+export class PrismaStoreRepository
+  implements IStoreRepository, IStorefrontRepository, IStoreSummaryRepository
+{
   constructor(private readonly prisma: PrismaClient) {}
+
+  async summaries(merchantIds: readonly string[]): Promise<PickerStore[]> {
+    if (merchantIds.length === 0) return [];
+    const ids = [...merchantIds];
+    const [stores, waiting] = await Promise.all([
+      this.prisma.merchants.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, name: true, is_open: true },
+      }),
+      // "placed" = waiting for the store to accept or reject (the board's "New" column).
+      this.prisma.orders.groupBy({
+        by: ["merchant_id"],
+        where: { merchant_id: { in: ids }, status: "placed" },
+        _count: { _all: true },
+      }),
+    ]);
+    const counts = new Map(waiting.map((row) => [row.merchant_id, row._count._all]));
+    return stores.map((store) => ({
+      merchantId: store.id,
+      name: store.name,
+      isOpen: store.is_open,
+      waitingCount: counts.get(store.id) ?? 0,
+    }));
+  }
 
   async settings(merchantId: string): Promise<StoreSettings | null> {
     const store = await this.prisma.merchants.findUnique({

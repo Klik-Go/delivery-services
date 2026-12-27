@@ -5,6 +5,7 @@ import type { JSX } from "react";
 import { FormError } from "@/components/auth/form-error";
 import { MenuManager } from "@/components/merchant/menu-manager";
 import { SurfaceShell } from "@/components/surface-shell";
+import { StoreSwitcher } from "@/components/merchant/store-switcher";
 import { requireSurface } from "@/server/auth/guards";
 import { currentStoreId } from "@/server/merchant/current-store";
 
@@ -16,9 +17,10 @@ export default async function MenuPage({
 }): Promise<JSX.Element> {
   const user = await requireSurface("merchant", "/merchant/menu");
   const [t, tMerchant] = await Promise.all([getTranslations("Menu"), getTranslations("Merchant")]);
-  const storeId = currentStoreId(user, (await searchParams).store);
+  const storeId = await currentStoreId(user, (await searchParams).store);
   return (
     <SurfaceShell title={t("title")} lead={tMerchant("menuLead")} who={user.email ?? user.id}>
+      {storeId ? <StoreSwitcher currentStoreId={storeId} /> : null}
       <div className="flex flex-wrap gap-4">
         <Link
           href={`/merchant${storeId ? `?store=${storeId}` : ""}`}

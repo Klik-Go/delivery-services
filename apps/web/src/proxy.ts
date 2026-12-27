@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { mapTileOrigin } from "./lib/map-tiles";
+import {
+  MERCHANT_STORE_COOKIE,
+  MERCHANT_STORE_COOKIE_MAX_AGE,
+  requestedStore,
+} from "./lib/merchant-store-cookie";
 import { supportPageOrigin } from "./lib/support-page";
 import { buildContentSecurityPolicy, generateNonce } from "./security/csp";
 import { guardApiRequest } from "./server/http/api-gate";
@@ -11,7 +16,8 @@ import { REQUEST_ID_HEADER, resolveRequestId } from "./server/http/request-id";
  *  1. refreshes the Supabase session (rotating an expired access token into fresh cookies), so
  *     Server Components and route handlers always see a valid session;
  *  2. assigns a request id and a fresh CSP nonce;
- *  3. on /api/*, refuses cross-site changes and applies the global rate limit (api-gate.ts).
+ *  3. on /api/*, refuses cross-site changes and applies the global rate limit (api-gate.ts);
+ *  4. on merchant pages opened with `?store=`, remembers that store (merchant-store-cookie.ts).
  * Proxies always run on Node.js (CLAUDE.md: never Edge). Authorization is NOT done here; layouts
  * and route handlers check roles from the database (src/server/auth/guards.ts).
  */
@@ -42,6 +48,15 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     response.cookies.set(name, value, options ?? {});
   response.headers.set("content-security-policy", csp);
   response.headers.set(REQUEST_ID_HEADER, requestId);
+  const store = requestedStore(request.nextUrl.pathname, request.nextUrl.searchParams);
+  if (store)
+    response.cookies.set(MERCHANT_STORE_COOKIE, store, {
+      path: "/merchant",
+      maxAge: MERCHANT_STORE_COOKIE_MAX_AGE,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+    });
   return response;
 }
 

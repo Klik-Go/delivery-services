@@ -132,15 +132,22 @@ export async function signedInMerchant(
   baseURL: string,
   merchantId: string,
   role: "merchant_owner" | "merchant_staff" = "merchant_owner",
+  moreStores: readonly string[] = [],
 ): Promise<APIRequestContext> {
-  return signedInStaff(baseURL, role, { merchantId });
+  return signedInStaff(baseURL, role, { merchantId, moreStores });
 }
 
 /** Creates a staff account with a role (and its store or zone) and signs it in (password + TOTP). */
 export async function signedInStaff(
   baseURL: string,
   role: "merchant_owner" | "merchant_staff" | "coordinator" | "admin",
-  scope: { merchantId?: string; zoneId?: string; fullName?: string } = {},
+  scope: {
+    merchantId?: string;
+    zoneId?: string;
+    fullName?: string;
+    /** Further stores with the same merchant role (an owner of several stores). */
+    moreStores?: readonly string[];
+  } = {},
 ): Promise<APIRequestContext> {
   const email = `e2e-${role}-${randomBytes(4).toString("hex")}@example.test`;
   const password = `Pw-${randomBytes(12).toString("base64url")}`;
@@ -159,6 +166,12 @@ export async function signedInStaff(
     `insert into public.user_roles (user_id, role, merchant_id, zone_id) values ($1, $2, $3, $4)`,
     [data.user.id, role, scope.merchantId ?? null, scope.zoneId ?? null],
   );
+  for (const store of scope.moreStores ?? [])
+    await sql(`insert into public.user_roles (user_id, role, merchant_id) values ($1, $2, $3)`, [
+      data.user.id,
+      role,
+      store,
+    ]);
   if (scope.fullName)
     await sql(`update public.profiles set full_name = $1 where id = $2`, [
       scope.fullName,

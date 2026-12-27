@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { FormError } from "@/components/auth/form-error";
 import { OrderBoard } from "@/components/merchant/order-board";
+import { StoreSwitcher } from "@/components/merchant/store-switcher";
 import { requireSurface } from "@/server/auth/guards";
 import { getContainer } from "@/server/container";
 import { currentStoreId } from "@/server/merchant/current-store";
@@ -23,7 +24,7 @@ export default async function MerchantOrdersPage({
 }): Promise<JSX.Element> {
   const user = await requireSurface("merchant", "/merchant/orders");
   const t = await getTranslations("Merchant.orders");
-  const storeId = currentStoreId(user, (await searchParams).store);
+  const storeId = await currentStoreId(user, (await searchParams).store);
   const settings = storeId ? await getContainer().storeSettings.settings(user, storeId) : null;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-screen-xl flex-col gap-4 px-4 py-4">
@@ -34,6 +35,7 @@ export default async function MerchantOrdersPage({
         <ChevronLeft aria-hidden className="size-5" />
         {t("back")}
       </Link>
+      {storeId ? <StoreSwitcher currentStoreId={storeId} /> : null}
       {settings?.ok ? (
         <OrderBoard merchantId={settings.value.merchantId} storeName={settings.value.name} />
       ) : (

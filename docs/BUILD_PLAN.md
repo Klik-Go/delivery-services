@@ -495,6 +495,20 @@ The owner (Jha) answered the open choices in OPEN_QUESTIONS Q18, Q21, Q26, Q29, 
 **Deliverables:** `beta_testers` table (RLS: admins with a second factor read; server-only writes; removing keeps the row; one active row per number; erased with the account) and a `beta_list_only` switch in `feature_flags`, off at first; `BetaTesterService` (full admins, audited with the last four digits) and `BetaListGate`, checked by `PlaceholderPhoneSignIn` before it finds, creates or confirms an account; the console page `/admin/beta-testers` under People and access, with the switch, an add form, the list and the customers not on it.
 **Acceptance:** with the switch off every number signs in with the test code as before; with it on, a listed number signs in and any other is refused with a clear message; the switch can't go on with an empty list; Vitest, DB (RLS, constraints, erase), route, Cucumber and Playwright tests pass.
 
+### Phases 15.1–15.3: merchant owner dashboard and branch accounts (owner request 2026-12-27)
+The owner (Jha) asked for a merchant owner dashboard for the sales that came through KGo and **one branch personnel account per store** that receives orders like today's merchant dashboard. Plan approved on 2026-12-27 with these choices: one branch account per store; branch personnel sign in with **phone + SMS code** (test numbers until an SMS provider is set); branch personnel **keep** menu editing (prices, photos, AI import) and store settings; only sales, payouts and the team page are owner-only; the store picker ships first. Three PRs, stacked when they overlap (`gh stack`).
+
+#### Phase 15.1: Store picker
+**Goal:** an owner of several stores moves between them and sees where orders are waiting, so no order times out on a store that isn't open on screen (order KG-87E6JE, 2026-12-27).
+**Deliverables:** `MyStoresService` + `GET /api/merchant/stores` (each store's name, open state, orders waiting to be accepted, owner or staff); a picker on every merchant page (busy stores first); a banner "N orders waiting at <store>" linking to that store's board; the board's alarm and tab title also count the other stores; the last store opened is remembered (cookie set by the proxy, checked against the person's own stores), so links without `?store=` open it.
+**Acceptance:** Vitest (service, cookie rules, route), repository test on the local DB, Cucumber (waiting counts, accepted orders stop counting, remembered store, staff see only their store), Playwright on Pixel 7 and desktop (banner, picker, switching, remembered store, axe).
+
+#### Phase 15.2: Owner sales dashboard
+**Goal:** `/merchant/sales`, owner-only: gross sales, orders, average order value, KGo commission, refunds and net to the owner (from the same ledger as the weekly payout), acceptance, missed orders, prep time and rating, for all stores or one, by period with the previous period; trend, busiest hours, payment mix, top items, store comparison, lost sales, an order list without customer personal data, CSV.
+
+#### Phase 15.3: Branch personnel accounts
+**Goal:** `/merchant/team`, owner-only: create, replace the number of, sign out, disable or re-enable one branch account per store (enforced by the database). Branch accounts sign in by phone + SMS code, open straight on their store's order board, and can do everything on their store except sales, payouts and the team page.
+
 ### Later phases (after the pilot proves contribution is positive)
 - **13 — Pabili mode** (if not done in the pilot): free-text shopping list, receipt photo, item-cost cap, COD float.
 - **14 — Expo rider app** (background location with TaskManager, push via FCM) once you have more than about 5 riders or GPS gaps.

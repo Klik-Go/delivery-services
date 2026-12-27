@@ -199,6 +199,53 @@ describeDb("merchant repositories (local Supabase)", () => {
     expect(await stores.settings(randomUUID())).toBeNull();
   });
 
+  it("summarises stores for the picker: name, open state and orders waiting to be accepted", async () => {
+    // Orders can't be deleted (order_events is append-only), so these rows stay, like other
+    // order tests' rows; they belong to a seeded owner and a seeded customer (Liza), and the
+    // stores stay paused ('pending') so the customer feed never lists them.
+    const zone = await zones.zoneAt(PILOT);
+    const seededOwner = (await prisma.merchants.findFirstOrThrow({ select: { owner_id: true } }))
+      .owner_id;
+    const customer = "5eed0000-0000-4000-8000-0000000000e3";
+    async function store(name: string, isOpen: boolean): Promise<string> {
+      const [row] = await prisma.$queryRaw<{ id: string }[]>`
+        insert into public.merchants (zone_id, owner_id, name, slug, category, location, status, is_open)
+        values (${zone?.id ?? ""}::uuid, ${seededOwner}::uuid, ${name}, ${`picker-${randomUUID().slice(0, 8)}`},
+                'food', extensions.st_setsrid(extensions.st_makepoint(${PILOT.lng}, ${PILOT.lat}), 4326)::extensions.geography,
+                'pending', ${isOpen})
+        returning id`;
+      return row?.id ?? "";
+    }
+    async function order(merchantId: string, status: "placed" | "accepted"): Promise<void> {
+      await prisma.$transaction(async (tx) => {
+        const [row] = await tx.$queryRaw<{ id: string }[]>`
+          insert into public.orders (customer_id, merchant_id, zone_id, status, payment_method,
+                                     subtotal_centavos, total_centavos, address_snapshot, dropoff)
+          values (${customer}::uuid, ${merchantId}::uuid, ${zone?.id ?? ""}::uuid, 'placed', 'cod', 10000, 10000,
+                  '{"label":"Home","landmark":"Gate","contact_phone":"+639170000031"}',
+                  extensions.st_setsrid(extensions.st_makepoint(${PILOT.lng}, ${PILOT.lat}), 4326)::extensions.geography)
+          returning id`;
+        if (status === "placed") return;
+        await tx.$executeRaw`select set_config('klikgo.actor_role', '', true)`;
+        await tx.$executeRaw`update public.orders set status = 'accepted' where id = ${row?.id ?? ""}::uuid`;
+      });
+    }
+    const busy = await store(`Busy ${tag}`, true);
+    const quiet = await store(`Quiet ${tag}`, false);
+    await order(busy, "placed");
+    await order(busy, "placed");
+    await order(busy, "accepted");
+    await order(quiet, "accepted");
+
+    const rows = await stores.summaries([busy, quiet, randomUUID()]);
+
+    expect(rows.sort((a, b) => a.name.localeCompare(b.name))).toEqual([
+      { merchantId: busy, name: `Busy ${tag}`, isOpen: true, waitingCount: 2 },
+      { merchantId: quiet, name: `Quiet ${tag}`, isOpen: false, waitingCount: 0 },
+    ]);
+    expect(await stores.summaries([])).toEqual([]);
+  });
+
   it("builds a menu with modifiers, reorders, toggles, replaces, imports and deletes", async () => {
     const { merchantId } = await approved(`Menu ${tag}`);
     const other = await approved(`Other ${tag}`);
