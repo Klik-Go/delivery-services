@@ -17,6 +17,7 @@ export * from "./ai/gemini-menu-parser";
 export * from "./repositories/prisma-menu-repository";
 export * from "./repositories/prisma-merchant-application-repository";
 export * from "./repositories/prisma-store-repository";
+export { PrismaOwnerSalesQuery } from "./repositories/prisma-owner-sales";
 export * from "./storage/supabase-photo-storage";
 export * from "./storage/supabase-delivery-proof-storage";
 export * from "./storage/supabase-kyc-storage";

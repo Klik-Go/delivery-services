@@ -11,6 +11,8 @@ export type Action =
   | { readonly type: "staff.invite" }
   | { readonly type: "merchant.manage"; readonly merchantId: string }
   | { readonly type: "merchant.settings"; readonly merchantId: string }
+  /** A store's sales and earnings: its owner only (admins use the console's Sales). */
+  | { readonly type: "merchant.sales"; readonly merchantId: string }
   | { readonly type: "merchant.applications.view" }
   | { readonly type: "merchant.applications.review" }
   | { readonly type: "order.place" }
@@ -75,6 +77,12 @@ export class AuthorizationService {
           { roles: ["admin", "merchant_owner"], requiresMfa: true },
           (role, merchantId) => role === "admin" || merchantId === action.merchantId,
         );
+      case "merchant.sales":
+        return this.check(
+          user,
+          { roles: ["merchant_owner"], requiresMfa: true },
+          (_role, merchantId) => merchantId === action.merchantId,
+        );
       case "merchant.applications.view":
         return this.check(user, { roles: ["admin", "coordinator"], requiresMfa: true }, () => true);
       case "merchant.applications.review":
@@ -128,6 +136,15 @@ export class AuthorizationService {
   merchantIdsOf(user: SessionUser): string[] {
     const ids = user.roles
       .filter((grant) => grant.role === "merchant_owner" || grant.role === "merchant_staff")
+      .map((grant) => grant.merchantId)
+      .filter((id): id is string => id !== null);
+    return [...new Set(ids)].sort();
+  }
+
+  /** Stores this person owns (merchant_owner), in a stable order. */
+  ownedMerchantIdsOf(user: SessionUser): string[] {
+    const ids = user.roles
+      .filter((grant) => grant.role === "merchant_owner")
       .map((grant) => grant.merchantId)
       .filter((id): id is string => id !== null);
     return [...new Set(ids)].sort();

@@ -30,6 +30,18 @@ function picker(world: KlikWorld): PickerScenario {
   return scenario;
 }
 
+/** A store this scenario created, by its short name (also used by owner-sales.steps.ts). */
+export function pickerStore(world: KlikWorld, name: string): { id: string; name: string } {
+  return store(world, name);
+}
+
+/** The staff member this scenario signed in. */
+export function pickerStaff(world: KlikWorld): ApiClient {
+  const staff = picker(world).staff;
+  assert.ok(staff, "No staff member signed in");
+  return staff;
+}
+
 function store(world: KlikWorld, name: string): { id: string; name: string } {
   const found = picker(world).stores.get(name);
   assert.ok(found, `No store "${name}" in this scenario`);

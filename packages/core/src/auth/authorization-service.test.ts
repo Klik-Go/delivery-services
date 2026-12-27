@@ -194,4 +194,18 @@ describe("AuthorizationService", () => {
       }),
     ).toBe(false);
   });
+
+  it("shows a store's sales to its owner only, never to its staff or an admin", () => {
+    const owner = sessionUser("o", [
+      { role: "merchant_owner", merchantId: "m1" },
+      { role: "merchant_staff", merchantId: "m2" },
+    ]);
+    const admin = sessionUser("a", [{ role: "admin" }]);
+    const sales = (merchantId: string) => ({ type: "merchant.sales" as const, merchantId });
+
+    expect(authz.can(owner, sales("m1"))).toBe(true);
+    expect(authz.can(owner, sales("m2"))).toBe(false);
+    expect(authz.can(admin, sales("m1"))).toBe(false);
+    expect(authz.ownedMerchantIdsOf(owner)).toEqual(["m1"]);
+  });
 });

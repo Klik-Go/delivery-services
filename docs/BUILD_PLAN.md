@@ -505,6 +505,8 @@ The owner (Jha) asked for a merchant owner dashboard for the sales that came thr
 
 #### Phase 15.2: Owner sales dashboard
 **Goal:** `/merchant/sales`, owner-only: gross sales, orders, average order value, KGo commission, refunds and net to the owner (from the same ledger as the weekly payout), acceptance, missed orders, prep time and rating, for all stores or one, by period with the previous period; trend, busiest hours, payment mix, top items, store comparison, lost sales, an order list without customer personal data, CSV.
+**Deliverables:** `OwnerSalesService` + `IOwnerSalesQuery` (Prisma, ledger-based money), `GET /api/merchant/sales` and `/export`, the `/merchant/sales` page and an owner-only dashboard link. No migration.
+**Acceptance:** Vitest (periods, figures, owner-only access, routes), repository test on the local DB, Cucumber (delivered sales and earnings, missed orders, one store, CSV without phone numbers, staff refused), Playwright on Pixel 7 and desktop (filters, CSV link, staff without the link, axe).
 
 #### Phase 15.3: Branch personnel accounts
 **Goal:** `/merchant/team`, owner-only: create, replace the number of, sign out, disable or re-enable one branch account per store (enforced by the database). Branch accounts sign in by phone + SMS code, open straight on their store's order board, and can do everything on their store except sales, payouts and the team page.

@@ -96,3 +96,52 @@ export const StoreClosureSchema = z.object({
   reason: text(0, 120).optional(),
 });
 export type StoreClosureInput = z.infer<typeof StoreClosureSchema>;
+
+/** Periods on the owner's sales page (Phase 15.2); days are Manila days. */
+export const OWNER_SALES_PERIODS = [
+  "today",
+  "yesterday",
+  "7d",
+  "30d",
+  "this_month",
+  "last_month",
+  "custom",
+] as const;
+export type OwnerSalesPeriod = (typeof OWNER_SALES_PERIODS)[number];
+
+/** The longest custom range, in days. */
+export const OWNER_SALES_MAX_DAYS = 366;
+
+const OwnerSalesDaySchema = z.iso.date("Choose a date.");
+
+/** GET /api/merchant/sales and /api/merchant/sales/export — the owner's sales. */
+export const OwnerSalesQuerySchema = z
+  .object({
+    period: z.enum(OWNER_SALES_PERIODS).default("7d"),
+    /** First and last Manila day of a custom period, both included. */
+    from: OwnerSalesDaySchema.optional(),
+    to: OwnerSalesDaySchema.optional(),
+    /** One store; all the owner's stores when left out. */
+    store: z.uuid().optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.period !== "custom") return;
+    if (!value.from || !value.to) {
+      ctx.addIssue({ code: "custom", path: ["from"], message: "Choose the first and last day." });
+      return;
+    }
+    const days = (Date.parse(value.to) - Date.parse(value.from)) / 86_400_000 + 1;
+    if (days < 1)
+      ctx.addIssue({
+        code: "custom",
+        path: ["to"],
+        message: "The last day comes after the first.",
+      });
+    else if (days > OWNER_SALES_MAX_DAYS)
+      ctx.addIssue({
+        code: "custom",
+        path: ["to"],
+        message: `Choose at most ${String(OWNER_SALES_MAX_DAYS)} days.`,
+      });
+  });
+export type OwnerSalesQuery = z.infer<typeof OwnerSalesQuerySchema>;

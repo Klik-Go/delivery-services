@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MerchantApplicationSchema,
+  OwnerSalesQuerySchema,
   StoreClosureSchema,
   StoreSettingsSchema,
   WeeklyHoursSchema,
@@ -71,5 +72,38 @@ describe("merchant schemas", () => {
   it("takes holiday closures as calendar dates", () => {
     expect(StoreClosureSchema.safeParse({ closedOn: "2026-12-25" }).success).toBe(true);
     expect(StoreClosureSchema.safeParse({ closedOn: "25/12/2026" }).success).toBe(false);
+  });
+});
+
+describe("OwnerSalesQuerySchema", () => {
+  it("defaults to the last 7 days of all stores", () => {
+    expect(OwnerSalesQuerySchema.parse({})).toEqual({ period: "7d" });
+  });
+
+  it("takes a custom range of Manila days", () => {
+    const parsed = OwnerSalesQuerySchema.parse({
+      period: "custom",
+      from: "2026-12-01",
+      to: "2026-12-27",
+    });
+    expect(parsed).toMatchObject({ from: "2026-12-01", to: "2026-12-27" });
+  });
+
+  it("refuses a custom range without both days, backwards, or longer than a year", () => {
+    expect(OwnerSalesQuerySchema.safeParse({ period: "custom", from: "2026-12-01" }).success).toBe(
+      false,
+    );
+    expect(
+      OwnerSalesQuerySchema.safeParse({ period: "custom", from: "2026-12-27", to: "2026-12-01" })
+        .success,
+    ).toBe(false);
+    expect(
+      OwnerSalesQuerySchema.safeParse({ period: "custom", from: "2025-01-01", to: "2026-12-27" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("refuses a store that is not an id", () => {
+    expect(OwnerSalesQuerySchema.safeParse({ store: "lola-ising" }).success).toBe(false);
   });
 });
