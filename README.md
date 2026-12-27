@@ -4,7 +4,7 @@
 
 Klik Go is a delivery platform for the Philippines, built for barangays and provincial towns, on a Hybrid Aggregator + Managed Logistics model. It starts with food delivery in one pilot zone, then grows into groceries, parcels, pharmacy and B2B.
 
-> Status: Phases 0–6 merged; Phase 6.1 (demo data for the hosted app) in review. See `docs/PROGRESS.md`.
+> Status: Phases 0–14.8 and 14.11 merged to `main` (checked 2026-12-27); 14.9 and 14.10 are planned. See `docs/PROGRESS.md`.
 
 ## Docs
 | File | What it is |
