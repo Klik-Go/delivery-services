@@ -160,6 +160,8 @@ export const API_RULES: Readonly<Record<string, ConsoleRule>> = {
   // Tools outside the permission matrix
   "GET /api/admin/settings/flags": "full_admin",
   "PUT /api/admin/settings/flags/[key]": "full_admin",
+  // Points totals next to the points settings (Phase 14.10)
+  "GET /api/admin/settings/points": "full_admin",
   "GET /api/admin/system": "full_admin",
   "GET /api/admin/pilot-invites": "full_admin",
   "POST /api/admin/pilot-invites": "full_admin",

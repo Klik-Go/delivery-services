@@ -1,6 +1,6 @@
 "use client";
 
-import type { FeatureFlagView } from "@klikgo/core";
+import type { FeatureFlagView, PointsAdminSummary } from "@klikgo/core";
 import {
   SETTING_GROUPS,
   settingGroupOf,
@@ -298,6 +298,7 @@ function FlagCard({
       onSaved();
     } else setError(result.message);
     void queryClient.invalidateQueries({ queryKey: ["ops-flags"] });
+    void queryClient.invalidateQueries({ queryKey: ["ops-points-totals"] });
   };
 
   return (
@@ -331,13 +332,14 @@ function FlagCard({
                   setEnabled(e.target.checked);
                 }}
               />
-              {t("enabled")}
+              {t.has(`groups.${flag.key}.switch`) ? t(`groups.${flag.key}.switch`) : t("enabled")}
             </label>
           </div>
         ) : (
           <StatusPill tone="action" label={tTools("always")} />
         )}
       </div>
+      {flag.key === "points" ? <PointsTotals /> : null}
       {group ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {group.fields.map((field) => (
@@ -524,6 +526,43 @@ function KnownField({
           </span>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/** Points recorded so far, by tier, next to the points settings (Phase 14.10). */
+function PointsTotals(): JSX.Element {
+  const t = useTranslations("Ops.settings.pointsTotals");
+  const totals = useQuery({
+    queryKey: ["ops-points-totals"],
+    queryFn: () => fetchData<Wire<PointsAdminSummary>>("/api/admin/settings/points", t("failed")),
+  });
+  if (totals.isPending) return <p className="text-record text-ink-muted">{t("loading")}</p>;
+  if (totals.isError) {
+    return (
+      <p role="alert" className="text-record text-seal">
+        {totals.error.message}
+      </p>
+    );
+  }
+  const value = totals.data;
+  return (
+    <div
+      className="bg-sheet-alt rounded-control text-record text-ink flex flex-col gap-1 p-3"
+      data-testid="points-totals"
+    >
+      <p className="font-semibold">
+        {t("summary", {
+          points: value.points,
+          customers: value.customers,
+          silver: value.silver,
+          gold: value.gold,
+        })}
+      </p>
+      {value.ordersToRecord > 0 ? (
+        <p className="text-ink-muted">{t("waiting", { count: value.ordersToRecord })}</p>
+      ) : null}
+      <p className="text-ink-muted">{value.launched ? t("shown") : t("hidden")}</p>
     </div>
   );
 }

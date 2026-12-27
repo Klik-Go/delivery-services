@@ -524,6 +524,23 @@ describeDb("row-level security: who can see which rows", () => {
     }
   });
 
+  it("points ledger: admins only, never the customer's own app (Phase 14.10)", async () => {
+    const q = `select distinct customer_id as id from public.points_ledger where customer_id = any($1)`;
+    const both = [w.users.customer1, w.users.customer2];
+    expect(await seen("admin", q, [both])).toEqual(sorted(...both));
+    for (const viewer of [
+      "customer1",
+      "customer2",
+      "coordA",
+      "ownerA",
+      "staffA",
+      "riderA1",
+    ] as const)
+      expect(await seen(viewer, q, [both]), viewer).toEqual([]);
+    const anon = await asUser(db(), null, () => failureOf(db(), () => db().query(q, [both])));
+    expect(anon).toMatch(/permission denied/);
+  });
+
   it("audit logs: admins only", async () => {
     const q = `select actor_id as id from public.audit_logs where actor_id = $1`;
     expect(await seen("admin", q, [w.users.admin])).toEqual([w.users.admin]);

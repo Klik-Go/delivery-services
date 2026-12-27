@@ -384,6 +384,26 @@ describeDb("row-level security: what each role may change", () => {
     }
   });
 
+  it("points are written by the server only, never by a client (Phase 14.10)", async () => {
+    for (const user of [w.users.customer1, w.users.coordA, w.users.admin]) {
+      const attempts = [
+        () =>
+          db().query(
+            `insert into public.points_ledger (customer_id, order_id, kind, points, basis_centavos)
+             values ($1, $2, 'earn', 1000, 0)`,
+            [w.users.customer1, w.order4],
+          ),
+        () => db().query(`update public.points_ledger set points = 9999`),
+        () => db().query(`delete from public.points_ledger`),
+        () => db().query(`update public.orders set points_recorded_at = null`),
+      ];
+      for (const attempt of attempts) {
+        const error = await asUser(db(), user, () => failureOf(db(), attempt));
+        expect(error).toMatch(/permission denied/);
+      }
+    }
+  });
+
   it("ratings and support tickets are written by the server only, never by a client", async () => {
     for (const user of [w.users.customer1, w.users.riderA1, w.users.admin]) {
       const rating = await asUser(db(), user, () =>

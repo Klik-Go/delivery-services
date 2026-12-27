@@ -51,6 +51,28 @@ export const StoresRolloutSchema = z.strictObject({
 });
 export type StoresRollout = z.infer<typeof StoresRolloutSchema>;
 
+/**
+ * `points` (Phase 14.10, OPEN_QUESTIONS Q42): how customers earn points and where the tiers
+ * start. The row's switch is "Launch points": off, customers see nothing; points are recorded
+ * either way so tiers have history on launch day.
+ */
+export const PointsRolloutSchema = z
+  .strictObject({
+    // ₱1 to ₱1,000 of items per point.
+    centavos_per_point: z
+      .number()
+      .int("Use whole centavos.")
+      .min(100, "Give at least ₱1 per point.")
+      .max(100_000, "Keep it at ₱1,000 per point or less."),
+    silver_points: z.number().int().min(1, "Silver starts at 1 point or more.").max(10_000_000),
+    gold_points: z.number().int().min(2).max(10_000_000),
+  })
+  .refine((r) => r.gold_points > r.silver_points, {
+    message: "Gold has to start above Silver.",
+    path: ["gold_points"],
+  });
+export type PointsRollout = z.infer<typeof PointsRolloutSchema>;
+
 // ---------------------------------------------------------------------------
 // How each value is shown on the Settings page. The page turns stored values (centavos,
 // seconds, basis points, metres) into what people type (pesos, minutes, percent, km) and back.
@@ -58,7 +80,16 @@ export type StoresRollout = z.infer<typeof StoresRolloutSchema>;
 
 /** What the field shows next to the number. */
 export type SettingUnit =
-  "pesos" | "minutes" | "seconds" | "percent" | "km" | "kph" | "stars" | "days" | "count";
+  | "pesos"
+  | "minutes"
+  | "seconds"
+  | "percent"
+  | "km"
+  | "kph"
+  | "stars"
+  | "days"
+  | "count"
+  | "points";
 
 /** How the stored number relates to the number on screen. */
 export type SettingStorage = "same" | "centavos" | "seconds_as_minutes" | "bps" | "metres_as_km";
@@ -155,6 +186,15 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
       num("service_fee_centavos", "pesos", "centavos", 0.01),
       num("max_items", "count"),
       num("max_trip_m", "km", "metres_as_km", 0.1),
+    ],
+  },
+  {
+    flag: "points",
+    switchable: true,
+    fields: [
+      num("centavos_per_point", "pesos", "centavos", 0.01),
+      num("silver_points", "points"),
+      num("gold_points", "points"),
     ],
   },
   {

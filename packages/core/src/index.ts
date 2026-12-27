@@ -26,3 +26,4 @@ export * from "./console";
 export * from "./chat";
 export * from "./support";
 export * from "./beta";
+export * from "./points";

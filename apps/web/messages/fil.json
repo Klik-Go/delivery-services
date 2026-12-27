@@ -855,6 +855,11 @@
         "pilot_scope": {
           "title": "Uri ng tindahan sa pilot",
           "help": "Saang uri ng tindahan puwedeng umorder ang customer."
+        },
+        "points": {
+          "title": "Points at tiers",
+          "help": "May points ang customer sa items ng bawat na-deliver na order; binabawi ang bahagi nito kapag may refund. Itinatala na ang points mula ngayon, kasama ang mga lumang order, pero walang makikita ang customer hangga't hindi mo binubuksan ang Launch points.",
+          "switch": "Launch points"
         }
       },
       "fields": {
@@ -908,6 +913,11 @@
         },
         "pilot_scope": {
           "categories": "Uri ng tindahang puwedeng orderan"
+        },
+        "points": {
+          "centavos_per_point": "Halaga ng items para sa 1 point",
+          "silver_points": "Silver simula sa",
+          "gold_points": "Gold simula sa"
         }
       },
       "units": {
@@ -918,7 +928,8 @@
         "km": "km",
         "kph": "km/h",
         "stars": "bituin",
-        "days": "araw"
+        "days": "araw",
+        "points": "points"
       },
       "choices": {
         "start": {
@@ -930,6 +941,14 @@
           "grocery": "Grocery",
           "pharmacy": "Botika"
         }
+      },
+      "pointsTotals": {
+        "loading": "Binibilang ang points…",
+        "failed": "Hindi ma-load ang kabuuang points.",
+        "summary": "{points, plural, one {# point} other {# points}} ang naitala para sa {customers, plural, one {# customer} other {# customers}}: {silver} Silver, {gold} Gold.",
+        "waiting": "{count, plural, one {# lumang order} other {# lumang order}} pa ang itatala. Kusa itong matatapos sa loob ng ilang minuto.",
+        "hidden": "Hindi pa nakikita ng customer ang points.",
+        "shown": "Nakikita ng customer ang kanilang points at tier."
       }
     },
     "staff": {
@@ -1080,7 +1099,17 @@
       "amountOff": "{amount} bawas",
       "used": "Nagamit na",
       "until": "Gamitin bago ang {date}",
-      "use": "Gamitin sa checkout"
+      "use": "Gamitin sa checkout",
+      "pointsTitle": "Klik Go points",
+      "pointsLead": "May 1 point ka sa bawat {amount} ng items sa bawat na-deliver na order. Kapag may refund, babawiin ang points para sa na-refund.",
+      "pointsCount": "{points, plural, one {# point} other {# points}}",
+      "pointsNext": "{count, plural, one {# point} other {# points}} pa bago mag-{tier}",
+      "pointsTop": "Nasa pinakamataas na tier ka na.",
+      "tiers": {
+        "member": "Member",
+        "silver": "Silver",
+        "gold": "Gold"
+      }
     },
     "riderRating": {
       "title": "I-rate ang mga customer mo",
@@ -2830,7 +2859,8 @@
       "terms": "Mga tuntunin ng serbisyo",
       "termsDetail": "Paano gumagana ang Klik Go",
       "privacy": "Abiso sa privacy",
-      "privacyDetail": "Paano namin ginagamit ang iyong data"
+      "privacyDetail": "Paano namin ginagamit ang iyong data",
+      "points": "{tier} · {points, plural, one {# point} other {# points}}"
     },
     "signIn": {
       "language": "Wika",

@@ -80,6 +80,7 @@ const DOMAINS = [
       "promo_redemptions",
       "referrals",
       "loyalty_stamps",
+      "points_ledger",
       "device_push_subscriptions",
       "notifications",
       "audit_logs",

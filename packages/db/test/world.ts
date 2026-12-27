@@ -394,6 +394,22 @@ export async function buildWorld(db: pg.ClientBase, fx: DbFixtures): Promise<Wor
     customer1,
     order1,
   ]);
+  // Points (Phase 14.10): each customer's order earned 20 points; customer1's refund took 1 back.
+  for (const [customerId, orderId] of [
+    [customer1, order1],
+    [customer2, order2],
+  ] as const) {
+    await db.query(
+      `insert into public.points_ledger (customer_id, order_id, kind, points, basis_centavos)
+       values ($1, $2, 'earn', 20, 20000)`,
+      [customerId, orderId],
+    );
+  }
+  await db.query(
+    `insert into public.points_ledger (customer_id, order_id, refund_id, kind, points, basis_centavos)
+     select $1, $2, r.id, 'reverse', -1, r.amount_centavos from public.refunds r where r.order_id = $2`,
+    [customer1, order1],
+  );
   await db.query(
     `insert into public.device_push_subscriptions (user_id, endpoint, p256dh, auth)
      values ($1::uuid, 'https://push.example.test/' || $1::text, 'key', 'auth')`,

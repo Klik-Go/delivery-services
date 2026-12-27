@@ -25,3 +25,4 @@ export * from "./support-fakes";
 export * from "./business-settings-fakes";
 export * from "./report-fakes";
 export * from "./beta-fakes";
+export * from "./points-fakes";

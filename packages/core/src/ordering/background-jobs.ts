@@ -14,6 +14,9 @@ export interface JobsRun {
   readonly dispatch: DispatchTick;
   /** Delivered orders whose stamps and referral rewards were worked out. */
   readonly rewards: number;
+  /** Delivered orders whose points were recorded, and refunds whose points were taken back. */
+  readonly pointsEarned: number;
+  readonly pointsReversed: number;
   /** Payouts created by the weekly settlement (the first run after a week ends). */
   readonly settled: number;
   /** Rider ID files deleted under the retention rule. */
@@ -43,6 +46,10 @@ export class BackgroundJobs {
       refunds: RefundService;
       dispatch?: { tick(): Promise<DispatchTick> };
       rewards?: { processDelivered(limit: number): Promise<{ readonly processed: number }> };
+      /** Points for delivered orders and refunds (Phase 14.10); the first runs fill in history. */
+      points?: {
+        processDue(limit: number): Promise<{ readonly earned: number; readonly reversed: number }>;
+      };
       settlement?: { settleDueWeek(): Promise<{ readonly payouts: number } | null> };
       kycRetention?: { purgeDue(): Promise<{ readonly purged: number }> };
       /** Scheduled reports that are due, and report files past their keeping time. */
@@ -100,6 +107,7 @@ export class BackgroundJobs {
       }
     }
     const rewards = await this.rewardsRun(limit);
+    const points = await this.pointsRun(limit);
     const settled = await this.settlementRun();
     const kycPurged = await this.kycRun();
     const reports = await this.reportsRun(limit);
@@ -110,6 +118,8 @@ export class BackgroundJobs {
         dispatch.offered +
         dispatch.expired +
         rewards +
+        points.earned +
+        points.reversed +
         kycPurged +
         reports.made +
         reports.failed >
@@ -122,6 +132,8 @@ export class BackgroundJobs {
         offersExpired: dispatch.expired,
         offersMade: dispatch.offered,
         rewards,
+        pointsEarned: points.earned,
+        pointsReversed: points.reversed,
         settled,
         kycPurged,
         reportsMade: reports.made,
@@ -134,6 +146,8 @@ export class BackgroundJobs {
       refundsFailed,
       dispatch,
       rewards,
+      pointsEarned: points.earned,
+      pointsReversed: points.reversed,
       settled,
       kycPurged,
       reportsMade: reports.made,
@@ -199,6 +213,19 @@ export class BackgroundJobs {
     }
   }
 
+  /** Points can wait for the next run, so a failure is logged and the rest carries on. */
+  private async pointsRun(limit: number): Promise<{ earned: number; reversed: number }> {
+    if (!this.deps.points) return { earned: 0, reversed: 0 };
+    try {
+      return { ...(await this.deps.points.processDue(limit)) };
+    } catch (error) {
+      this.deps.logger.error("jobs.points_failed", {
+        err: error instanceof Error ? error.name : "unknown",
+      });
+      return { earned: 0, reversed: 0 };
+    }
+  }
+
   /** Dispatch runs first (offers are time-critical) and a failure there must not stop the rest. */
   private async dispatchTick(): Promise<DispatchTick> {
     if (!this.deps.dispatch) return NO_DISPATCH;
@@ -223,6 +250,8 @@ function summarise(run: JobsRun): Record<string, number> {
     offersMade: run.dispatch.offered,
     dispatchFlagged: run.dispatch.flagged,
     rewards: run.rewards,
+    pointsEarned: run.pointsEarned,
+    pointsReversed: run.pointsReversed,
     settled: run.settled,
     kycPurged: run.kycPurged,
     reportsMade: run.reportsMade,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   OrderTimesRolloutSchema,
+  PointsRolloutSchema,
   SETTING_GROUPS,
   StoresRolloutSchema,
   UnpaidOrdersRolloutSchema,
@@ -43,6 +44,7 @@ const TODAY: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   kyc_retention: { rejected_days: 180, inactive_days: 730 },
   invite_only: { max_customers: 200 },
   pilot_scope: { categories: ["food"] },
+  points: { centavos_per_point: 1000, silver_points: 500, gold_points: 1500 },
 };
 
 describe("business settings (Phase 14.6)", () => {
@@ -94,5 +96,15 @@ describe("business settings (Phase 14.6)", () => {
     expect(StoresRolloutSchema.safeParse({ ...ok, default_commission_bps: 12.5 }).success).toBe(
       false,
     );
+  });
+
+  it("needs Gold above Silver and a whole-centavo earning rate (Phase 14.10)", () => {
+    const ok = { centavos_per_point: 1000, silver_points: 500, gold_points: 1500 };
+    expect(PointsRolloutSchema.safeParse(ok).success).toBe(true);
+    const same = PointsRolloutSchema.safeParse({ ...ok, gold_points: 500 });
+    expect(!same.success && same.error.issues[0]?.path).toEqual(["gold_points"]);
+    expect(PointsRolloutSchema.safeParse({ ...ok, centavos_per_point: 0 }).success).toBe(false);
+    expect(PointsRolloutSchema.safeParse({ ...ok, centavos_per_point: 99.5 }).success).toBe(false);
+    expect(settingGroupOf("points")?.switchable).toBe(true);
   });
 });

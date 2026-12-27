@@ -441,6 +441,7 @@ model orders {
   delivery_proof_path                                     String?
   rewards_processed_at                                    DateTime?                    @db.Timestamptz(6)
   kind                                                    order_kind                   @default(store)
+  points_recorded_at                                      DateTime?                    @db.Timestamptz(6)
   call_requests                                           call_requests[]
   chat_messages                                           chat_messages[]
   chat_reads                                              chat_reads[]
@@ -462,6 +463,7 @@ model orders {
   pabili_requests                                         pabili_requests?
   payments                                                payments?
   payout_lines                                            payout_lines[]
+  points_ledger                                           points_ledger[]
   promo_redemptions                                       promo_redemptions?
   ratings                                                 ratings[]
   referrals                                               referrals[]
@@ -573,6 +575,7 @@ model profiles {
   payouts                                                 payouts[]
   pilot_invites_pilot_invites_created_byToprofiles        pilot_invites[]             @relation("pilot_invites_created_byToprofiles")
   pilot_invites_pilot_invites_redeemed_byToprofiles       pilot_invites?              @relation("pilot_invites_redeemed_byToprofiles")
+  points_ledger                                           points_ledger[]
   product_tags                                            product_tags[]
   users                                                   users                       @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   promo_redemptions                                       promo_redemptions[]
@@ -927,19 +930,20 @@ model waitlist_signups {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model refunds {
-  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  order_id        String        @db.Uuid
-  payment_id      String        @db.Uuid
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id        String         @db.Uuid
+  payment_id      String         @db.Uuid
   amount_centavos Int
   reason          String
-  status          refund_status @default(pending)
+  status          refund_status  @default(pending)
   gateway_ref     String?
-  requested_by    String?       @db.Uuid
-  created_at      DateTime      @default(now()) @db.Timestamptz(6)
-  updated_at      DateTime      @default(now()) @db.Timestamptz(6)
-  orders          orders        @relation(fields: [order_id], references: [id], onUpdate: NoAction)
-  payments        payments      @relation(fields: [payment_id], references: [id], onUpdate: NoAction)
-  profiles        profiles?     @relation(fields: [requested_by], references: [id], onUpdate: NoAction)
+  requested_by    String?        @db.Uuid
+  created_at      DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime       @default(now()) @db.Timestamptz(6)
+  points_ledger   points_ledger?
+  orders          orders         @relation(fields: [order_id], references: [id], onUpdate: NoAction)
+  payments        payments       @relation(fields: [payment_id], references: [id], onUpdate: NoAction)
+  profiles        profiles?      @relation(fields: [requested_by], references: [id], onUpdate: NoAction)
 
   @@index([order_id], map: "refunds_order_idx")
   @@schema("public")
@@ -1407,6 +1411,26 @@ model report_schedules {
   profiles    profiles?        @relation(fields: [created_by], references: [id], onUpdate: NoAction)
   zones       zones?           @relation(fields: [zone_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model points_ledger {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id    String   @db.Uuid
+  order_id       String   @db.Uuid
+  refund_id      String?  @unique @db.Uuid
+  kind           String
+  points         Int
+  basis_centavos Int
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  profiles       profiles @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  orders         orders   @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  refunds        refunds? @relation(fields: [refund_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([customer_id], map: "points_ledger_customer_idx")
   @@schema("public")
 }
 

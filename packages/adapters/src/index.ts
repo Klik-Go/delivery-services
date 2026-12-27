@@ -75,3 +75,4 @@ export { PdfReportRenderer } from "./reports/pdf-report-renderer";
 export { PdfStatementRenderer } from "./statements/pdf-statement-renderer";
 export { pdfText, pdfTextRuns } from "./statements/pdf-text";
 export * from "./repositories/prisma-beta-testers";
+export * from "./repositories/prisma-points";
