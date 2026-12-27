@@ -14,6 +14,7 @@ import { PushOptIn } from "@/components/push-opt-in";
 import { OrderAlarm } from "@/lib/order-alarm";
 import { fetchData, requestJson } from "@/lib/post-json";
 import { useLiveTopic } from "@/lib/realtime";
+import { useMyStores } from "./use-my-stores";
 
 /** JSON turns the board's dates into strings. */
 type Wire<T> = {
@@ -63,17 +64,23 @@ export function OrderBoard({
   });
   const alarm = useRef<OrderAlarm | null>(null);
   const [soundOn, setSoundOn] = useState(false);
+  // Orders waiting at the person's other stores ring here too, so none times out unseen.
+  const mine = useMyStores(t("failed"));
+  const elsewhere = (mine.data?.stores ?? [])
+    .filter((store) => store.merchantId !== merchantId)
+    .reduce((sum, store) => sum + store.waitingCount, 0);
   const newCount = board.data?.new.length ?? 0;
+  const ringing = newCount + elsewhere;
 
   useEffect(() => {
     alarm.current ??= new OrderAlarm();
-    if (soundOn && newCount > 0) alarm.current.start();
+    if (soundOn && ringing > 0) alarm.current.start();
     else alarm.current.stop();
-  }, [soundOn, newCount]);
+  }, [soundOn, ringing]);
   useEffect(() => () => alarm.current?.stop(), []);
   useEffect(() => {
-    document.title = newCount > 0 ? `(${String(newCount)}) ${t("title")}` : t("title");
-  }, [newCount, t]);
+    document.title = ringing > 0 ? `(${String(ringing)}) ${t("title")}` : t("title");
+  }, [ringing, t]);
 
   const toggleSound = (): void => {
     alarm.current ??= new OrderAlarm();
@@ -122,7 +129,7 @@ export function OrderBoard({
           <PushOptIn />
         </div>
       </div>
-      {!soundOn && newCount > 0 ? (
+      {!soundOn && ringing > 0 ? (
         <p
           className="bg-accent-400 text-ink flex items-center gap-2 rounded-xl p-3 font-semibold"
           role="alert"

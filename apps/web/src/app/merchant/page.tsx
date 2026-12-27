@@ -12,6 +12,7 @@ import type { JSX } from "react";
 import { FormError } from "@/components/auth/form-error";
 import { OpenToggle } from "@/components/merchant/open-toggle";
 import { SurfaceShell } from "@/components/surface-shell";
+import { StoreSwitcher } from "@/components/merchant/store-switcher";
 import { requireSurface } from "@/server/auth/guards";
 import { getContainer } from "@/server/container";
 import { currentStoreId } from "@/server/merchant/current-store";
@@ -26,7 +27,7 @@ export default async function MerchantPage({
 }): Promise<JSX.Element> {
   const user = await requireSurface("merchant", "/merchant");
   const t = await getTranslations("Merchant");
-  const storeId = currentStoreId(user, (await searchParams).store);
+  const storeId = await currentStoreId(user, (await searchParams).store);
   const settings = storeId ? await getContainer().storeSettings.settings(user, storeId) : null;
   const who = user.email ?? user.phone ?? user.id;
   if (!settings?.ok) {
@@ -77,6 +78,7 @@ export default async function MerchantPage({
   ];
   return (
     <SurfaceShell title={store.name} eyebrow={t("eyebrow")} lead={t("lead")} who={who}>
+      <StoreSwitcher currentStoreId={store.merchantId} />
       <OpenToggle
         merchantId={store.merchantId}
         initiallyOpen={store.isOpen}

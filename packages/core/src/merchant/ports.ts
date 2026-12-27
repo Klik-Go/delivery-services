@@ -117,6 +117,21 @@ export interface IStoreRepository {
   removeClosure(merchantId: string, closureId: string): Promise<boolean>;
 }
 
+/** One store in a person's store picker: enough to choose it and see if it needs them now. */
+export interface PickerStore {
+  readonly merchantId: string;
+  readonly name: string;
+  readonly isOpen: boolean;
+  /** Orders placed and waiting for the store to accept or reject them. */
+  readonly waitingCount: number;
+}
+
+/** Reads the picker's rows for the stores a person works for. */
+export interface IStoreSummaryRepository {
+  /** Rows for the given stores only; unknown ids are left out. */
+  summaries(merchantIds: readonly string[]): Promise<PickerStore[]>;
+}
+
 export interface MenuOption {
   readonly id: string;
   readonly name: string;

@@ -220,7 +220,20 @@
     "ordersLink": "Orders",
     "ordersLinkLead": "Accept new orders and mark them ready",
     "payouts": "Payouts",
-    "payoutsLead": "Weekly statements and where we pay you."
+    "payoutsLead": "Weekly statements and where we pay you.",
+    "stores": {
+      "label": "Store",
+      "choose": "Choose a store",
+      "listLabel": "Your stores",
+      "open": "Open",
+      "closed": "Closed",
+      "staff": "Staff",
+      "current": "This store",
+      "failed": "Couldn't load your stores. Please try again.",
+      "waiting": "{count, plural, one {# waiting} other {# waiting}}",
+      "waitingElsewhere": "{count, plural, one {# waiting elsewhere} other {# waiting elsewhere}}",
+      "waitingAt": "{count, plural, one {# order} other {# orders}} waiting at {store}. Open orders"
+    }
   },
   "StoreSettings": {
     "title": "Store settings",

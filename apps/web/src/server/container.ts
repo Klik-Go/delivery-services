@@ -146,6 +146,7 @@ import {
   MenuImportService,
   MenuService,
   MerchantOnboardingService,
+  MyStoresService,
   MfaService,
   OtpSmsService,
   PhoneOtpService,
@@ -258,6 +259,8 @@ export interface Container {
   readonly rateLimiter: IRateLimiter;
   readonly otpSms: OtpSmsService;
   readonly storeSettings: StoreSettingsService;
+  /** The merchant store picker: a person's stores with orders waiting at each. */
+  readonly myStores: MyStoresService;
   readonly menu: MenuService;
   readonly menuImport: MenuImportService;
   readonly storefront: StorefrontService;
@@ -613,6 +616,7 @@ export function createContainer(env: ServerEnv): Container {
     rateLimiter,
     otpSms: new OtpSmsService({ sms, logger }),
     storeSettings: new StoreSettingsService({ stores, authz }),
+    myStores: new MyStoresService({ summaries: stores, authz }),
     menu,
     menuImport: new MenuImportService({
       parser: menuParser(env, logger),

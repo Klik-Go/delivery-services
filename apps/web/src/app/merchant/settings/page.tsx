@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { FormError } from "@/components/auth/form-error";
 import { StoreSettingsForm } from "@/components/merchant/store-settings-form";
 import { SurfaceShell } from "@/components/surface-shell";
+import { StoreSwitcher } from "@/components/merchant/store-switcher";
 import { requireSurface } from "@/server/auth/guards";
 import { getContainer } from "@/server/container";
 import { currentStoreId } from "@/server/merchant/current-store";
@@ -21,7 +22,7 @@ export default async function StoreSettingsPage({
     getTranslations("StoreSettings"),
     getTranslations("Merchant"),
   ]);
-  const storeId = currentStoreId(user, (await searchParams).store);
+  const storeId = await currentStoreId(user, (await searchParams).store);
   const container = getContainer();
   const settings = storeId ? await container.storeSettings.settings(user, storeId) : null;
   const who = user.email ?? user.id;
@@ -38,6 +39,7 @@ export default async function StoreSettingsPage({
       >
         ← {tMerchant("back")}
       </Link>
+      {storeId ? <StoreSwitcher currentStoreId={storeId} /> : null}
       {settings?.ok ? (
         <StoreSettingsForm
           initial={settings.value}

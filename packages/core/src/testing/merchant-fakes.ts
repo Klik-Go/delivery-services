@@ -7,6 +7,7 @@ import type {
   IMerchantApplicationRepository,
   IPhotoStorage,
   IStoreRepository,
+  IStoreSummaryRepository,
   IStorefrontRepository,
   IZoneLocator,
   ImportedMenuItem,
@@ -20,6 +21,7 @@ import type {
   PhotoUpload,
   StoreSettings,
   StoreSettingsUpdate,
+  PickerStore,
   Storefront,
 } from "../merchant/ports";
 import type { AppError } from "../shared/errors";
@@ -388,5 +390,30 @@ export class FakeMenuParser implements IMenuParser {
   parse(image: MenuImage): Promise<Result<ParsedMenuItem[], AppError>> {
     this.images.push(image);
     return Promise.resolve(this.result);
+  }
+}
+
+/** The store picker's rows in memory: a store's waiting orders are set by the test. */
+export class InMemoryStoreSummaryRepository implements IStoreSummaryRepository {
+  readonly stores = new Map<string, PickerStore>();
+
+  /** Adds a closed store with no waiting orders unless told otherwise. */
+  add(merchantId: string, overrides: Partial<Omit<PickerStore, "merchantId">> = {}): void {
+    this.stores.set(merchantId, {
+      merchantId,
+      name: merchantId,
+      isOpen: false,
+      waitingCount: 0,
+      ...overrides,
+    });
+  }
+
+  summaries(merchantIds: readonly string[]): Promise<PickerStore[]> {
+    return Promise.resolve(
+      merchantIds.flatMap((id) => {
+        const store = this.stores.get(id);
+        return store ? [store] : [];
+      }),
+    );
   }
 }
