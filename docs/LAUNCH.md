@@ -28,7 +28,7 @@ exactly as after launch.
 |---|---|---|
 | Supabase | project `klikgo-staging` (Free or Pro) | project `klikgo` on **Pro**, Point-in-Time Recovery on |
 | Vercel | Preview deployments (env vars scoped to Preview point at staging) | Production deployment from `main` |
-| GitHub environment | `staging` (no approval) | `production` (required reviewer) |
+| GitHub environment | `staging` (no approval) | `production` (required reviewer); `production-smoke` (no reviewer, `main` only) for the smoke test |
 | Migration secrets | `STAGING_SUPABASE_ACCESS_TOKEN`, `STAGING_SUPABASE_DB_PASSWORD`, `STAGING_SUPABASE_PROJECT_REF` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF` |
 
 A PR merges to `main` → Vercel builds production → **Deploy database migrations** applies new
@@ -55,7 +55,7 @@ Never point a preview at the production database.
 | P14 | Lawyer review of terms and privacy notice, DPO named, NPC registration if required (Q36, SEC-2) | ⬜ |
 | P15 | CPA review of withholding before the first payout (Q35) | ⬜ |
 | P16 | Penetration test, or at least a second person's review of docs/SECURITY.md (SEC-7) | ⬜ |
-| P17 | Smoke test variables set on the `production` environment (§5) and one green run | ⬜ |
+| P17 | Smoke test variables set on the `production-smoke` environment (§5) and one green run | ⬜ |
 | P18 | First admin bootstrapped, staff invited (coordinator for the pilot zone), everyone's authenticator enrolled | ⬜ |
 
 ## 4. Pilot settings on launch day (`/admin/settings`)
@@ -73,7 +73,9 @@ health and readiness, the home and legal pages, that the test store shows at the
 prices a cart, and that the test customer can sign in and reach checkout. Tick *place order* to
 also place a cash order at the test store and cancel it at once.
 
-Configure on the `production` environment:
+Configure on the `production-smoke` environment. Give it no required reviewer (so the 07:17 run
+starts on its own) and limit its deployment branches to `main` (so no other branch can read the
+secrets). Keep it separate from `production`, whose reviewer gates migrations:
 - Variables: `SMOKE_BASE_URL` (the domain), `SMOKE_STORE_SLUG` (a test store, kept open, in the
   pilot zone), `SMOKE_LAT`, `SMOKE_LNG` (a pin in the pilot zone).
 - Secrets: `SMOKE_CUSTOMER_PHONE` and `SMOKE_OTP_CODE` — a Supabase **test phone number** with a
