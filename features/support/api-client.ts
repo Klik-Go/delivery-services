@@ -3,6 +3,8 @@ export interface ApiResponse {
   status: number;
   headers: Headers;
   bodyText: string;
+  /** The raw body, for binary downloads such as PDFs. */
+  bytes: Uint8Array;
   json: unknown;
 }
 
@@ -46,14 +48,13 @@ export class ApiClient {
     });
     this.storeCookies(response.headers);
     // Keep a byte-order mark if there is one (CSV downloads start with it); text() would drop it.
-    const bodyText = new TextDecoder("utf-8", { ignoreBOM: true }).decode(
-      await response.arrayBuffer(),
-    );
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const bodyText = new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
     let json: unknown = undefined;
     if (response.headers.get("content-type")?.includes("application/json")) {
       json = JSON.parse(bodyText) as unknown;
     }
-    return { status: response.status, headers: response.headers, bodyText, json };
+    return { status: response.status, headers: response.headers, bodyText, bytes, json };
   }
 
   /** POST with a JSON body. */

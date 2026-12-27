@@ -1,6 +1,7 @@
 import type { PaymentMethod } from "@klikgo/types";
 import type { NotificationParams, NotificationTemplate } from "../notifications/ports";
 import type { Centavos } from "../shared/money";
+import type { MonthSpending } from "./transaction-service";
 
 // ---------------------------------------------------------------------------
 // Inbox (in-app notifications)
@@ -58,4 +59,31 @@ export interface TransactionRecord {
 export interface ITransactionRepository {
   /** Every movement at or after `since`, any order. */
   since(customerId: string, since: Date): Promise<TransactionRecord[]>;
+}
+
+// ---------------------------------------------------------------------------
+// Monthly statements (Phase 14.9)
+// ---------------------------------------------------------------------------
+
+/** One Manila month of a customer's money movements, ready to print. */
+export interface MonthlyStatement {
+  /** `YYYY-MM` in Manila time. */
+  readonly month: string;
+  /** First instant of the month (Manila midnight on the 1st). */
+  readonly periodStart: Date;
+  /** First instant of the next month. */
+  readonly periodEnd: Date;
+  /** Every movement of the month, oldest first; pending and failed ones are listed, not totalled. */
+  readonly lines: readonly TransactionRecord[];
+  /** The same totals as the month on the Transactions screen. */
+  readonly totals: MonthSpending;
+  /** Paid minus refunded. */
+  readonly netCentavos: Centavos;
+  readonly generatedAt: Date;
+}
+
+/** Writes a statement as a file (a PDF in production). */
+export interface IStatementRenderer {
+  readonly contentType: string;
+  render(statement: MonthlyStatement): Promise<Uint8Array>;
 }

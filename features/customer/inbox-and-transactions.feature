@@ -23,3 +23,19 @@ Feature: Notifications inbox and transaction history
     Then "Mika"'s transactions list a completed payment of 23900 centavos for that order
     And "Mika"'s refunds list is empty
     And "Mika"'s spending covers the last 6 months
+
+  Scenario: The monthly statement matches the Transactions screen
+    Given a new customer "Mika" signs in on their phone
+    And "Mika" has had an order delivered
+    When "Mika" downloads this month's statement
+    Then the statement is a PDF named for this month
+    And the statement's totals match "Mika"'s Transactions screen for this month
+    And the statement lists "Mika"'s delivered order
+
+  Scenario: Nobody else can download a customer's statement
+    Given a new customer "Mika" signs in on their phone
+    And a new customer "Dodong" signs in on their phone
+    And "Mika" has had an order delivered
+    When "Dodong" downloads this month's statement
+    Then the statement does not list "Mika"'s delivered order
+    And a guest asking for this month's statement is asked to sign in
