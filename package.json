@@ -37,7 +37,7 @@
     "@klikgo/db": "workspace:*",
     "@klikgo/types": "workspace:*",
     "@playwright/test": "1.66.1",
-    "@supabase/supabase-js": "2.120.1",
+    "@supabase/supabase-js": "2.121.0",
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "@vitest/coverage-v8": "5.1.2",
